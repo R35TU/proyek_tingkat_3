@@ -741,6 +741,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                                       actorName: 'CV. Tata Saka Consultant',
                                       actionType: 'UPLOAD',
                                       entityType: 'DOKUMEN',
+                                      id: 'timeline_doc_contract_${contract.id}_${newDoc.id}',
                                       contractId: contract.id,
                                       contractName: contract.namaKontrak,
                                       dinasName: contract.instansiDinas.isNotEmpty

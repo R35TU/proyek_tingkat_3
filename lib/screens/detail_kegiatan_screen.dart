@@ -757,6 +757,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                       actorName: 'CV. Tata Saka Consultant',
                                       actionType: 'UPLOAD',
                                       entityType: 'DOKUMEN',
+                                      id: 'timeline_doc_${widget.contract.id}_${widget.kegiatanIndex}_${newDoc.id}',
                                       contractId: widget.contract.id,
                                       contractName: widget.contract.namaKontrak,
                                       kegiatanName: _namaKegiatan,
