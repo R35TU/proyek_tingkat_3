@@ -883,7 +883,8 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
           : 'DPU-PR Kab. Purbalingga';
       final isEdit = widget.editReport != null;
       timeline.logEvent(
-        actorName: 'CV. Tata Saka Consultant',
+        actorName: UserProfileProvider.actorNameOf(context),
+        actorRole: UserProfileProvider.actorRoleOf(context),
         actionType: isEdit ? 'UPDATE' : 'CREATE',
         entityType: 'LAPORAN_MINGGUAN',
         contractId: _selectedContract!.id,

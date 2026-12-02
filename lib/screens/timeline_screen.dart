@@ -729,7 +729,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            event.actorName,
+                            event.actorRole.isNotEmpty
+                                ? '${event.actorName} (${event.actorRole})'
+                                : event.actorName,
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: TextStyle(

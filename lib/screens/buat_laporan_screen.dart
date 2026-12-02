@@ -1969,7 +1969,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           ? _selectedContract!.instansiDinas.first
           : 'DPU-PR Kab. Purbalingga';
       timeline.logEvent(
-        actorName: 'CV. Tata Saka Consultant',
+        actorName: UserProfileProvider.actorNameOf(context),
+        actorRole: UserProfileProvider.actorRoleOf(context),
         actionType: isEdit ? 'UPDATE' : 'CREATE',
         entityType: 'LAPORAN_HARIAN',
         contractId: _selectedContract!.id,

@@ -364,7 +364,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
           ? widget.contract.instansiDinas.first
           : 'DPU-PR Kab. Purbalingga';
       timeline.logEvent(
-        actorName: 'CV. Tata Saka Consultant',
+        actorName: UserProfileProvider.actorNameOf(context),
+        actorRole: UserProfileProvider.actorRoleOf(context),
         actionType: 'UPDATE',
         entityType: 'RKK',
         contractId: widget.contract.id,

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
+import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:intl/intl.dart';
@@ -947,7 +948,8 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                     try {
                       final timeline = Provider.of<TimelineProvider>(context, listen: false);
                       timeline.logEvent(
-                        actorName: 'CV. Tata Saka Consultant',
+                        actorName: UserProfileProvider.actorNameOf(context),
+                        actorRole: UserProfileProvider.actorRoleOf(context),
                         actionType: 'UPDATE',
                         entityType: 'KONTRAK',
                         contractId: finalContractToSave.id,
@@ -994,7 +996,8 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                     try {
                       final timeline = Provider.of<TimelineProvider>(context, listen: false);
                       timeline.logEvent(
-                        actorName: 'CV. Tata Saka Consultant',
+                        actorName: UserProfileProvider.actorNameOf(context),
+                        actorRole: UserProfileProvider.actorRoleOf(context),
                         actionType: 'CREATE',
                         entityType: 'KONTRAK',
                         contractId: newContract.id,

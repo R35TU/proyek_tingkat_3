@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
 import 'package:tata_saka_app/utils/app_translations.dart';
@@ -124,6 +125,35 @@ class UserProfileProvider with ChangeNotifier {
   }
   String? get profileImagePath => _profileImagePath;
   String get currentPassword => _currentPassword;
+
+  /// Nama pelaku yang dicatat di timeline & histori. Bila profil belum
+  /// termuat, pakai nama perusahaan agar jejak aksinya tetap jelas.
+  String get actorName {
+    if (_namaLengkap.trim().isNotEmpty) return _namaLengkap.trim();
+    if (_username.trim().isNotEmpty) return _username.trim();
+    return 'CV. Tata Saka Consultant';
+  }
+
+  /// Peran pelaku untuk ditampilkan di samping namanya (mis. "Konsultan").
+  String get actorRole => _role.trim().isNotEmpty ? _role.trim() : 'Konsultan';
+
+  /// Profil aktif dari context, atau `null` bila provider tidak tersedia
+  /// (mis. widget test yang tidak memasang UserProfileProvider).
+  static UserProfileProvider? maybeOf(BuildContext context) {
+    try {
+      return Provider.of<UserProfileProvider>(context, listen: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Nama pelaku siap pakai untuk `TimelineProvider.logEvent`.
+  static String actorNameOf(BuildContext context) =>
+      maybeOf(context)?.actorName ?? 'CV. Tata Saka Consultant';
+
+  /// Peran pelaku siap pakai untuk `TimelineProvider.logEvent`.
+  static String actorRoleOf(BuildContext context) =>
+      maybeOf(context)?.actorRole ?? 'Konsultan';
 
   bool get isKonsultan => _role.toLowerCase() == 'konsultan';
   bool get isKontraktor => _role.toLowerCase() == 'kontraktor';

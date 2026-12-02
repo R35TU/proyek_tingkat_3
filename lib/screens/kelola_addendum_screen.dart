@@ -222,7 +222,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
             ? widget.contract.instansiDinas.first
             : 'DPU-PR Kab. Purbalingga';
         timeline.logEvent(
-          actorName: 'CV. Tata Saka Consultant',
+          actorName: UserProfileProvider.actorNameOf(context),
+          actorRole: UserProfileProvider.actorRoleOf(context),
           actionType: 'UPDATE',
           entityType: 'ADDENDUM',
           contractId: widget.contract.id,
@@ -266,7 +267,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
             ? widget.contract.instansiDinas.first
             : 'DPU-PR Kab. Purbalingga';
         timeline.logEvent(
-          actorName: 'CV. Tata Saka Consultant',
+          actorName: UserProfileProvider.actorNameOf(context),
+          actorRole: UserProfileProvider.actorRoleOf(context),
           actionType: 'UPDATE',
           entityType: 'ADDENDUM',
           contractId: widget.contract.id,
@@ -340,7 +342,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                     ? widget.contract.instansiDinas.first
                     : 'DPU-PR Kab. Purbalingga';
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: UserProfileProvider.actorNameOf(context),
+                  actorRole: UserProfileProvider.actorRoleOf(context),
                   actionType: 'DELETE',
                   entityType: 'ADDENDUM',
                   contractId: widget.contract.id,

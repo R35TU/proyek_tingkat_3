@@ -127,6 +127,10 @@ class DetailKontrakScreen extends StatefulWidget {
 }
 
 class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTickerProviderStateMixin {
+  /// Nama & peran pelaku dibaca saat build supaya callback async
+  /// tidak perlu memakai `context` setelah `await`.
+  String _actorName = 'CV. Tata Saka Consultant';
+  String _actorRole = 'Konsultan';
   ContractModel? _contract;
   ContractModel get contract => _contract ?? widget.contract!;
   bool get _isContractAvailable => _contract != null || widget.contract != null;
@@ -349,7 +353,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               });
               try {
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'DOKUMEN',
                   contractId: contract.id,
@@ -738,7 +743,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
                                   try {
                                     timeline.logEvent(
-                                      actorName: 'CV. Tata Saka Consultant',
+                                      actorName: _actorName,
+                                      actorRole: _actorRole,
                                       actionType: 'UPLOAD',
                                       entityType: 'DOKUMEN',
                                       id: 'timeline_doc_contract_${contract.id}_${newDoc.id}',
@@ -845,7 +851,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               });
               try {
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'DOKUMEN',
                   contractId: contract.id,
@@ -1067,7 +1074,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       try {
         final timeline = Provider.of<TimelineProvider>(context, listen: false);
         timeline.logEvent(
-          actorName: 'CV. Tata Saka Consultant',
+          actorName: _actorName,
+          actorRole: _actorRole,
           actionType: 'CREATE',
           entityType: 'KEGIATAN',
           contractId: contract.id,
@@ -1112,7 +1120,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       try {
         final timeline = Provider.of<TimelineProvider>(context, listen: false);
         timeline.logEvent(
-          actorName: 'CV. Tata Saka Consultant',
+          actorName: _actorName,
+          actorRole: _actorRole,
           actionType: 'UPDATE',
           entityType: 'KEGIATAN',
           contractId: contract.id,
@@ -1156,7 +1165,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               try {
                 final timeline = Provider.of<TimelineProvider>(context, listen: false);
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'KEGIATAN',
                   contractId: contract.id,
@@ -1311,6 +1321,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   @override
   Widget build(BuildContext context) {
     final contractProvider = Provider.of<ContractProvider>(context);
+    _actorName = UserProfileProvider.actorNameOf(context);
+    _actorRole = UserProfileProvider.actorRoleOf(context);
     if (_isContractAvailable) {
       final live = _resolveLiveContract(listen: false);
       if (live != null && !identical(live, _syncedContractRef)) {

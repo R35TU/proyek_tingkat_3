@@ -510,7 +510,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                   final kontraktor = keg['kontraktor']?.toString() ?? '';
                   final dinas = live.instansiDinas.isNotEmpty ? live.instansiDinas.first : 'DPU-PR Kab. Purbalingga';
                   timeline.logEvent(
-                    actorName: 'CV. Tata Saka Consultant',
+                    actorName: UserProfileProvider.actorNameOf(context),
+                    actorRole: UserProfileProvider.actorRoleOf(context),
                     actionType: 'DELETE',
                     entityType: 'LAPORAN_HARIAN',
                     contractId: live.id,

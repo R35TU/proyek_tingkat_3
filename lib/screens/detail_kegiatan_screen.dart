@@ -99,6 +99,10 @@ class DetailKegiatanScreen extends StatefulWidget {
 }
 
 class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
+  /// Nama & peran pelaku dibaca saat build supaya callback async
+  /// tidak perlu memakai `context` setelah `await`.
+  String _actorName = 'CV. Tata Saka Consultant';
+  String _actorRole = 'Konsultan';
   late Map<String, dynamic> _kegiatanMap;
   late KegiatanModel _kegiatan;
   late String _namaKegiatan;
@@ -364,7 +368,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               });
               try {
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'DOKUMEN',
                   contractId: widget.contract.id,
@@ -754,7 +759,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
                                   try {
                                     timeline.logEvent(
-                                      actorName: 'CV. Tata Saka Consultant',
+                                      actorName: _actorName,
+                                      actorRole: _actorRole,
                                       actionType: 'UPLOAD',
                                       entityType: 'DOKUMEN',
                                       id: 'timeline_doc_${widget.contract.id}_${widget.kegiatanIndex}_${newDoc.id}',
@@ -863,7 +869,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               });
               try {
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'DOKUMEN',
                   contractId: widget.contract.id,
@@ -1101,7 +1108,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
       try {
         final timeline = Provider.of<TimelineProvider>(context, listen: false);
         timeline.logEvent(
-          actorName: 'CV. Tata Saka Consultant',
+          actorName: _actorName,
+          actorRole: _actorRole,
           actionType: 'UPDATE',
           entityType: 'KEGIATAN',
           contractId: widget.contract.id,
@@ -1143,7 +1151,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               try {
                 final timeline = Provider.of<TimelineProvider>(context, listen: false);
                 timeline.logEvent(
-                  actorName: 'CV. Tata Saka Consultant',
+                  actorName: _actorName,
+                  actorRole: _actorRole,
                   actionType: 'DELETE',
                   entityType: 'KEGIATAN',
                   contractId: widget.contract.id,
@@ -1177,6 +1186,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   @override
   Widget build(BuildContext context) {
     final live = _resolveLiveContract(listen: true);
+    _actorName = UserProfileProvider.actorNameOf(context);
+    _actorRole = UserProfileProvider.actorRoleOf(context);
     if (!identical(live, _syncedContractRef)) {
       _loadData(live);
     } else if (widget.kegiatanIndex >= 0 &&
