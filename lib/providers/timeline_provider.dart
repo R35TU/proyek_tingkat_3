@@ -349,6 +349,7 @@ class TimelineProvider with ChangeNotifier {
     List<Map<String, String>> changes = const [],
     Map<String, dynamic> metadata = const {},
     DateTime? customTimestamp,
+    String? id,
   }) async {
     // Waktu event tidak boleh melewati waktu sekarang: aktivitas yang belum
     // terjadi akan selalu nangkring di atas timeline dan menutupi aksi terbaru.
@@ -357,8 +358,12 @@ class TimelineProvider with ChangeNotifier {
         (customTimestamp == null || customTimestamp.isAfter(now))
             ? now
             : customTimestamp;
+    final explicitId = (id ?? '').trim();
+    final eventId = explicitId.isNotEmpty
+        ? explicitId
+        : 'timeline_${now.millisecondsSinceEpoch}_${_events.length + 1}';
     final event = TimelineEventModel(
-      id: 'timeline_${now.millisecondsSinceEpoch}_${_events.length + 1}',
+      id: eventId,
       timestamp: eventTime,
       actorName: actorName,
       actorRole: actorRole,
@@ -376,6 +381,9 @@ class TimelineProvider with ChangeNotifier {
       metadata: metadata,
     );
 
+    // Id deterministik (mis. dokumen kontrak) bisa sudah ada dari
+    // sinkronisasi: ganti event lama, jangan menyisipkan entri kembar.
+    _events.removeWhere((e) => e.id == eventId);
     _events.insert(0, event);
     _sortEvents();
     await _saveEvents();
@@ -440,6 +448,10 @@ class TimelineProvider with ChangeNotifier {
     // (hasil logEvent saat kegiatan ditambahkan) dan harus dibuang.
     final staleKegEventIds = <String>{};
 
+    // Kunci dokumen (level kontrak & kegiatan) yang masih ada di folder —
+    // dipakai membersihkan event unggah lama ber-id acak agar tidak dobel.
+    final canonicalDocKeys = <String>{};
+
     for (final c in contracts) {
       final cId = c.id;
       final cName = c.namaKontrak;
@@ -476,6 +488,9 @@ class TimelineProvider with ChangeNotifier {
             if (doc is Map) {
               final docId = doc['id']?.toString() ?? doc['name']?.toString() ?? '';
               final evId = 'timeline_doc_contract_${cId}_$docId';
+              if (docId.isNotEmpty) {
+                canonicalDocKeys.add('C|$cId|${f['name']}|${doc['name']}');
+              }
               if (docId.isNotEmpty && !existingIds.contains(evId)) {
                 DateTime docTime = doc['uploadDate'] != null
                     ? (DateTime.tryParse(doc['uploadDate']) ?? DateTime.now())
@@ -717,6 +732,10 @@ class TimelineProvider with ChangeNotifier {
                 if (doc is Map) {
                   final docId = doc['id']?.toString() ?? doc['name']?.toString() ?? '';
                   final evId = 'timeline_doc_${cId}_${kIdx}_$docId';
+                  if (docId.isNotEmpty) {
+                    canonicalDocKeys
+                        .add('K|$cId|$kName|${f['name']}|${doc['name']}');
+                  }
                   if (docId.isNotEmpty && !existingIds.contains(evId)) {
                     DateTime docTime = doc['uploadDate'] != null
                         ? (DateTime.tryParse(doc['uploadDate']) ?? DateTime.now())
@@ -780,6 +799,53 @@ class TimelineProvider with ChangeNotifier {
       final added = _events.where((e) => !beforeIds.contains(e.id)).toList();
       await _pushEventsToCloud(added);
       notifyListeners();
+    }
+
+    // ── Bersihkan event unggah dokumen lama (dobel) ──
+    // Sebelum id deterministik dipakai, satu unggahan menghasilkan DUA event:
+    // satu dari layar (id acak) dan satu turunan sync (id deterministik).
+    // Event turunan kini menjadi catatan resmi; event ber-id acak dibuang
+    // hanya bila dokumennya masih ada di folder (punya pasangan kanonik),
+    // sehingga riwayat unggahan dokumen yang sudah dihapus tetap tersimpan.
+    if (canonicalDocKeys.isNotEmpty) {
+      const kontrakPrefix = 'Unggah Dokumen Kontrak: ';
+      const kegiatanPrefix = 'Unggah Dokumen: ';
+      final staleLegacyDocIds = <String>{};
+      for (final e in _events) {
+        if (e.entityType != 'DOKUMEN' || e.actionType != 'UPLOAD') continue;
+        if (e.id.startsWith('timeline_doc_')) continue;
+        final folder = (e.metadata['folder'] ?? '').toString();
+        final title = e.title;
+        String? key;
+        if (title.startsWith(kontrakPrefix)) {
+          key = 'C|${e.contractId}|$folder|'
+              '${title.substring(kontrakPrefix.length)}';
+        } else if (title.startsWith(kegiatanPrefix)) {
+          key = 'K|${e.contractId}|${(e.kegiatanName ?? '').trim()}|$folder|'
+              '${title.substring(kegiatanPrefix.length)}';
+        }
+        if (key != null && canonicalDocKeys.contains(key)) {
+          staleLegacyDocIds.add(e.id);
+        }
+      }
+      if (staleLegacyDocIds.isNotEmpty) {
+        _events.removeWhere((e) => staleLegacyDocIds.contains(e.id));
+        await _saveEvents();
+        final db = _db;
+        if (db != null) {
+          try {
+            final batch = db.batch();
+            for (final id in staleLegacyDocIds) {
+              batch.delete(db.collection(_cloudCollection).doc(id));
+            }
+            await batch.commit();
+          } catch (e) {
+            debugPrint(
+                '[TimelineProvider] Gagal hapus event unggah lama: $e');
+          }
+        }
+        notifyListeners();
+      }
     }
 
     // ── Reconcile: bersihkan event laporan basi/duplikat/terhapus ──
