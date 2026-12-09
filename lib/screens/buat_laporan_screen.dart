@@ -122,6 +122,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   /// laporan tidak terkirim berkali-kali karena tombol ditekan berulang.
   bool _isSaving = false;
 
+  /// Teks status selama menyimpan, mis. "Mengunggah foto 12/21".
+  /// Null berarti tidak ada proses simpan yang berjalan.
+  String? _saveStatus;
+
   // Field Tambahan / Custom (Murni bebas tanpa suggest nama dan isi)
   final List<Map<String, TextEditingController>> _customFields = [];
 
@@ -1212,10 +1216,20 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   /// Unggah foto & TTD base64 ke Cloudflare R2, ganti isi list dengan URL publik.
   /// Mengembalikan jumlah lampiran yang gagal diunggah (0 = semua berhasil).
-  Future<int> _uploadMediaKeR2(String folderBase) async {
+  Future<int> _uploadMediaKeR2(
+    String folderBase, {
+    void Function(String status)? onProgress,
+  }) async {
     final folder = 'laporan-harian/$folderBase';
     final stamp = DateTime.now().millisecondsSinceEpoch;
     int gagal = 0;
+    final totalFoto = _fotoList.where((f) => f.startsWith('data:')).length;
+    final totalTtd = _ttdPengawasList
+        .where((t) => (t.signatureBase64 ?? '').startsWith('data:'))
+        .length;
+    int selesaiFoto = 0;
+    int selesaiTtd = 0;
+    if (totalFoto > 0) onProgress?.call('Mengunggah foto 0/$totalFoto');
     for (int i = 0; i < _fotoList.length; i++) {
       if (!_fotoList[i].startsWith('data:')) continue;
       final ext = _fotoList[i].contains('image/png') ? 'png' : 'jpg';
@@ -1228,6 +1242,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         gagal++;
         debugPrint('[BuatLaporan] Gagal unggah foto ke-$i: $e');
       }
+      selesaiFoto++;
+      onProgress?.call('Mengunggah foto $selesaiFoto/$totalFoto');
     }
     for (int i = 0; i < _ttdPengawasList.length; i++) {
       final s = _ttdPengawasList[i].signatureBase64;
@@ -1242,6 +1258,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         gagal++;
         debugPrint('[BuatLaporan] Gagal unggah TTD ke-$i: $e');
       }
+      selesaiTtd++;
+      onProgress?.call('Mengunggah tanda tangan $selesaiTtd/$totalTtd');
     }
     return gagal;
   }
@@ -1253,7 +1271,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     try {
       await _simpanLaporanProses();
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _saveStatus = null;
+        });
+      }
     }
   }
 
@@ -1569,8 +1592,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     // Unggah foto & TTD ke Cloudflare R2 (ganti base64 → URL) sebelum menyusun payload.
     final kegIdRaw = (keg['id'] ?? keg['namaKegiatan'] ?? 'keg').toString();
     final kegId = kegIdRaw.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    final gagalUnggah =
-        await _uploadMediaKeR2('${_selectedContract!.id}/$kegId/$reportId');
+    final gagalUnggah = await _uploadMediaKeR2(
+      '${_selectedContract!.id}/$kegId/$reportId',
+      onProgress: (status) {
+        if (mounted) setState(() => _saveStatus = status);
+      },
+    );
     if (!mounted) return;
     if (gagalUnggah > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1584,6 +1611,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       );
       return;
     }
+    if (mounted) setState(() => _saveStatus = 'Menyimpan laporan…');
 
     // A. Clean Pekerjaan (dengan sub-items Material, Peralatan, Personil)
     final cleanPekerjaan = _pekerjaanList
@@ -2281,7 +2309,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 ),
                 child: Text(
                   _isSaving
-                      ? 'Menyimpan…'
+                      ? (_saveStatus ?? 'Menyimpan…')
                       : (widget.editReport != null
                             ? 'Perbarui Buku Harian Standar'
                             : 'Simpan Buku Harian Standar'),
@@ -2298,8 +2326,44 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         ),
       );
 
+    final bodyWithProgress = _isSaving && _saveStatus != null
+        ? Column(
+            children: [
+              Material(
+                color: context.semantic.accentContainer,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _saveStatus!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        minHeight: 4,
+                        backgroundColor: context.colorScheme.surface,
+                        color: context.colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(child: mainBody),
+            ],
+          )
+        : mainBody;
+
     if (widget.isEmbedded) {
-      return mainBody;
+      return bodyWithProgress;
     }
 
     if (isDesktop) {
@@ -2308,7 +2372,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         activeMenu: 'buat_laporan',
         showBackButton: true,
         actions: [saveButton],
-        child: mainBody,
+        child: bodyWithProgress,
       );
     }
 
@@ -2332,7 +2396,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         ),
         actions: [saveButton],
       ),
-      body: mainBody,
+      body: bodyWithProgress,
     );
   }
 
