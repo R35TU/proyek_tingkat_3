@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 
 /// Langkah panduan: langkah bernomor, sub-bullet, atau sub-heading (A./B./C.).
@@ -645,11 +646,14 @@ class PanduanFaqScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     // Mode single-role (dari sidebar sesuai peran login): tanpa tab.
     final single = _singleRoleContent;
     if (single != null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: _buildAppBar(context),
         body: _buildRoleTab(
           context,
@@ -666,23 +670,24 @@ class PanduanFaqScreen extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: _buildAppBar(
           context,
-          bottom: const TabBar(
-            labelColor: Color(0xFF0F172A),
-            unselectedLabelColor: Color(0xFF64748B),
-            indicatorColor: Color(0xFF0F172A),
+          bottom: TabBar(
+            labelColor: colorScheme.primary,
+            unselectedLabelColor: semantic.textSecondary,
+            indicatorColor: colorScheme.primary,
+            dividerColor: colorScheme.outline,
             indicatorWeight: 2.5,
-            labelStyle: TextStyle(
+            labelStyle: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
-            unselectedLabelStyle: TextStyle(
+            unselectedLabelStyle: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
-            tabs: [
+            tabs: const [
               Tab(text: 'Konsultan'),
               Tab(text: 'Kontraktor'),
               Tab(text: 'Admin'),
@@ -708,12 +713,14 @@ class PanduanFaqScreen extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar(BuildContext context,
       {PreferredSizeWidget? bottom}) {
+    final colorScheme = context.colorScheme;
+
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
+        icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
         onPressed: () {
           if (Navigator.canPop(context)) {
             Navigator.pop(context);
@@ -732,16 +739,20 @@ class PanduanFaqScreen extends StatelessWidget {
           }
         },
       ),
-      title: const Text(
+      title: Text(
         'Panduan & FAQ',
         style: TextStyle(
-          color: Color(0xFF0F172A),
+          color: colorScheme.onSurface,
           fontSize: 17,
           fontWeight: FontWeight.bold,
         ),
       ),
       centerTitle: true,
-      bottom: bottom,
+      bottom: bottom ??
+          PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: colorScheme.outline),
+          ),
     );
   }
 
@@ -757,6 +768,9 @@ class PanduanFaqScreen extends StatelessWidget {
     required List<_GuideSection> sections,
     required List<_FaqItem> faqs,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       children: [
@@ -764,19 +778,19 @@ class PanduanFaqScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: colorScheme.outline),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: semantic.accentContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: const Color(0xFF2563EB), size: 26),
+                child: Icon(icon, color: semantic.accent, size: 26),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -785,18 +799,18 @@ class PanduanFaqScreen extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF64748B),
+                        color: semantic.textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -808,14 +822,14 @@ class PanduanFaqScreen extends StatelessWidget {
         ),
 
         const SizedBox(height: 16),
-        _buildSectionLabel('LANGKAH PENGGUNAAN'),
+        _buildSectionLabel(context, 'LANGKAH PENGGUNAAN'),
         for (int i = 0; i < sections.length; i++) ...[
-          _buildGuideCard(i + 1, sections[i]),
+          _buildGuideCard(context, i + 1, sections[i]),
           const SizedBox(height: 12),
         ],
 
         const SizedBox(height: 8),
-        _buildSectionLabel('PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
+        _buildSectionLabel(context, 'PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
         _buildFaqCard(context, faqs),
 
         const SizedBox(height: 24),
@@ -823,27 +837,36 @@ class PanduanFaqScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionLabel(String text) {
+  Widget _buildSectionLabel(BuildContext context, String text) {
+    final semantic = context.semantic;
+
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 10, top: 4),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w800,
           letterSpacing: 1,
-          color: Color(0xFF64748B),
+          color: semantic.textSecondary,
         ),
       ),
     );
   }
 
-  Widget _buildGuideCard(int number, _GuideSection section) {
+  Widget _buildGuideCard(
+    BuildContext context,
+    int number,
+    _GuideSection section,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colorScheme.outline),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -856,15 +879,15 @@ class PanduanFaqScreen extends StatelessWidget {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: semantic.accentContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '$number',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF2563EB),
+                    color: semantic.accent,
                   ),
                 ),
               ),
@@ -872,23 +895,25 @@ class PanduanFaqScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   section.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          ..._buildSteps(section.steps),
+          ..._buildSteps(context, section.steps),
         ],
       ),
     );
   }
 
-  List<Widget> _buildSteps(List<_GuideStep> steps) {
+  List<Widget> _buildSteps(BuildContext context, List<_GuideStep> steps) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final widgets = <Widget>[];
     int no = 0;
     for (final step in steps) {
@@ -898,10 +923,10 @@ class PanduanFaqScreen extends StatelessWidget {
             padding: const EdgeInsets.only(top: 10, bottom: 4),
             child: Text(
               step.text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
+                color: colorScheme.onSurface,
               ),
             ),
           ),
@@ -913,14 +938,14 @@ class PanduanFaqScreen extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
                   child: Text(
                     '•',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF94A3B8),
+                      color: semantic.textSecondary,
                     ),
                   ),
                 ),
@@ -928,9 +953,9 @@ class PanduanFaqScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     step.text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: Color(0xFF64748B),
+                      color: semantic.textSecondary,
                       height: 1.5,
                     ),
                   ),
@@ -952,16 +977,16 @@ class PanduanFaqScreen extends StatelessWidget {
                   height: 20,
                   margin: const EdgeInsets.only(top: 1),
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF1F5F9),
+                  decoration: BoxDecoration(
+                    color: semantic.surfaceVariant,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     '$no',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF475569),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -969,9 +994,9 @@ class PanduanFaqScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     step.text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF334155),
+                      color: colorScheme.onSurface,
                       height: 1.5,
                     ),
                   ),
@@ -986,30 +1011,34 @@ class PanduanFaqScreen extends StatelessWidget {
   }
 
   Widget _buildFaqCard(BuildContext context, List<_FaqItem> faqs) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Material(
-      color: Colors.white,
+      color: colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFE2E8F0)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       child: Theme(
-        data: Theme.of(context)
-            .copyWith(dividerColor: const Color(0xFFF1F5F9)),
+        data: Theme.of(context).copyWith(
+          dividerColor: colorScheme.outline.withValues(alpha: 0.5),
+        ),
         child: Column(
           children: [
             for (final faq in faqs)
               ExpansionTile(
                 tilePadding: const EdgeInsets.symmetric(horizontal: 16),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                iconColor: const Color(0xFF64748B),
-                collapsedIconColor: const Color(0xFF64748B),
+                iconColor: colorScheme.primary,
+                collapsedIconColor: semantic.textSecondary,
                 title: Text(
                   faq.question,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 children: [
@@ -1017,9 +1046,9 @@ class PanduanFaqScreen extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       faq.answer,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF475569),
+                        color: semantic.textSecondary,
                         height: 1.6,
                       ),
                     ),

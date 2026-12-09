@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -87,12 +87,14 @@ class _LoginScreenState extends State<LoginScreen> {
           : '/dashboard';
       Router.neglect(context, () => context.go(target));
     } else {
+      final semantic = context.semantic;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Username/Email atau password salah. Silakan coba kembali.',
+            style: TextStyle(color: semantic.onDanger),
           ),
-          backgroundColor: AppColors.primaryRed,
+          backgroundColor: semantic.danger,
         ),
       );
     }
@@ -101,6 +103,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     final isiLogin = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -108,90 +114,100 @@ class _LoginScreenState extends State<LoginScreen> {
         SizedBox(height: isDesktop ? 4 : 8),
         // Logo
         Center(
-          child: Image.asset(
-            'assets/images/logoRev.png',
-            height: isDesktop ? 92 : 88,
-            cacheHeight: 276,
-            errorBuilder: (context, error, stackTrace) => const Icon(
-              Icons.business,
-              size: 76,
-              color: AppColors.primaryBlue,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: semantic.documentPaper,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colorScheme.outline, width: 1),
+            ),
+            child: Image.asset(
+              'assets/images/logoRev.png',
+              height: isDesktop ? 84 : 80,
+              cacheHeight: 276,
+              errorBuilder: (context, error, stackTrace) => Icon(
+                Icons.business,
+                size: 72,
+                color: semantic.documentInk,
+              ),
             ),
           ),
         ),
         const SizedBox(height: 20),
 
         // Welcome Text
-        const Text(
+        Text(
           'Selamat Datang',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Silakan masuk ke akun Anda\nuntuk melanjutkan sistem monitoring proyek.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 13.5,
-            color: AppColors.textLight,
+            color: semantic.textSecondary,
             height: 1.45,
           ),
         ),
         const SizedBox(height: 24),
 
         // Username atau Email Field
-        const Text(
+        Text(
           'Username atau Email',
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF475569),
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
         TextFormField(
           controller: _emailController,
           textInputAction: TextInputAction.next,
+          style: TextStyle(color: colorScheme.onSurface),
           decoration: InputDecoration(
             hintText: 'Masukkan username atau email',
-            prefixIcon: const Icon(
+            hintStyle: TextStyle(color: semantic.textSecondary),
+            prefixIcon: Icon(
               Icons.person_outline,
               size: 20,
-              color: Color(0xFF64748B),
+              color: semantic.textSecondary,
             ),
             filled: true,
-            fillColor: AppColors.inputBackground,
+            fillColor: semantic.surfaceVariant,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF2563EB)),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
           ),
         ),
         const SizedBox(height: 16),
 
         // Password Field
-        const Text(
+        Text(
           'Password',
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF475569),
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
@@ -200,35 +216,37 @@ class _LoginScreenState extends State<LoginScreen> {
           obscureText: obscurePassword,
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => _performLogin(),
+          style: TextStyle(color: colorScheme.onSurface),
           decoration: InputDecoration(
             hintText: '••••••',
-            prefixIcon: const Icon(
+            hintStyle: TextStyle(color: semantic.textSecondary),
+            prefixIcon: Icon(
               Icons.lock_outline,
               size: 20,
-              color: Color(0xFF64748B),
+              color: semantic.textSecondary,
             ),
             filled: true,
-            fillColor: AppColors.inputBackground,
+            fillColor: semantic.surfaceVariant,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF2563EB)),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
             suffixIcon: IconButton(
               icon: Icon(
                 obscurePassword ? Icons.visibility_off : Icons.visibility,
-                color: AppColors.textLight,
+                color: semantic.textSecondary,
               ),
               onPressed: () {
                 setState(() {
@@ -256,14 +274,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4),
                 ),
-                activeColor: AppColors.textDark,
+                activeColor: colorScheme.primary,
+                checkColor: colorScheme.onPrimary,
               ),
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Ingat saya',
               style: TextStyle(
-                color: AppColors.textDark,
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -275,11 +294,11 @@ class _LoginScreenState extends State<LoginScreen> {
         ElevatedButton(
           onPressed: _isLoggingIn ? null : _performLogin,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryBlue,
+            backgroundColor: colorScheme.primary,
             disabledBackgroundColor:
-                AppColors.primaryBlue.withValues(alpha: 0.65),
-            foregroundColor: Colors.white,
-            disabledForegroundColor: Colors.white,
+                colorScheme.primary.withValues(alpha: 0.65),
+            foregroundColor: colorScheme.onPrimary,
+            disabledForegroundColor: colorScheme.onPrimary,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -287,12 +306,12 @@ class _LoginScreenState extends State<LoginScreen> {
             elevation: 0,
           ),
           child: _isLoggingIn
-              ? const SizedBox(
+              ? SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.2,
-                    color: Colors.white,
+                    color: colorScheme.onPrimary,
                   ),
                 )
               : const Text(
@@ -304,6 +323,10 @@ class _LoginScreenState extends State<LoginScreen> {
       ],
     );
 
+    final pageBg = isDesktop
+        ? colorScheme.surfaceContainerLowest
+        : colorScheme.surface;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -313,17 +336,17 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: isDesktop ? AppColors.slateLighter : Colors.white,
+          backgroundColor: pageBg,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.navySlate),
+            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
             tooltip: 'Kembali ke Landing Page',
             onPressed: () => _handleBack(context),
           ),
         ),
-        // Web: latar abu-abu, Mobile: putih
-        backgroundColor: isDesktop ? AppColors.slateLighter : Colors.white,
+        backgroundColor: pageBg,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -345,10 +368,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: isDesktop
                           ? Card(
-                              elevation: 4,
-                              color: Colors.white,
+                              elevation: isDark ? 0 : 2,
+                              shadowColor: isDark
+                                  ? Colors.transparent
+                                  : colorScheme.onSurface.withValues(alpha: 0.08),
+                              surfaceTintColor: Colors.transparent,
+                              color: colorScheme.surface,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
+                                side: BorderSide(
+                                  color: colorScheme.outline,
+                                  width: 1,
+                                ),
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(32),

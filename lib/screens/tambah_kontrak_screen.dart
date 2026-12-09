@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:tata_saka_app/models/weekly_report_model.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
@@ -229,18 +229,6 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
       firstDate: firstDate,
       lastDate: lastDate,
       locale: const Locale('id', 'ID'),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.navySlate,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textDark,
-            ),
-          ),
-          child: child ?? const SizedBox(),
-        );
-      },
     );
     if (picked != null && mounted) {
       setState(() {
@@ -285,6 +273,8 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
     final pageTitle = widget.contractToEdit != null ? 'Edit Kontrak' : 'Tambah Kontrak Baru';
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     final mainBody = SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
@@ -294,20 +284,23 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             // Jenis Kegiatan
             DropdownButtonFormField<String>(
               value: _jenisKegiatan,
+              dropdownColor: colorScheme.surface,
               decoration: InputDecoration(
                 labelText: 'Jenis Kegiatan',
-                labelStyle: const TextStyle(
-                  color: AppColors.primaryBlue,
+                labelStyle: TextStyle(
+                  color: colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 ),
-                prefixIcon: const Icon(Icons.engineering, color: AppColors.textLight),
+                filled: true,
+                fillColor: semantic.surfaceVariant,
+                prefixIcon: Icon(Icons.engineering, color: semantic.textSecondary),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+                  borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primaryBlue, width: 2),
+                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               ),
@@ -316,9 +309,9 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                   value: value,
                   child: Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 );
@@ -341,12 +334,12 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             const SizedBox(height: 20),
 
             // SPK
-            const Text(
+            Text(
               'Detail Surat Perintah Kerja (SPK)',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -371,12 +364,12 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             const SizedBox(height: 24),
 
             // SPMK
-            const Text(
+            Text(
               'Surat Perintah Mulai Kerja (SPMK)',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -426,7 +419,7 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                     icon: Icons.event_available,
                     floatingLabel: true,
                     readOnly: true,
-                    fillColor: Colors.grey.shade50,
+                    fillColor: semantic.surfaceVariant,
                   ),
                 ),
               ],
@@ -436,19 +429,19 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6F4EA),
+                  color: semantic.successContainer,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.successGreen.withValues(alpha: 0.3)),
+                  border: Border.all(color: semantic.success.withValues(alpha: 0.35)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_outline, size: 18, color: AppColors.successGreen),
+                    Icon(Icons.check_circle_outline, size: 18, color: semantic.success),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Masa Pelaksanaan: $_hariKalender Hari Kalender\nBerakhir pada: ${_tglSelesaiSpmkController.text}',
-                        style: const TextStyle(
-                          color: AppColors.successGreen,
+                        style: TextStyle(
+                          color: semantic.success,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                           height: 1.3,
@@ -475,34 +468,34 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             const SizedBox(height: 24),
 
             // Instansi / Dinas Terkait
-            const Text(
+            Text(
               'Instansi / Dinas Terkait',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
             // Dropdown to link Dinas account from Firestore
-            const Text(
+            Text(
               'Tautkan Akun Dinas Terdaftar (Admin)',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF374151), letterSpacing: 0.3),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: semantic.textSecondary, letterSpacing: 0.3),
             ),
             const SizedBox(height: 8),
             if (_loadingDinasUsers)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
+                  color: semantic.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: colorScheme.outline),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B82F6))),
-                    SizedBox(width: 10),
-                    Text('Memuat daftar akun dinas...', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                    SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary)),
+                    const SizedBox(width: 10),
+                    Text('Memuat daftar akun dinas...', style: TextStyle(fontSize: 12, color: semantic.textSecondary)),
                   ],
                 ),
               )
@@ -510,18 +503,18 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCFCE7),
+                  color: semantic.successContainer,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                  border: Border.all(color: semantic.success.withValues(alpha: 0.35)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: Color(0xFF15803D)),
-                    SizedBox(width: 8),
+                    Icon(Icons.info_outline, size: 16, color: semantic.success),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Belum ada akun Dinas aktif di menu Admin. Silakan ketik nama dinas manual.',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF166534)),
+                        style: TextStyle(fontSize: 11.5, color: semantic.success),
                       ),
                     ),
                   ],
@@ -532,6 +525,7 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                 value: _dinasUsers.any((u) => u['uid'] == _selectedDinasUid)
                     ? _selectedDinasUid
                     : null,
+                dropdownColor: colorScheme.surface,
                 isExpanded: true,
                 decoration: InputDecoration(
                   isDense: true,
@@ -539,30 +533,34 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+                    borderSide: BorderSide(color: colorScheme.outline),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFF374151), width: 1.5),
+                    borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                   ),
-                  fillColor: Colors.white,
+                  fillColor: semantic.surfaceVariant,
                   filled: true,
                   hintText: 'Pilih akun dinas agar terhubung ke dashboard-nya',
-                  hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+                  hintStyle: TextStyle(fontSize: 12, color: semantic.textSecondary),
                 ),
                 items: [
-                  const DropdownMenuItem<String>(
+                  DropdownMenuItem<String>(
                     value: null,
                     child: Text(
                       '— Tanpa Tautan Akun (Input Manual) —',
-                      style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280), fontStyle: FontStyle.italic),
+                      style: TextStyle(fontSize: 12.5, color: semantic.textSecondary, fontStyle: FontStyle.italic),
                     ),
                   ),
                   ..._dinasUsers.map((user) {
                     final label = '${user['namaLengkap']} (${user['companyOrAgency']})';
                     return DropdownMenuItem<String>(
                       value: user['uid'] as String,
-                      child: Text(label, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        label,
+                        style: TextStyle(fontSize: 12.5, color: colorScheme.onSurface),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }),
                 ],
@@ -608,7 +606,7 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                     ),
                     if (_dinasControllers.length > 1)
                       IconButton(
-                        icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                        icon: Icon(Icons.remove_circle_outline, color: semantic.danger),
                         onPressed: () {
                           setState(() {
                             _dinasControllers.removeAt(index);
@@ -625,15 +623,15 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                   _dinasControllers.add(TextEditingController());
                 });
               },
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add_circle_outline, color: AppColors.primaryBlue, size: 20),
-                  SizedBox(width: 8),
+                  Icon(Icons.add_circle_outline, color: colorScheme.primary, size: 20),
+                  const SizedBox(width: 8),
                   Text(
                     'Tambah Dinas Lain',
                     style: TextStyle(
-                      color: AppColors.primaryBlue,
+                      color: colorScheme.primary,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -656,16 +654,20 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             TextFormField(
               controller: _deskripsiController,
               maxLines: 4,
+              style: TextStyle(color: colorScheme.onSurface),
               decoration: InputDecoration(
                 labelText: 'Deskripsi Kegiatan',
-                hintStyle: const TextStyle(color: AppColors.textLight, fontWeight: FontWeight.normal),
+                labelStyle: TextStyle(color: semantic.textSecondary),
+                hintStyle: TextStyle(color: semantic.textSecondary, fontWeight: FontWeight.normal),
+                filled: true,
+                fillColor: semantic.surfaceVariant,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: colorScheme.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primaryBlue),
+                  borderSide: BorderSide(color: colorScheme.primary),
                 ),
                 contentPadding: const EdgeInsets.all(16),
               ),
@@ -673,12 +675,12 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             const SizedBox(height: 24),
 
             // Struktur Organisasi Personel Konsultan
-            const Text(
+            Text(
               'Struktur Personel Konsultan',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -714,7 +716,7 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                     if (_inspektorControllers.length > 1) ...[
                       const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent),
+                        icon: Icon(Icons.remove_circle_outline, color: semantic.danger),
                         tooltip: 'Hapus Inspektor ${idx + 1}',
                         onPressed: () => _removeInspektorField(idx),
                       ),
@@ -728,15 +730,15 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
             if (_inspektorControllers.length < 4) ...[
               InkWell(
                 onTap: _addInspektorField,
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_circle_outline, color: AppColors.primaryBlue, size: 20),
-                    SizedBox(width: 8),
+                    Icon(Icons.add_circle_outline, color: colorScheme.primary, size: 20),
+                    const SizedBox(width: 8),
                     Text(
                       'Tambah Inspektor',
                       style: TextStyle(
-                        color: AppColors.primaryBlue,
+                        color: colorScheme.primary,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -858,75 +860,85 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                       final decision = await showDialog<String>(
                         context: context,
                         barrierDismissible: false,
-                        builder: (dlgCtx) => AlertDialog(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          title: const Row(
-                            children: [
-                              Icon(Icons.sync_alt_rounded, color: AppColors.primaryBlue, size: 24),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Sinkronkan Tanggal ke Kegiatan?',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                                ),
-                              ),
-                            ],
-                          ),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Periode pelaksanaan kontrak diubah:\n'
-                                '• Lama: ${analysis.oldPeriodLabel}\n'
-                                '• Baru: ${analysis.newPeriodLabel}',
-                                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textDark),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'Apakah Anda ingin menyinkronkan tanggal pelaksanaan ini ke ${analysis.totalKegiatans} kegiatan di dalam kontrak?',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
-                              ),
-                              if (analysis.hasHistoricalReportsOutside) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFEF3C7),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: const Color(0xFFF59E0B)),
-                                  ),
+                        builder: (dlgCtx) {
+                          final dlgColorScheme = dlgCtx.colorScheme;
+                          final dlgSemantic = dlgCtx.semantic;
+                          return AlertDialog(
+                            backgroundColor: dlgColorScheme.surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(color: dlgColorScheme.outline),
+                            ),
+                            title: Row(
+                              children: [
+                                Icon(Icons.sync_alt_rounded, color: dlgColorScheme.primary, size: 24),
+                                const SizedBox(width: 10),
+                                Expanded(
                                   child: Text(
-                                    'Catatan: Ditemukan ${analysis.dailyReportsOutsideCount} Laporan Harian dan '
-                                    '${analysis.weeklyReportsOutsideCount} Laporan Mingguan historis di luar rentang baru. '
-                                    'Data laporan historis TIDAK akan dihapus dan tetap tersimpan aman.',
-                                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF92400E), height: 1.4),
+                                    'Sinkronkan Tanggal ke Kegiatan?',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: dlgColorScheme.onSurface,
+                                    ),
                                   ),
                                 ),
                               ],
-                            ],
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dlgCtx, 'cancel'),
-                              child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
                             ),
-                            OutlinedButton(
-                              onPressed: () => Navigator.pop(dlgCtx, 'contract_only'),
-                              child: const Text('Kontrak Saja'),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Periode pelaksanaan kontrak diubah:\n'
+                                  '• Lama: ${analysis.oldPeriodLabel}\n'
+                                  '• Baru: ${analysis.newPeriodLabel}',
+                                  style: TextStyle(fontSize: 13, height: 1.5, color: dlgColorScheme.onSurface),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Apakah Anda ingin menyinkronkan tanggal pelaksanaan ini ke ${analysis.totalKegiatans} kegiatan di dalam kontrak?',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: dlgColorScheme.onSurface),
+                                ),
+                                if (analysis.hasHistoricalReportsOutside) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: dlgSemantic.warningContainer,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: dlgSemantic.warning),
+                                    ),
+                                    child: Text(
+                                      'Catatan: Ditemukan ${analysis.dailyReportsOutsideCount} Laporan Harian dan '
+                                      '${analysis.weeklyReportsOutsideCount} Laporan Mingguan historis di luar rentang baru. '
+                                      'Data laporan historis TIDAK akan dihapus dan tetap tersimpan aman.',
+                                      style: TextStyle(fontSize: 11.5, color: dlgSemantic.warning, height: 1.4),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                            ElevatedButton(
-                              onPressed: () => Navigator.pop(dlgCtx, 'sync'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryBlue,
-                                foregroundColor: Colors.white,
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dlgCtx, 'cancel'),
+                                child: Text('Batal', style: TextStyle(color: dlgSemantic.textSecondary)),
                               ),
-                              child: const Text('Sinkronkan Kegiatan'),
-                            ),
-                          ],
-                        ),
+                              OutlinedButton(
+                                onPressed: () => Navigator.pop(dlgCtx, 'contract_only'),
+                                child: const Text('Kontrak Saja'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () => Navigator.pop(dlgCtx, 'sync'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: dlgColorScheme.primary,
+                                  foregroundColor: dlgColorScheme.onPrimary,
+                                ),
+                                child: const Text('Sinkronkan Kegiatan'),
+                              ),
+                            ],
+                          );
+                        },
                       );
 
                       if (!context.mounted) return;
@@ -1021,8 +1033,8 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1053,18 +1065,19 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/kontrak'),
         ),
         title: Text(
           pageTitle,
-          style: const TextStyle(
-            color: AppColors.textDark,
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -1098,44 +1111,47 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
     ValueChanged<String>? onChanged,
     Color? fillColor,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return TextFormField(
       controller: controller,
       readOnly: readOnly,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       onChanged: onChanged,
+      style: TextStyle(color: colorScheme.onSurface),
       decoration: InputDecoration(
         labelText: floatingLabel ? label : null,
         hintText: hint,
-        hintStyle: hintStyle ?? const TextStyle(
-          color: AppColors.textDark,
-          fontWeight: FontWeight.bold,
+        hintStyle: hintStyle ?? TextStyle(
+          color: semantic.textSecondary,
+          fontWeight: FontWeight.w500,
         ),
-        labelStyle: const TextStyle(
-          color: AppColors.textLight,
+        labelStyle: TextStyle(
+          color: semantic.textSecondary,
           fontSize: 14,
         ),
-        prefixIcon: Icon(icon, color: AppColors.textLight),
+        prefixIcon: Icon(icon, color: semantic.textSecondary),
         prefixText: prefixText,
-        prefixStyle: const TextStyle(
-          color: AppColors.textDark,
+        prefixStyle: TextStyle(
+          color: colorScheme.onSurface,
           fontWeight: FontWeight.bold,
           fontSize: 14,
         ),
         suffixText: suffixText,
-        suffixStyle: const TextStyle(
-          color: AppColors.textDark,
+        suffixStyle: TextStyle(
+          color: colorScheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
-        filled: fillColor != null,
-        fillColor: fillColor,
+        filled: true,
+        fillColor: fillColor ?? semantic.surfaceVariant,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primaryBlue),
+          borderSide: BorderSide(color: colorScheme.primary),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/models/monthly_report_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
@@ -44,8 +45,11 @@ void main() {
           providers: [
             ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
           ],
-          child: const MaterialApp(
-            home: PengaturanScreen(),
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: userProf.flutterThemeMode,
+            home: const PengaturanScreen(),
           ),
         ),
       );
@@ -104,8 +108,11 @@ void main() {
           providers: [
             ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
           ],
-          child: const MaterialApp(
-            home: PengaturanScreen(),
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: userProf.flutterThemeMode,
+            home: const PengaturanScreen(),
           ),
         ),
       );
@@ -139,8 +146,11 @@ void main() {
           providers: [
             ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
           ],
-          child: const MaterialApp(
-            home: PengaturanScreen(),
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: userProf.flutterThemeMode,
+            home: const PengaturanScreen(),
           ),
         ),
       );
@@ -150,10 +160,12 @@ void main() {
       final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
       expect(switches.length, 4);
 
+      final switchCtx = tester.element(find.byType(Switch).first);
+      final cs = Theme.of(switchCtx).colorScheme;
       for (final s in switches) {
-        expect(s.activeThumbColor, Colors.white);
-        expect(s.activeTrackColor, const Color(0xFF2563EB));
-        expect(s.inactiveThumbColor, Colors.white);
+        expect(s.activeThumbColor, cs.onPrimary);
+        expect(s.activeTrackColor, cs.primary);
+        expect(s.inactiveThumbColor, cs.surface);
       }
 
       // Toggle first switch
@@ -257,6 +269,9 @@ void main() {
             ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
           ],
           child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: userProf.flutterThemeMode,
             home: DetailDataLaporanScreen(
               contract: demoContract,
               kegiatanIndex: 0,
@@ -270,11 +285,13 @@ void main() {
       expect(find.text('Data Laporan'), findsNothing);
       expect(find.text('Mingguan'), findsNothing);
 
-      // Check for green dot indicators (Container with Color(0xFF10B981))
+      // Check for green dot indicators using semantic.success
+      final screenCtx = tester.element(find.byType(DetailDataLaporanScreen));
+      final successColor = screenCtx.semantic.success;
       final greenDots = find.byWidgetPredicate((widget) {
         if (widget is Container && widget.decoration is BoxDecoration) {
           final box = widget.decoration as BoxDecoration;
-          return box.color == const Color(0xFF10B981);
+          return box.color == successColor;
         }
         return false;
       });

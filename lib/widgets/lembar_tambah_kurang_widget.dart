@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/addendum_model.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
@@ -17,11 +18,9 @@ class LembarTambahKurangWidget extends StatelessWidget {
     this.onDownloadPdf,
   });
 
-  static const Color headerBgColor = Color(0xFFF3F4F6);
-  static const Color borderColor = Colors.black;
-
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
     final nomorAddendum = addendumData['nomorAddendum']?.toString() ?? '01';
     final addendumDivisiList = (addendumData['rkkDivisiList'] as List?)
             ?.map((e) => Map<String, dynamic>.from(e))
@@ -41,15 +40,8 @@ class LembarTambahKurangWidget extends StatelessWidget {
       child: Container(
         width: 1320,
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: borderColor, width: 1.0),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: colorScheme.surface,
+          border: Border.all(color: colorScheme.outline, width: 1.0),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(
@@ -60,8 +52,15 @@ class LembarTambahKurangWidget extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: onDownloadPdf,
-                  icon: const Icon(Icons.picture_as_pdf, size: 14, color: Color(0xFF1E3A8A)),
-                  label: const Text('Export PDF Tambah Kurang (18-Kolom)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                  icon: Icon(Icons.picture_as_pdf, size: 14, color: colorScheme.primary),
+                  label: Text(
+                    'Export PDF Tambah Kurang (18-Kolom)',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -70,10 +69,10 @@ class LembarTambahKurangWidget extends StatelessWidget {
             Center(
               child: Text(
                 'DAFTAR PERHITUNGAN TAMBAH KURANG KE - $nomorAddendum',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w900,
-                  color: Colors.black,
+                  color: colorScheme.onSurface,
                   letterSpacing: 0.8,
                   decoration: TextDecoration.underline,
                 ),
@@ -82,26 +81,28 @@ class LembarTambahKurangWidget extends StatelessWidget {
             const SizedBox(height: 18),
 
             // 2. KOTAK METADATA PROYEK
-            _buildMetadataTable(),
+            _buildMetadataTable(context),
             const SizedBox(height: 16),
 
             // 3. TABEL 18 KOLOM PERHITUNGAN TAMBAH KURANG
-            _buildTambahKurangTable(nomorAddendum, report),
+            _buildTambahKurangTable(context, nomorAddendum, report),
             const SizedBox(height: 24),
 
             // 4. BAGIAN TANDA TANGAN RESMI
-            _buildSignatureSection(),
+            _buildSignatureSection(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMetadataTable() {
+  Widget _buildMetadataTable(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.black45, width: 0.8),
-        color: const Color(0xFFFAFAFA),
+        border: Border.all(color: colorScheme.outline, width: 0.8),
+        color: semantic.tableStripe,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
@@ -111,10 +112,10 @@ class LembarTambahKurangWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMetaRow('Kegiatan', kegiatan.namaKegiatan),
-                _buildMetaRow('Pekerjaan', kegiatan.namaKegiatan),
-                _buildMetaRow('Lokasi', kegiatan.lokasi.isNotEmpty ? kegiatan.lokasi : 'Kab. Purbalingga'),
-                _buildMetaRow('Sumber Dana', kegiatan.sumberDana.isNotEmpty ? kegiatan.sumberDana : 'APBD Kab. Purbalingga'),
+                _buildMetaRow(context, 'Kegiatan', kegiatan.namaKegiatan),
+                _buildMetaRow(context, 'Pekerjaan', kegiatan.namaKegiatan),
+                _buildMetaRow(context, 'Lokasi', kegiatan.lokasi.isNotEmpty ? kegiatan.lokasi : 'Kab. Purbalingga'),
+                _buildMetaRow(context, 'Sumber Dana', kegiatan.sumberDana.isNotEmpty ? kegiatan.sumberDana : 'APBD Kab. Purbalingga'),
               ],
             ),
           ),
@@ -123,10 +124,10 @@ class LembarTambahKurangWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildMetaRow('Pelaksana Kontraktor', kegiatan.kontraktor.isNotEmpty ? kegiatan.kontraktor : '-'),
-                _buildMetaRow('No Kontrak', kegiatan.suratPesananFull.isNotEmpty ? kegiatan.suratPesananFull : '-'),
-                _buildMetaRow('Pengawas', kegiatan.konsultanPengawas.isNotEmpty ? kegiatan.konsultanPengawas : '-'),
-                _buildMetaRow('No Kontrak Pengawasan', kegiatan.spkKonsultanFull.isNotEmpty ? kegiatan.spkKonsultanFull : '-'),
+                _buildMetaRow(context, 'Pelaksana Kontraktor', kegiatan.kontraktor.isNotEmpty ? kegiatan.kontraktor : '-'),
+                _buildMetaRow(context, 'No Kontrak', kegiatan.suratPesananFull.isNotEmpty ? kegiatan.suratPesananFull : '-'),
+                _buildMetaRow(context, 'Pengawas', kegiatan.konsultanPengawas.isNotEmpty ? kegiatan.konsultanPengawas : '-'),
+                _buildMetaRow(context, 'No Kontrak Pengawasan', kegiatan.spkKonsultanFull.isNotEmpty ? kegiatan.spkKonsultanFull : '-'),
               ],
             ),
           ),
@@ -135,7 +136,8 @@ class LembarTambahKurangWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMetaRow(String label, String value) {
+  Widget _buildMetaRow(BuildContext context, String label, String value) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
       child: Row(
@@ -145,14 +147,25 @@ class LembarTambahKurangWidget extends StatelessWidget {
             width: 145,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black87),
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
-          const Text(' :  ', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black)),
+          Text(
+            ' :  ',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
+          ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 10.5, color: Colors.black),
+              style: TextStyle(fontSize: 10.5, color: colorScheme.onSurface),
             ),
           ),
         ],
@@ -160,7 +173,13 @@ class LembarTambahKurangWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTambahKurangTable(String nomorAddendum, TambahKurangReportResult report) {
+  Widget _buildTambahKurangTable(
+    BuildContext context,
+    String nomorAddendum,
+    TambahKurangReportResult report,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     const colWidths = <int, TableColumnWidth>{
       0: FixedColumnWidth(30),   // No
       1: FixedColumnWidth(75),   // No Mata Pembayaran
@@ -188,61 +207,61 @@ class LembarTambahKurangWidget extends StatelessWidget {
     };
 
     return Table(
-      border: TableBorder.all(color: borderColor, width: 0.8),
+      border: TableBorder.all(color: colorScheme.outline, width: 0.8),
       columnWidths: colWidths,
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         // ─── HEADER BARIS 1 (Grup Kolom) ───
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _th('No', height: 28),
-            _th('No Mata\nPembayaran', height: 28),
-            _th('Uraian', height: 28),
-            _th('Satuan', height: 28),
-            _th('Harga\nSatuan\n( Rp. )', height: 28),
-            _th('KONTRAK AWAL', height: 28),
-            _th(''),
-            _th(''),
-            _th('ADDENDUM $nomorAddendum', height: 28),
-            _th(''),
-            _th(''),
-            _th('PEKERJAAN TAMBAH KURANG', height: 28),
-            _th(''),
-            _th(''),
-            _th(''),
-            _th(''),
-            _th(''),
-            _th('KET.', height: 28),
+            _th(context, 'No', height: 28),
+            _th(context, 'No Mata\nPembayaran', height: 28),
+            _th(context, 'Uraian', height: 28),
+            _th(context, 'Satuan', height: 28),
+            _th(context, 'Harga\nSatuan\n( Rp. )', height: 28),
+            _th(context, 'KONTRAK AWAL', height: 28),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, 'ADDENDUM $nomorAddendum', height: 28),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, 'PEKERJAAN TAMBAH KURANG', height: 28),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, 'KET.', height: 28),
           ],
         ),
 
         // ─── HEADER BARIS 2 (Sub-Kolom) ───
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.surfaceVariant),
           children: [
-            _th(''),
-            _th(''),
-            _th(''),
-            _th(''),
-            _th(''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
+            _th(context, ''),
             // Kontrak Awal
-            _th('Volume\nPekerjaan'),
-            _th('Total\nHarga\n( Rp. )'),
-            _th('Nilai\nBobot\n%'),
+            _th(context, 'Volume\nPekerjaan'),
+            _th(context, 'Total\nHarga\n( Rp. )'),
+            _th(context, 'Nilai\nBobot\n%'),
             // Addendum
-            _th('Volume\nPekerjaan'),
-            _th('Total\nHarga\n( Rp. )'),
-            _th('Nilai\nBobot\n%'),
+            _th(context, 'Volume\nPekerjaan'),
+            _th(context, 'Total\nHarga\n( Rp. )'),
+            _th(context, 'Nilai\nBobot\n%'),
             // Pekerjaan Tambah
-            _th('Volume\nPekerjaan'),
-            _th('Total\nHarga\n( Rp. )'),
-            _th('Nilai\nBobot\n%'),
+            _th(context, 'Volume\nPekerjaan'),
+            _th(context, 'Total\nHarga\n( Rp. )'),
+            _th(context, 'Nilai\nBobot\n%'),
             // Pekerjaan Kurang
-            _th('Volume\nPekerjaan'),
-            _th('Total\nHarga\n( Rp. )'),
-            _th('Nilai\nBobot\n%'),
-            _th(''),
+            _th(context, 'Volume\nPekerjaan'),
+            _th(context, 'Total\nHarga\n( Rp. )'),
+            _th(context, 'Nilai\nBobot\n%'),
+            _th(context, ''),
           ],
         ),
 
@@ -251,26 +270,26 @@ class LembarTambahKurangWidget extends StatelessWidget {
           return [
             // Division Header Row (Format Resmi Fisik PU: Bersih Tanpa Subtotal di Judul Divisi)
             TableRow(
-              decoration: BoxDecoration(color: Colors.grey.shade100),
+              decoration: BoxDecoration(color: semantic.tableStripe),
               children: [
-                _tdText(div.nomorRomawi, align: TextAlign.center, isBold: true),
-                _tdText(''),
-                _tdText(div.namaDivisi.toUpperCase(), isBold: true),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
+                _tdText(context, div.nomorRomawi, align: TextAlign.center, isBold: true),
+                _tdText(context, ''),
+                _tdText(context, div.namaDivisi.toUpperCase(), isBold: true),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
               ],
             ),
 
@@ -278,40 +297,41 @@ class LembarTambahKurangWidget extends StatelessWidget {
             ...div.items.map((it) {
               return TableRow(
                 children: [
-                  _tdText(it.no, align: TextAlign.center),
-                  _tdText(it.noMataPembayaran, align: TextAlign.center, isBold: true),
-                  _tdText(it.uraian),
-                  _tdText(it.satuan, align: TextAlign.center),
-                  _tdText(_fmtRupiahNoPrefix(it.hargaSatuan), align: TextAlign.right),
+                  _tdText(context, it.no, align: TextAlign.center),
+                  _tdText(context, it.noMataPembayaran, align: TextAlign.center, isBold: true),
+                  _tdText(context, it.uraian),
+                  _tdText(context, it.satuan, align: TextAlign.center),
+                  _tdText(context, _fmtRupiahNoPrefix(it.hargaSatuan), align: TextAlign.right),
 
                   // Kontrak Awal
-                  _tdText(it.baselineVolume > 0 ? _fmtVol(it.baselineVolume) : '-', align: TextAlign.right),
-                  _tdText(it.baselineTotalHarga > 0 ? _fmtRupiahNoPrefix(it.baselineTotalHarga) : '-', align: TextAlign.right),
-                  _tdText(it.baselineBobot > 0 ? it.baselineBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
+                  _tdText(context, it.baselineVolume > 0 ? _fmtVol(it.baselineVolume) : '-', align: TextAlign.right),
+                  _tdText(context, it.baselineTotalHarga > 0 ? _fmtRupiahNoPrefix(it.baselineTotalHarga) : '-', align: TextAlign.right),
+                  _tdText(context, it.baselineBobot > 0 ? it.baselineBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
 
                   // Addendum
-                  _tdText(it.addendumVolume > 0 ? _fmtVol(it.addendumVolume) : '-', align: TextAlign.right),
-                  _tdText(it.addendumTotalHarga > 0 ? _fmtRupiahNoPrefix(it.addendumTotalHarga) : '-', align: TextAlign.right),
-                  _tdText(it.addendumBobot > 0 ? it.addendumBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
+                  _tdText(context, it.addendumVolume > 0 ? _fmtVol(it.addendumVolume) : '-', align: TextAlign.right),
+                  _tdText(context, it.addendumTotalHarga > 0 ? _fmtRupiahNoPrefix(it.addendumTotalHarga) : '-', align: TextAlign.right),
+                  _tdText(context, it.addendumBobot > 0 ? it.addendumBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
 
                   // Tambah
-                  _tdText(it.tambahVolume > 0 ? _fmtVol(it.tambahVolume) : '-', align: TextAlign.right),
-                  _tdText(it.tambahTotalHarga > 0 ? _fmtRupiahNoPrefix(it.tambahTotalHarga) : '-', align: TextAlign.right),
-                  _tdText(it.tambahBobot > 0 ? it.tambahBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
+                  _tdText(context, it.tambahVolume > 0 ? _fmtVol(it.tambahVolume) : '-', align: TextAlign.right),
+                  _tdText(context, it.tambahTotalHarga > 0 ? _fmtRupiahNoPrefix(it.tambahTotalHarga) : '-', align: TextAlign.right),
+                  _tdText(context, it.tambahBobot > 0 ? it.tambahBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
 
                   // Kurang
-                  _tdText(it.kurangVolume > 0 ? _fmtVol(it.kurangVolume) : '-', align: TextAlign.right),
-                  _tdText(it.kurangTotalHarga > 0 ? _fmtRupiahNoPrefix(it.kurangTotalHarga) : '-', align: TextAlign.right),
-                  _tdText(it.kurangBobot > 0 ? it.kurangBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
+                  _tdText(context, it.kurangVolume > 0 ? _fmtVol(it.kurangVolume) : '-', align: TextAlign.right),
+                  _tdText(context, it.kurangTotalHarga > 0 ? _fmtRupiahNoPrefix(it.kurangTotalHarga) : '-', align: TextAlign.right),
+                  _tdText(context, it.kurangBobot > 0 ? it.kurangBobot.toStringAsFixed(3) : '-', align: TextAlign.right),
 
                   // Ket
                   _tdText(
+                    context,
                     it.keterangan,
                     align: TextAlign.center,
                     isBold: it.keterangan != 'Tetap',
                     color: it.keterangan == 'Tambah'
-                        ? const Color(0xFF047857)
-                        : (it.keterangan == 'Kurang' ? const Color(0xFFB45309) : Colors.black),
+                        ? semantic.success
+                        : (it.keterangan == 'Kurang' ? semantic.warning : colorScheme.onSurface),
                   ),
                 ],
               );
@@ -321,66 +341,68 @@ class LembarTambahKurangWidget extends StatelessWidget {
 
         // ─── SUMMARY FOOTER ROW 1: JUMLAH HARGA PEKERJAAN ───
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _tdText(''),
-            _tdText(''),
-            _tdText('Jumlah Harga Pekerjaan ( Termasuk Biaya umum, Keuntungan dan ( Pajak )', isBold: true),
-            _tdText(''),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, 'Jumlah Harga Pekerjaan ( Termasuk Biaya umum, Keuntungan dan ( Pajak )', isBold: true),
+            _tdText(context, ''),
+            _tdText(context, ''),
             // Baseline
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalBaselineHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(report.totalBaselineBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalBaselineHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, report.totalBaselineBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
             // Addendum
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalAddendumHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(report.totalAddendumBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalAddendumHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, report.totalAddendumBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
             // Tambah
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalTambahHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(report.totalTambahBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalTambahHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, report.totalTambahBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
             // Kurang
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalKurangHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(report.totalKurangBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalKurangHarga, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, report.totalKurangBobot.toStringAsFixed(3), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
           ],
         ),
 
         // ─── SUMMARY FOOTER ROW 2: DIBULATKAN ───
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _tdText(''),
-            _tdText(''),
-            _tdText('Jumlah Total Harga Pekerjaan ( Dibulatkan )', isBold: true),
-            _tdText(''),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, 'Jumlah Total Harga Pekerjaan ( Dibulatkan )', isBold: true),
+            _tdText(context, ''),
+            _tdText(context, ''),
             // Baseline (Kontrak Awal Dibulatkan)
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalDibulatkan, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalDibulatkan, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
             // Addendum (Addendum Dibulatkan)
-            _tdText(''),
-            _tdText(_fmtRupiahNoPrefix(report.totalDibulatkan, forceDecimals: true), align: TextAlign.right, isBold: true),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, _fmtRupiahNoPrefix(report.totalDibulatkan, forceDecimals: true), align: TextAlign.right, isBold: true),
+            _tdText(context, ''),
             // Tambah
-            _tdText(''),
-            _tdText(''),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, ''),
             // Kurang
-            _tdText(''),
-            _tdText(''),
-            _tdText(''),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, ''),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildSignatureSection() {
+  Widget _buildSignatureSection(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final tglStr = addendumData['tanggalAddendum']?.toString().isNotEmpty == true
         ? addendumData['tanggalAddendum']
         : 'Agustus 2026';
@@ -393,7 +415,11 @@ class LembarTambahKurangWidget extends StatelessWidget {
             padding: const EdgeInsets.only(right: 60),
             child: Text(
               'Purbalingga, $tglStr',
-              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.black),
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
         ),
@@ -407,18 +433,30 @@ class LembarTambahKurangWidget extends StatelessWidget {
               padding: const EdgeInsets.only(left: 40),
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'Pejabat Penandatanganan Kontrak',
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                  const Text('Selaku Pejabat Penandatanganan Kontrak', style: TextStyle(fontSize: 10, color: Colors.black87)),
+                  Text(
+                    'Selaku Pejabat Penandatanganan Kontrak',
+                    style: TextStyle(fontSize: 10, color: semantic.textSecondary),
+                  ),
                   const SizedBox(height: 54),
                   Text(
                     kegiatan.penggunaAnggaran.isNotEmpty ? kegiatan.penggunaAnggaran : '( .................................... )',
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, decoration: TextDecoration.underline),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: colorScheme.onSurface,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                   if (kegiatan.penggunaAnggaran.isNotEmpty)
-                    const Text('NIP. -', style: TextStyle(fontSize: 9.5))
+                    Text('NIP. -', style: TextStyle(fontSize: 9.5, color: semantic.textSecondary))
                   else
                     const SizedBox(height: 14),
                 ],
@@ -430,17 +468,29 @@ class LembarTambahKurangWidget extends StatelessWidget {
               padding: const EdgeInsets.only(right: 40),
               child: Column(
                 children: [
-                  const Text('Kontraktor Pelaksana', style: TextStyle(fontSize: 10.5, color: Colors.black87)),
+                  Text(
+                    'Kontraktor Pelaksana',
+                    style: TextStyle(fontSize: 10.5, color: semantic.textSecondary),
+                  ),
                   Text(
                     kegiatan.kontraktor.isNotEmpty ? kegiatan.kontraktor : '',
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 54),
                   Text(
                     kegiatan.direkturPenyedia.isNotEmpty ? kegiatan.direkturPenyedia : '( .................................... )',
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, decoration: TextDecoration.underline),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: colorScheme.onSurface,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
-                  const Text('Direktur', style: TextStyle(fontSize: 9.5)),
+                  Text('Direktur', style: TextStyle(fontSize: 9.5, color: semantic.textSecondary)),
                 ],
               ),
             ),
@@ -450,7 +500,8 @@ class LembarTambahKurangWidget extends StatelessWidget {
     );
   }
 
-  Widget _th(String text, {double? height}) {
+  Widget _th(BuildContext context, String text, {double? height}) {
+    final colorScheme = context.colorScheme;
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
@@ -458,10 +509,10 @@ class LembarTambahKurangWidget extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 8.0,
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: colorScheme.onSurface,
           height: 1.15,
         ),
       ),
@@ -469,11 +520,13 @@ class LembarTambahKurangWidget extends StatelessWidget {
   }
 
   Widget _tdText(
+    BuildContext context,
     String text, {
     bool isBold = false,
     TextAlign align = TextAlign.left,
-    Color color = Colors.black,
+    Color? color,
   }) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: Text(
@@ -482,7 +535,7 @@ class LembarTambahKurangWidget extends StatelessWidget {
         style: TextStyle(
           fontSize: 8.5,
           fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-          color: color,
+          color: color ?? colorScheme.onSurface,
         ),
       ),
     );

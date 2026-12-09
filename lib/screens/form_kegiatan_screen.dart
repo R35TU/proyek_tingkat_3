@@ -4,7 +4,7 @@ import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/indonesian_terbilang.dart';
 import 'package:flutter/services.dart';
 import '../utils/rupiah_input_formatter.dart';
@@ -365,18 +365,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       firstDate: firstDate,
       lastDate: lastDate,
       locale: const Locale('id', 'ID'),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.navySlate,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textDark,
-            ),
-          ),
-          child: child ?? const SizedBox(),
-        );
-      },
     );
 
     if (picked != null) {
@@ -512,10 +500,14 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
 
   void _simpan() {
     if (!(_formKey.currentState?.validate() ?? false)) {
+      final semantic = context.semantic;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mohon lengkapi field wajib bertanda bintang (*)'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: Text(
+            'Mohon lengkapi field wajib bertanda bintang (*)',
+            style: TextStyle(color: semantic.onDanger),
+          ),
+          backgroundColor: semantic.danger,
         ),
       );
       return;
@@ -582,6 +574,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
     final pageTitle = isEditing ? 'Edit Data Kegiatan' : 'Tambah Kegiatan Baru';
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     final headerActions = [
       Padding(
@@ -592,7 +586,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             'Simpan',
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: isDesktop ? Colors.white : const Color(0xFF111827),
+              color: colorScheme.primary,
               fontSize: 14,
             ),
           ),
@@ -634,13 +628,14 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
               child: ElevatedButton(
                 onPressed: _simpan,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1F2937),
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   elevation: 0,
                 ),
                 child: Text(
                   isEditing ? 'Perbarui Data Kegiatan' : 'Simpan Data Kegiatan',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -661,12 +656,13 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F4),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -674,8 +670,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
           children: [
             Text(
               pageTitle,
-              style: const TextStyle(
-                color: Color(0xFF111827),
+              style: TextStyle(
+                color: colorScheme.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -684,7 +680,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
               widget.contract.namaKontrak,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF6B7280), fontSize: 11),
+              style: TextStyle(color: semantic.textSecondary, fontSize: 11),
             ),
           ],
         ),
@@ -760,7 +756,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                 readOnly: true,
                 onTap: () => _pickDateFor(_awalPelaksanaanCtrl, updateWaktuBerjalan: true),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.calendar_month, color: Color(0xFF6B7280), size: 18),
+                  icon: Icon(Icons.calendar_month, color: context.semantic.textSecondary, size: 18),
                   onPressed: () => _pickDateFor(_awalPelaksanaanCtrl, updateWaktuBerjalan: true),
                 ),
               ),
@@ -774,7 +770,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                 readOnly: true,
                 onTap: () => _pickDateFor(_akhirPelaksanaanCtrl),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.calendar_month, color: Color(0xFF6B7280), size: 18),
+                  icon: Icon(Icons.calendar_month, color: context.semantic.textSecondary, size: 18),
                   onPressed: () => _pickDateFor(_akhirPelaksanaanCtrl),
                 ),
               ),
@@ -795,16 +791,18 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
 
   // 3. PENYEDIA JASA / KONTRAKTOR PELAKSANA
   Widget _buildSection3KontraktorPelaksana() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'Penyedia Jasa / Kontraktor Pelaksana',
       children: [
         // Dropdown to select kontraktor user from Firestore
-        const Text(
+        Text(
           'Tautkan Akun Kontraktor Terdaftar (Admin)',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: semantic.textSecondary,
             letterSpacing: 0.3,
           ),
         ),
@@ -813,21 +811,21 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B82F6)),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary),
                 ),
-                SizedBox(width: 10),
+                const SizedBox(width: 10),
                 Text(
                   'Memuat daftar akun kontraktor...',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                 ),
               ],
             ),
@@ -836,18 +834,18 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
+              color: semantic.warningContainer,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFFDE68A)),
+              border: Border.all(color: semantic.warning.withValues(alpha: 0.45)),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.info_outline, size: 16, color: Color(0xFFD97706)),
-                SizedBox(width: 8),
+                Icon(Icons.info_outline, size: 16, color: semantic.warning),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Belum ada akun kontraktor aktif di menu Admin. Silakan ketik nama kontraktor manual.',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
+                    style: TextStyle(fontSize: 11.5, color: semantic.warning),
                   ),
                 ),
               ],
@@ -858,6 +856,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             value: _kontraktorUsers.any((u) => u['uid'] == _selectedKontraktorUid)
                 ? _selectedKontraktorUid
                 : null,
+            dropdownColor: colorScheme.surface,
             isExpanded: true,
             decoration: InputDecoration(
               isDense: true,
@@ -865,23 +864,23 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+                borderSide: BorderSide(color: colorScheme.outline),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: Color(0xFF374151), width: 1.5),
+                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
               ),
-              fillColor: Colors.white,
+              fillColor: semantic.surfaceVariant,
               filled: true,
               hintText: 'Pilih akun kontraktor agar terhubung ke dashboard-nya',
-              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+              hintStyle: TextStyle(fontSize: 12, color: semantic.textSecondary),
             ),
             items: [
-              const DropdownMenuItem<String>(
+              DropdownMenuItem<String>(
                 value: null,
                 child: Text(
                   '— Tanpa Tautan Akun (Input Manual) —',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280), fontStyle: FontStyle.italic),
+                  style: TextStyle(fontSize: 12.5, color: semantic.textSecondary, fontStyle: FontStyle.italic),
                 ),
               ),
               ..._kontraktorUsers.map((user) {
@@ -890,7 +889,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                   value: user['uid'] as String,
                   child: Text(
                     label,
-                    style: const TextStyle(fontSize: 12.5),
+                    style: TextStyle(fontSize: 12.5, color: colorScheme.onSurface),
                     overflow: TextOverflow.ellipsis,
                   ),
                 );
@@ -928,19 +927,19 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
               avatar: Icon(
                 isSelected ? Icons.check_circle : Icons.business,
                 size: 14,
-                color: isSelected ? Colors.white : AppColors.primaryBlue,
+                color: isSelected ? colorScheme.onPrimary : colorScheme.primary,
               ),
               label: Text(
                 company,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? Colors.white : AppColors.textDark,
+                  color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
                 ),
               ),
-              backgroundColor: isSelected ? AppColors.primaryBlue : AppColors.cardBackground,
+              backgroundColor: isSelected ? colorScheme.primary : semantic.surfaceVariant,
               side: BorderSide(
-                color: isSelected ? AppColors.primaryBlue : AppColors.border,
+                color: isSelected ? colorScheme.primary : colorScheme.outline,
               ),
               onPressed: () {
                 setState(() {
@@ -999,7 +998,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
           controller: _tglAkhirSpmkCtrl,
           label: 'Tanggal Akhir SPMK',
           readOnly: true,
-          suffixIcon: const Icon(Icons.calendar_month, color: Color(0xFF6B7280), size: 18),
+          suffixIcon: Icon(Icons.calendar_month, color: semantic.textSecondary, size: 18),
         ),
       ],
     );
@@ -1057,15 +1056,17 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     required TextEditingController docController,
     required TextEditingController dateController,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: semantic.textSecondary,
             letterSpacing: 0.3,
           ),
         ),
@@ -1079,16 +1080,16 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF374151), width: 1.5),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
-            fillColor: Colors.white,
+            fillColor: semantic.surfaceVariant,
             filled: true,
           ),
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: colorScheme.onSurface),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -1103,20 +1104,20 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF374151), width: 1.5),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
-            fillColor: Colors.white,
+            fillColor: semantic.surfaceVariant,
             filled: true,
             suffixIcon: IconButton(
-              icon: const Icon(Icons.calendar_month, color: Color(0xFF6B7280), size: 18),
+              icon: Icon(Icons.calendar_month, color: semantic.textSecondary, size: 18),
               onPressed: () => _pickDateFor(dateController),
             ),
           ),
-          style: const TextStyle(fontSize: 12.5),
+          style: TextStyle(fontSize: 12.5, color: colorScheme.onSurface),
         ),
       ],
     );
@@ -1138,6 +1139,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     Widget? suffixIcon,
     String? Function(String?)? validator,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return TextFormField(
       controller: controller,
       maxLines: maxLines,
@@ -1152,8 +1155,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         prefixText: prefixText,
-        prefixStyle: const TextStyle(
-          color: Color(0xFF111827),
+        prefixStyle: TextStyle(
+          color: colorScheme.onSurface,
           fontWeight: FontWeight.bold,
           fontSize: 13,
         ),
@@ -1161,19 +1164,19 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF374151), width: 1.5),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
-        fillColor: Colors.white,
+        fillColor: semantic.surfaceVariant,
         filled: true,
       ),
       style: TextStyle(
         fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
         fontSize: fontSize,
-        color: const Color(0xFF111827),
+        color: colorScheme.onSurface,
       ),
     );
   }
@@ -1183,11 +1186,13 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     required String title,
     required List<Widget> children,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFD1D5DB)),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1196,17 +1201,17 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(9)),
-              border: Border(bottom: BorderSide(color: Color(0xFFD1D5DB))),
+            decoration: BoxDecoration(
+              color: semantic.surfaceVariant,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+              border: Border(bottom: BorderSide(color: colorScheme.outline)),
             ),
             child: Text(
               title.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF374151),
+                color: colorScheme.onSurface,
                 letterSpacing: 0.5,
               ),
             ),

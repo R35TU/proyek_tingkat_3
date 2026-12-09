@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/data_laporan_screen.dart';
 import 'package:tata_saka_app/screens/buat_laporan_screen.dart';
 import 'package:tata_saka_app/screens/laporan_mingguan_screen.dart';
@@ -21,6 +21,8 @@ class LaporanScreen extends StatelessWidget {
     final bool isDesktop = ResponsiveBreakpoints.isDesktop(context);
     final userProf = context.watch<UserProfileProvider>();
     final bool isDinas = userProf.isDinas;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     final Widget mainBody = SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -28,12 +30,13 @@ class LaporanScreen extends StatelessWidget {
         children: [
           if (!isDinas) ...[
             _buildMenuCard(
+              context: context,
               title: 'Buat Laporan Harian',
               description:
                   'Buku Harian Standar (pekerjaan, material, alat,\npersonil, cuaca & kejadian)',
               icon: Icons.edit_note,
-              iconBgColor: const Color(0xFFE6F4EA),
-              iconColor: AppColors.successGreen,
+              iconBgColor: semantic.successContainer,
+              iconColor: semantic.success,
               onTap: () {
                 final router = GoRouter.maybeOf(context);
                 if (router != null) {
@@ -51,12 +54,13 @@ class LaporanScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
           _buildMenuCard(
+            context: context,
             title: 'Laporan Harian',
             description:
                 'Lihat daftar proyek dan seluruh data\nlaporan harian yang tersimpan',
             icon: Icons.fact_check_outlined,
-            iconBgColor: AppColors.blueLight,
-            iconColor: AppColors.primaryBlue,
+            iconBgColor: colorScheme.primaryContainer,
+            iconColor: colorScheme.primary,
             onTap: () {
               final router = GoRouter.maybeOf(context);
               if (router != null) {
@@ -73,13 +77,14 @@ class LaporanScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _buildMenuCard(
+            context: context,
             title: 'Laporan Mingguan',
             description: isDinas
                 ? 'Lihat periode mingguan proyek instansi Anda\n(hanya lihat, tanpa isi/edit)'
                 : 'Daftar Periode Mingguan (status berjalan, realisasi\nharian otomatis, bobot BoQ 14 kolom & tanda tangan)',
             icon: Icons.analytics_outlined,
-            iconBgColor: const Color(0xFFFEF3C7),
-            iconColor: const Color(0xFFD97706),
+            iconBgColor: semantic.warningContainer,
+            iconColor: semantic.warning,
             onTap: () {
               final router = GoRouter.maybeOf(context);
               if (router != null) {
@@ -96,13 +101,14 @@ class LaporanScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _buildMenuCard(
+            context: context,
             title: 'Laporan Bulanan',
             description: isDinas
                 ? 'Lihat rekapitulasi fisik bulanan proyek instansi\nAnda (hanya lihat, tanpa isi/edit)'
                 : 'Rekapitulasi Fisik Bulanan (Otomatis per 4 minggu,\nkemajuan fisik CCO, bulan lalu, bulan ini & sisa)',
             icon: Icons.calendar_month_outlined,
-            iconBgColor: const Color(0xFFEDE9FE),
-            iconColor: const Color(0xFF7C3AED),
+            iconBgColor: semantic.infoContainer,
+            iconColor: semantic.info,
             onTap: () {
               final router = GoRouter.maybeOf(context);
               if (router != null) {
@@ -119,7 +125,7 @@ class LaporanScreen extends StatelessWidget {
           ),
           if (isDinas) ...[
             const SizedBox(height: 16),
-            _buildInfoCardDinas(),
+            _buildInfoCardDinas(context),
           ],
         ],
       ),
@@ -139,18 +145,20 @@ class LaporanScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: Border(bottom: BorderSide(color: colorScheme.outline)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackWithShellHistory(context),
         ),
-        title: const Text(
+        title: Text(
           'Laporan Proyek',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -162,6 +170,7 @@ class LaporanScreen extends StatelessWidget {
   }
 
   Widget _buildMenuCard({
+    required BuildContext context,
     required String title,
     required String description,
     required IconData icon,
@@ -169,17 +178,24 @@ class LaporanScreen extends StatelessWidget {
     required Color iconColor,
     required VoidCallback onTap,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -207,24 +223,24 @@ class LaporanScreen extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         description,
-                        style: const TextStyle(
-                          color: AppColors.textLight,
+                        style: TextStyle(
+                          color: semantic.textSecondary,
                           fontSize: 13,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.textLight),
+                Icon(Icons.chevron_right, color: semantic.textSecondary),
               ],
             ),
           ),
@@ -235,24 +251,27 @@ class LaporanScreen extends StatelessWidget {
 }
 
   /// Kartu info untuk role Dinas: akses terbatas pada pembacaan laporan.
-  Widget _buildInfoCardDinas() {
+  Widget _buildInfoCardDinas(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF),
+        color: semantic.accentContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.blueLight),
+        border: Border.all(color: semantic.accent.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.visibility_outlined,
-              color: AppColors.primaryBlue, size: 24),
+          Icon(Icons.visibility_outlined,
+              color: semantic.accent, size: 24),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
               'Role Dinas bersifat pemantau: Anda dapat melihat laporan harian, '
               'mingguan, dan bulanan dari kontrak yang melibatkan instansi Anda.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textLight),
+              style: TextStyle(fontSize: 12.5, color: colorScheme.onSurface),
             ),
           ),
         ],

@@ -21,10 +21,13 @@ class ResponsiveAppFrame extends StatelessWidget {
           return child;
         }
 
-        return Center(
-          child: SizedBox(
-            width: ResponsiveBreakpoints.maxAppWidth,
-            child: child,
+        return ColoredBox(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: Center(
+            child: SizedBox(
+              width: ResponsiveBreakpoints.maxAppWidth,
+              child: child,
+            ),
           ),
         );
       },

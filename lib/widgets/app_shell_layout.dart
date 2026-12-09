@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -128,30 +128,33 @@ class AppShellLayout extends StatelessWidget {
     }
     final exit = await showDialog<bool>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: const Text(
-          'Keluar Aplikasi',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari aplikasi?',
-          style: TextStyle(fontSize: 13.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, false),
-            child: const Text('Batal'),
+      builder: (dialogCtx) {
+        final semantic = dialogCtx.semantic;
+        return AlertDialog(
+          title: const Text(
+            'Keluar Aplikasi',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
+          content: const Text(
+            'Apakah Anda yakin ingin keluar dari aplikasi?',
+            style: TextStyle(fontSize: 13.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx, false),
+              child: const Text('Batal'),
             ),
-            onPressed: () => Navigator.pop(dialogCtx, true),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+              ),
+              onPressed: () => Navigator.pop(dialogCtx, true),
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
     );
     if (exit == true) {
       SystemNavigator.pop();
@@ -160,11 +163,13 @@ class AppShellLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final userProf = context.watch<UserProfileProvider>();
     if (!userProf.isInitialized) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: colorScheme.surfaceContainerLowest,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -197,12 +202,10 @@ class AppShellLayout extends StatelessWidget {
     final isTopLevelTab = _topLevelMobilePaths.contains(currentPath);
 
     final isKontraktor = userProf.isKontraktor;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final navBorder = isDark ? const Color(0xFF334155) : AppColors.border;
-    final selectedColor =
-        isDark ? const Color(0xFF38BDF8) : AppColors.navySlate;
-    final unselectedColor = isDark ? const Color(0xFF94A3B8) : AppColors.slate;
+    final navBg = colorScheme.surface;
+    final navBorder = colorScheme.outline;
+    final selectedColor = colorScheme.primary;
+    final unselectedColor = semantic.textSecondary;
 
     final List<String> tabPaths = isKontraktor
         ? ['/dashboard', '/kegiatan', '/timeline', '/akun']

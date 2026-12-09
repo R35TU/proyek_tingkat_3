@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 
 /// Model untuk mencatat riwayat perubahan dan kronologi audit trail proyek
 class TimelineEventModel {
@@ -91,21 +92,57 @@ class TimelineEventModel {
     }
   }
 
-  /// Warna badge aksi
+  /// Warna badge aksi default (token statis untuk kompatibilitas non-BuildContext).
   Color get actionColor {
     switch (actionType.toUpperCase()) {
       case 'CREATE':
-        return const Color(0xFF10B981); // Emerald / Sukses
+        return AppColors.lightSuccess;
       case 'UPDATE':
-        return const Color(0xFFF59E0B); // Amber / Perubahan
+        return AppColors.lightWarning;
       case 'DELETE':
-        return const Color(0xFFEF4444); // Red / Hapus
+        return AppColors.lightDanger;
       case 'APPROVE':
-        return const Color(0xFF3B82F6); // Blue / Persetujuan
+        return AppColors.lightPrimaryAccent;
       case 'UPLOAD':
-        return const Color(0xFF8B5CF6); // Violet / Unggah
+        return AppColors.lightInfo;
       default:
-        return AppColors.navySlate;
+        return AppColors.lightPrimary;
+    }
+  }
+
+  /// Warna badge aksi adaptif sesuai tema aktif (Light / Dark).
+  Color actionColorFor(BuildContext context) {
+    switch (actionType.toUpperCase()) {
+      case 'CREATE':
+        return context.semantic.success;
+      case 'UPDATE':
+        return context.semantic.warning;
+      case 'DELETE':
+        return context.semantic.danger;
+      case 'APPROVE':
+        return context.semantic.accent;
+      case 'UPLOAD':
+        return context.semantic.info;
+      default:
+        return context.colorScheme.primary;
+    }
+  }
+
+  /// Warna latar container badge aksi adaptif sesuai tema aktif (Light / Dark).
+  Color actionContainerFor(BuildContext context) {
+    switch (actionType.toUpperCase()) {
+      case 'CREATE':
+        return context.semantic.successContainer;
+      case 'UPDATE':
+        return context.semantic.warningContainer;
+      case 'DELETE':
+        return context.semantic.dangerContainer;
+      case 'APPROVE':
+        return context.semantic.accentContainer;
+      case 'UPLOAD':
+        return context.semantic.infoContainer;
+      default:
+        return context.colorScheme.primaryContainer;
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/admin/admin_login_screen.dart';
 import 'package:tata_saka_app/screens/admin/user_management_page.dart';
 
@@ -30,6 +31,9 @@ class _AdminLayoutState extends State<AdminLayout> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -46,111 +50,116 @@ class _AdminLayoutState extends State<AdminLayout> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F6F8),
+        backgroundColor: colorScheme.surfaceContainerLowest,
         body: Row(
-        children: [
-          // SIDEBAR NAVIGATION
-          Container(
-            width: 250,
-            color: Colors.white,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.admin_panel_settings,
-                        color: Color(0xFF1E293B),
-                        size: 32,
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Web Admin',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+          children: [
+            // SIDEBAR NAVIGATION
+            Container(
+              width: 250,
+              color: colorScheme.surface,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.admin_panel_settings,
+                          color: colorScheme.primary,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Web Admin',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const Divider(height: 1),
-                _buildNavItem(
-                  icon: Icons.people,
-                  title: 'Manajemen Akun',
-                  index: 0,
-                ),
-                _buildNavItem(
-                  icon: Icons.folder,
-                  title: 'Data Proyek',
-                  index: 1,
-                ),
-                _buildNavItem(
-                  icon: Icons.settings,
-                  title: 'Pengaturan',
-                  index: 2,
-                ),
-                const Spacer(),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.red),
-                  title: const Text(
-                    'Keluar',
-                    style: TextStyle(color: Colors.red),
+                  Divider(height: 1, color: colorScheme.outline),
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.people,
+                    title: 'Manajemen Akun',
+                    index: 0,
                   ),
-                  onTap: () {
-                    // Route kembali ke halaman login admin yang benar
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AdminLoginScreen(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-              ],
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.folder,
+                    title: 'Data Proyek',
+                    index: 1,
+                  ),
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.settings,
+                    title: 'Pengaturan',
+                    index: 2,
+                  ),
+                  const Spacer(),
+                  Divider(height: 1, color: colorScheme.outline),
+                  ListTile(
+                    leading: Icon(Icons.logout, color: semantic.danger),
+                    title: Text(
+                      'Keluar',
+                      style: TextStyle(color: semantic.danger),
+                    ),
+                    onTap: () {
+                      // Route kembali ke halaman login admin yang benar
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AdminLoginScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
-          ),
-          const VerticalDivider(
-            width: 1,
-            thickness: 1,
-            color: Color(0xFFE2E8F0),
-          ),
-          // AREA KONTEN UTAMA
-          Expanded(child: _pages[_selectedIndex]),
-        ],
+            VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: colorScheme.outline,
+            ),
+            // AREA KONTEN UTAMA
+            Expanded(child: _pages[_selectedIndex]),
+          ],
+        ),
       ),
-    ),
     );
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required int index,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final isSelected = _selectedIndex == index;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFF1F5F9) : Colors.transparent,
+        color: isSelected ? semantic.surfaceVariant : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
       ),
       child: ListTile(
         leading: Icon(
           icon,
-          color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+          color: isSelected ? semantic.accent : semantic.textSecondary,
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: isSelected
-                ? const Color(0xFF0F172A)
-                : const Color(0xFF64748B),
+            color: isSelected ? colorScheme.onSurface : semantic.textSecondary,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

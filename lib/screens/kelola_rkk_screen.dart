@@ -5,7 +5,7 @@ import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/clean_text_form_field.dart';
 
@@ -316,7 +316,6 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
           content: Text(
             'Seluruh nilai bobot berhasil dihitung ulang otomatis (Total: $totalBobotStr%).',
           ),
-          backgroundColor: const Color(0xFF0F172A),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -382,13 +381,14 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
       _isModified = false;
     });
 
+    final semantic = context.semantic;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.check_circle_outline,
-              color: Colors.white,
+              color: semantic.onSuccess,
               size: 20,
             ),
             const SizedBox(width: 10),
@@ -397,11 +397,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 adds.isEmpty
                     ? 'Rincian Kuantitas Pekerjaan & Nilai Kontrak berhasil disimpan.'
                     : 'Master Kontrak Awal berhasil diperbarui & disinkronkan ke Addendum (${adds.length} CCO tetap aktif).',
+                style: TextStyle(color: semantic.onSuccess),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: semantic.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -591,280 +592,286 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
     final romawiCtrl = TextEditingController(text: currentRoman);
     final namaDivisiCtrl = TextEditingController(text: existingFullName);
 
+    final sheetColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 16,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Grabber
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Header & Roman Badge
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
+        builder: (ctx, setSheetState) {
+          final colorScheme = ctx.colorScheme;
+          final semantic = ctx.semantic;
+          return Padding(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 16,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Grabber
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'DIVISI ${romawiCtrl.text.trim().isEmpty ? currentRoman : romawiCtrl.text.trim().toUpperCase()}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12,
-                          letterSpacing: 0.5,
-                        ),
+                        color: colorScheme.outline,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        isEdit
-                            ? 'Ubah Divisi Pekerjaan'
-                            : 'Tambah Divisi Pekerjaan',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Header & Roman Badge
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Urutan divisi dapat melompat sesuai dengan jenis pekerjaan proyek Anda. Pilih preset standar PU atau edit langsung di bawah.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF64748B),
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Pilihan Cepat Standar PU / Bina Marga (Scrollable & Responsive)
-                const Text(
-                  'Pilihan Cepat Standar Bina Marga (PU):',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF334155),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: _standardDivisions.map((preset) {
-                      final pRom = preset['romawi']!;
-                      final pNom = preset['nomor']!;
-                      final pNam = preset['nama']!;
-                      final pShort = preset['short']!;
-                      final isSelected =
-                          romawiCtrl.text.trim().toUpperCase() == pRom;
-
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          onTap: () {
-                            setSheetState(() {
-                              romawiCtrl.text = pRom;
-                              namaDivisiCtrl.text = pNam;
-                              currentRoman = pRom;
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFF0F172A)
-                                  : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSelected
-                                    ? const Color(0xFF0F172A)
-                                    : const Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Divisi $pNom ($pRom)',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.w600,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : const Color(0xFF334155),
-                                  ),
-                                ),
-                                const SizedBox(height: 1),
-                                Text(
-                                  pShort,
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: isSelected
-                                        ? const Color(0xFF94A3B8)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ],
-                            ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'DIVISI ${romawiCtrl.text.trim().isEmpty ? currentRoman : romawiCtrl.text.trim().toUpperCase()}',
+                          style: TextStyle(
+                            color: colorScheme.onPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                            letterSpacing: 0.5,
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Kolom Input Langsung (Dapat diedit bebas kapan saja)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: CleanTextFormField(
-                        controller: romawiCtrl,
-                        label: 'No. Romawi *',
-                        hintText: 'I, II, VI, VII',
-                        onChanged: (val) {
-                          setSheetState(() {
-                            currentRoman = val.trim().toUpperCase();
-                          });
-                        },
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: CleanTextFormField(
-                        controller: namaDivisiCtrl,
-                        label: 'Nama / Judul Divisi *',
-                        hintText: 'Misal: DIVISI 6. PERKERASAN ASPAL',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF64748B),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text(
-                          'Batal',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          final rawName = namaDivisiCtrl.text.trim();
-                          if (rawName.isEmpty) return;
-
-                          final rom =
-                              romawiCtrl.text.trim().toUpperCase().isNotEmpty
-                              ? romawiCtrl.text.trim().toUpperCase()
-                              : currentRoman;
-
-                          String formattedTitle = rawName;
-                          if (!formattedTitle.toUpperCase().startsWith(
-                            'DIVISI',
-                          )) {
-                            formattedTitle = 'DIVISI $rom. $rawName';
-                          }
-
-                          setState(() {
-                            if (isEdit) {
-                              _rkkDivisiList[index]['nomorRomawi'] = rom;
-                              _rkkDivisiList[index]['namaDivisi'] =
-                                  formattedTitle;
-                            } else {
-                              _rkkDivisiList.add({
-                                'nomorRomawi': rom,
-                                'namaDivisi': formattedTitle,
-                                'items': <Map<String, dynamic>>[],
-                              });
-                            }
-                            _isModified = true;
-                          });
-                          Navigator.pop(ctx);
-                        },
+                      const SizedBox(width: 12),
+                      Expanded(
                         child: Text(
                           isEdit
-                              ? 'Simpan Perubahan'
-                              : 'Tambahkan Divisi $currentRoman',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                              ? 'Ubah Divisi Pekerjaan'
+                              : 'Tambah Divisi Pekerjaan',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Urutan divisi dapat melompat sesuai dengan jenis pekerjaan proyek Anda. Pilih preset standar PU atau edit langsung di bawah.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: semantic.textSecondary,
+                      height: 1.35,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Pilihan Cepat Standar PU / Bina Marga (Scrollable & Responsive)
+                  Text(
+                    'Pilihan Cepat Standar Bina Marga (PU):',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _standardDivisions.map((preset) {
+                        final pRom = preset['romawi']!;
+                        final pNom = preset['nomor']!;
+                        final pNam = preset['nama']!;
+                        final pShort = preset['short']!;
+                        final isSelected =
+                            romawiCtrl.text.trim().toUpperCase() == pRom;
+
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InkWell(
+                            onTap: () {
+                              setSheetState(() {
+                                romawiCtrl.text = pRom;
+                                namaDivisiCtrl.text = pNam;
+                                currentRoman = pRom;
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? colorScheme.primary
+                                    : semantic.surfaceVariant,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? colorScheme.primary
+                                      : colorScheme.outline,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Divisi $pNom ($pRom)',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.w600,
+                                      color: isSelected
+                                          ? colorScheme.onPrimary
+                                          : colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    pShort,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: isSelected
+                                          ? colorScheme.onPrimary.withValues(alpha: 0.78)
+                                          : semantic.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Kolom Input Langsung (Dapat diedit bebas kapan saja)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 100,
+                        child: CleanTextFormField(
+                          controller: romawiCtrl,
+                          label: 'No. Romawi *',
+                          hintText: 'I, II, VI, VII',
+                          onChanged: (val) {
+                            setSheetState(() {
+                              currentRoman = val.trim().toUpperCase();
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: CleanTextFormField(
+                          controller: namaDivisiCtrl,
+                          label: 'Nama / Judul Divisi *',
+                          hintText: 'Misal: DIVISI 6. PERKERASAN ASPAL',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Action Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: semantic.textSecondary,
+                            side: BorderSide(color: colorScheme.outline),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text(
+                            'Batal',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () {
+                            final rawName = namaDivisiCtrl.text.trim();
+                            if (rawName.isEmpty) return;
+
+                            final rom =
+                                romawiCtrl.text.trim().toUpperCase().isNotEmpty
+                                ? romawiCtrl.text.trim().toUpperCase()
+                                : currentRoman;
+
+                            String formattedTitle = rawName;
+                            if (!formattedTitle.toUpperCase().startsWith(
+                              'DIVISI',
+                            )) {
+                              formattedTitle = 'DIVISI $rom. $rawName';
+                            }
+
+                            setState(() {
+                              if (isEdit) {
+                                _rkkDivisiList[index]['nomorRomawi'] = rom;
+                                _rkkDivisiList[index]['namaDivisi'] =
+                                    formattedTitle;
+                              } else {
+                                _rkkDivisiList.add({
+                                  'nomorRomawi': rom,
+                                  'namaDivisi': formattedTitle,
+                                  'items': <Map<String, dynamic>>[],
+                                });
+                              }
+                              _isModified = true;
+                            });
+                            Navigator.pop(ctx);
+                          },
+                          child: Text(
+                            isEdit
+                                ? 'Simpan Perubahan'
+                                : 'Tambahkan Divisi $currentRoman',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -931,15 +938,20 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
     bool isCustomOverride = false;
     const commonSatuan = ['m3', 'm2', 'm1', 'Ls', 'liter', 'kg', 'Ton', 'Buah'];
 
+    final sheetColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
+          final colorScheme = ctx.colorScheme;
+          final semantic = ctx.semantic;
+          final isDark = ctx.isDarkMode;
           void recomputeFields() {
             final hs = parseNumberInput(hargaSatuanCtrl.text);
             final vol = parseNumberInput(volumeCtrl.text);
@@ -991,7 +1003,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: colorScheme.outline,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1004,12 +1016,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryBlue.withOpacity(0.1),
+                          color: colorScheme.primaryContainer,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.assignment_outlined,
-                          color: AppColors.primaryBlue,
+                          color: colorScheme.primary,
                           size: 20,
                         ),
                       ),
@@ -1022,17 +1034,17 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                               isEdit
                                   ? 'Ubah Item Pekerjaan (RAB)'
                                   : 'Tambah Item Pekerjaan (RAB)',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+                                color: colorScheme.onSurface,
                               ),
                             ),
                             Text(
                               _rkkDivisiList[divIndex]['namaDivisi'] ?? '',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFF64748B),
+                                color: semantic.textSecondary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1051,15 +1063,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
+                    child: Text(
                       '1. IDENTITAS MATA PEMBAYARAN',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF475569),
+                        color: semantic.textSecondary,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -1090,15 +1102,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
+                    child: Text(
                       '2. KUANTITAS & HARGA SATUAN',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF475569),
+                        color: semantic.textSecondary,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -1152,12 +1164,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                               style: const TextStyle(fontSize: 11),
                             ),
                             backgroundColor: isSel
-                                ? AppColors.blueLight
-                                : const Color(0xFFF8FAFC),
+                                ? colorScheme.primaryContainer
+                                : semantic.surfaceVariant,
                             labelStyle: TextStyle(
                               color: isSel
-                                  ? AppColors.primaryBlue
-                                  : const Color(0xFF475569),
+                                  ? colorScheme.primary
+                                  : semantic.textSecondary,
                               fontWeight: isSel
                                   ? FontWeight.bold
                                   : FontWeight.w500,
@@ -1167,8 +1179,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                 MaterialTapTargetSize.shrinkWrap,
                             side: BorderSide(
                               color: isSel
-                                  ? AppColors.primaryBlue
-                                  : const Color(0xFFE2E8F0),
+                                  ? colorScheme.primary
+                                  : colorScheme.outline,
                             ),
                             onPressed: () {
                               setSheetState(() {
@@ -1202,16 +1214,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.015),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      border: Border.all(color: colorScheme.outline),
+                      boxShadow: isDark
+                          ? const []
+                          : [
+                              BoxShadow(
+                                color: colorScheme.onSurface.withValues(alpha: 0.02),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1219,20 +1233,20 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   Icons.calculate_outlined,
                                   size: 16,
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                 ),
-                                SizedBox(width: 6),
+                                const SizedBox(width: 6),
                                 Text(
                                   'HASIL KALKULASI OTOMATIS',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0F172A),
+                                    color: colorScheme.onSurface,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -1244,25 +1258,25 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                 vertical: 2.5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFECFDF5),
+                                color: semantic.successContainer,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFFA7F3D0),
+                                  color: semantic.success.withValues(alpha: 0.45),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Otomatis',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF059669),
+                                  color: semantic.success,
                                 ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        Divider(height: 1, color: colorScheme.outline),
                         const SizedBox(height: 12),
                         Row(
                           children: [
@@ -1270,11 +1284,11 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'TOTAL HARGA (RP)',
                                     style: TextStyle(
                                       fontSize: 10.5,
-                                      color: Color(0xFF64748B),
+                                      color: semantic.textSecondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1283,10 +1297,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                     effectiveTotal > 0
                                         ? formatRupiah(effectiveTotal)
                                         : '-',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w900,
-                                      color: Color(0xFF0F172A),
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                 ],
@@ -1295,18 +1309,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             Container(
                               width: 1,
                               height: 38,
-                              color: const Color(0xFFCBD5E1),
+                              color: colorScheme.outline,
                             ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'NILAI BOBOT (%)',
                                     style: TextStyle(
                                       fontSize: 10.5,
-                                      color: Color(0xFF64748B),
+                                      color: semantic.textSecondary,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1317,10 +1331,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                         : (bobotCtrl.text.isNotEmpty
                                               ? '${bobotCtrl.text}%'
                                               : '-'),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w900,
-                                      color: Color(0xFF059669),
+                                      color: semantic.success,
                                     ),
                                   ),
                                 ],
@@ -1335,24 +1349,24 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: colorScheme.surface,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.info_outline,
                                 size: 13,
-                                color: Color(0xFF64748B),
+                                color: semantic.textSecondary,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   'Rumus: Volume (${liveVol > 0 ? liveVol.toString() : '0'} ${satuanCtrl.text}) × Harga Satuan = ${formatRupiah(effectiveTotal)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
-                                    color: Color(0xFF64748B),
+                                    color: semantic.textSecondary,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -1371,7 +1385,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF64748B),
+                        foregroundColor: semantic.textSecondary,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
@@ -1434,8 +1448,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -1515,12 +1529,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         div['nomorRomawi']?.toString().toUpperCase() ?? toRoman(divIndex + 1);
     final namaDiv = div['namaDivisi'] ?? 'DIVISI $romawi';
     final itemsCount = (div['items'] as List? ?? []).length;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -1534,7 +1551,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: colorScheme.outline,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1550,13 +1567,13 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: colorScheme.primary,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         romawi,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: colorScheme.onPrimary,
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
                         ),
@@ -1569,19 +1586,19 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         children: [
                           Text(
                             namaDiv,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
-                              color: Color(0xFF0F172A),
+                              color: colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             '$itemsCount Item Pekerjaan',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: semantic.textSecondary,
                             ),
                           ),
                         ],
@@ -1591,27 +1608,31 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              Divider(height: 1, color: colorScheme.outline),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.edit_outlined,
-                    color: AppColors.primaryBlue,
+                    color: colorScheme.primary,
                     size: 20,
                   ),
                 ),
-                title: const Text(
+                title: Text(
                   'Ubah Nama / Nomor Divisi',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Sesuaikan nomor romawi atau nama divisi',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1622,26 +1643,26 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: semantic.dangerContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.delete_outline,
-                    color: Color(0xFFEF4444),
+                    color: semantic.danger,
                     size: 20,
                   ),
                 ),
-                title: const Text(
+                title: Text(
                   'Hapus Divisi',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13.5,
-                    color: Color(0xFFEF4444),
+                    color: semantic.danger,
                   ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Hapus divisi beserta seluruh item pekerjaan di dalamnya',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                  style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1662,12 +1683,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
     final vol =
         (item['volume'] ?? item['volumeCCO'] as num?)?.toDouble() ?? 0.0;
     final satuan = item['satuan'] ?? '';
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -1681,7 +1705,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: colorScheme.outline,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1698,19 +1722,19 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: semantic.accentContainer,
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: const Color(0xFFBFDBFE),
+                            color: semantic.accent.withValues(alpha: 0.45),
                             width: 0.8,
                           ),
                         ),
                         child: Text(
                           noMata,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1D4ED8),
+                            color: semantic.accent,
                           ),
                         ),
                       ),
@@ -1719,10 +1743,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     Expanded(
                       child: Text(
                         uraian,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13.5,
-                          color: Color(0xFF0F172A),
+                          color: colorScheme.onSurface,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -1736,34 +1760,38 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   padding: const EdgeInsets.only(left: 8, top: 4),
                   child: Text(
                     'Volume: $vol $satuan',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF64748B),
+                      color: semantic.textSecondary,
                     ),
                   ),
                 ),
               const SizedBox(height: 12),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              Divider(height: 1, color: colorScheme.outline),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.edit_outlined,
-                    color: AppColors.primaryBlue,
+                    color: colorScheme.primary,
                     size: 20,
                   ),
                 ),
-                title: const Text(
+                title: Text(
                   'Ubah Item Pekerjaan',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Edit volume, harga satuan, atau uraian pekerjaan',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1774,26 +1802,26 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: semantic.dangerContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.delete_outline,
-                    color: Color(0xFFEF4444),
+                    color: semantic.danger,
                     size: 20,
                   ),
                 ),
-                title: const Text(
+                title: Text(
                   'Hapus Item Pekerjaan',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13.5,
-                    color: Color(0xFFEF4444),
+                    color: semantic.danger,
                   ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Hapus item ini dari rincian kuantitas',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                  style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -1808,10 +1836,16 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
   }
 
   void _confirmDeleteDivisi(int index) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Divisi?'),
         content: Text(
           'Seluruh item pekerjaan di dalam "${_rkkDivisiList[index]['namaDivisi']}" akan ikut terhapus.',
@@ -1819,12 +1853,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -1874,19 +1908,22 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         : ((totalBobotVal - 100.0).abs() < 0.05);
     final bool isKurang = _nilaiKontrakKegiatan > 0 ? (!isSesuai && diff < 0) : (!isSesuai && totalBobotVal < 100.0);
     final bool isMelebihi = _nilaiKontrakKegiatan > 0 ? (!isSesuai && diff > 0) : (!isSesuai && totalBobotVal > 100.0);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: widget.isEmbedded
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new,
-            color: Color(0xFF0F172A),
+            color: colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () {
@@ -1894,8 +1931,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
+                  backgroundColor: colorScheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: colorScheme.outline),
                   ),
                   title: const Text('Perubahan Belum Disimpan'),
                   content: const Text(
@@ -1911,23 +1950,21 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           goBackOrParent(context, '/kontrak/${widget.contract.id}/kegiatan/${widget.kegiatanIndex}');
                         }
                       },
-                      child: const Text(
+                      child: Text(
                         'Tinggalkan',
-                        style: TextStyle(color: Colors.red),
+                        style: TextStyle(color: semantic.danger),
                       ),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _saveRkk();
                       },
-                      child: const Text(
-                        'Simpan',
-                        style: TextStyle(color: Colors.white),
-                      ),
+                      child: const Text('Simpan'),
                     ),
                   ],
                 ),
@@ -1944,17 +1981,17 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Rincian Kuantitas Kontrak',
               style: TextStyle(
-                color: Color(0xFF0F172A),
+                color: colorScheme.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               _namaKegiatan,
-              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+              style: TextStyle(color: semantic.textSecondary, fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1966,8 +2003,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
@@ -2005,16 +2042,16 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: semantic.accentContainer,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF93C5FD)),
+                    border: Border.all(color: semantic.accent.withValues(alpha: 0.45)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
-                        color: Color(0xFF1D4ED8),
+                        color: semantic.accent,
                         size: 22,
                       ),
                       const SizedBox(width: 12),
@@ -2024,18 +2061,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           children: [
                             Text(
                               'Mode Master Kontrak Awal (RAB Baseline)',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A),
+                                color: semantic.accent,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Kegiatan ini memiliki ${adds.length} Addendum (CCO) yang telah diterbitkan. Anda tetap dapat mengedit Kontrak Awal di sini kapan saja (misal perbaikan typo atau kuantitas awal). Seluruh Addendum CCO akan tetap aman dan otomatis diselaraskan dengan baseline baru ini tanpa menghapus Addendum.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFF1E40AF),
+                                color: colorScheme.onSurface,
                                 height: 1.4,
                               ),
                             ),
@@ -2051,16 +2088,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(color: colorScheme.outline),
+                  boxShadow: isDark
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: colorScheme.onSurface.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2074,12 +2113,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'TOTAL HARGA PEKERJAAN (RAB)',
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF64748B),
+                                  color: semantic.textSecondary,
                                   letterSpacing: 0.6,
                                 ),
                               ),
@@ -2088,10 +2127,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                 totalRkkHarga > 0
                                     ? formatRupiah(totalRkkHarga)
                                     : 'Rp 0',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               if (_nilaiKontrakKegiatan > 0) ...[
@@ -2106,8 +2145,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: isSesuai
-                                            ? const Color(0xFF059669)
-                                            : (isKurang ? const Color(0xFFB45309) : const Color(0xFFE11D48)),
+                                            ? semantic.success
+                                            : (isKurang ? semantic.warning : semantic.danger),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -2115,15 +2154,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFFEF3C7),
+                                          color: semantic.warningContainer,
                                           borderRadius: BorderRadius.circular(4),
-                                          border: Border.all(color: const Color(0xFFFDE68A)),
+                                          border: Border.all(color: semantic.warning.withValues(alpha: 0.45)),
                                         ),
                                         child: Text(
                                           'Kekurangan: ${formatRupiah(diff.abs())}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 9.5,
-                                            color: Color(0xFFB45309),
+                                            color: semantic.warning,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -2132,15 +2171,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFFFE4E6),
+                                          color: semantic.dangerContainer,
                                           borderRadius: BorderRadius.circular(4),
-                                          border: Border.all(color: const Color(0xFFFECDD3)),
+                                          border: Border.all(color: semantic.danger.withValues(alpha: 0.45)),
                                         ),
                                         child: Text(
                                           'Kelebihan: ${formatRupiah(diff.abs())}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 9.5,
-                                            color: Color(0xFFE11D48),
+                                            color: semantic.danger,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -2149,15 +2188,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFD1FAE5),
+                                          color: semantic.successContainer,
                                           borderRadius: BorderRadius.circular(4),
-                                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                                          border: Border.all(color: semantic.success.withValues(alpha: 0.45)),
                                         ),
-                                        child: const Text(
+                                        child: Text(
                                           'RAB Sesuai Nilai Kontrak',
                                           style: TextStyle(
                                             fontSize: 9.5,
-                                            color: Color(0xFF059669),
+                                            color: semantic.success,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -2174,26 +2213,26 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 '${_rkkDivisiList.length} Divisi',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 13,
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               Text(
                                 '$_totalItems Item',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
-                                  color: Color(0xFF64748B),
+                                  color: semantic.textSecondary,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -2203,7 +2242,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    Divider(height: 1, color: colorScheme.outline),
                     const SizedBox(height: 12),
 
                     // Middle: Total Bobot & Status Sesuai 100%
@@ -2214,12 +2253,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            const Text(
+                            Text(
                               'Total Bobot: ',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF64748B),
+                                color: semantic.textSecondary,
                               ),
                             ),
                             Text(
@@ -2228,19 +2267,19 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: isSesuai
-                                    ? const Color(0xFF10B981)
+                                    ? semantic.success
                                     : (isKurang
-                                        ? const Color(0xFFD97706)
-                                        : const Color(0xFFE11D48)),
+                                        ? semantic.warning
+                                        : semantic.danger),
                               ),
                             ),
                             const SizedBox(width: 3),
-                            const Text(
+                            Text(
                               '%',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF64748B),
+                                color: semantic.textSecondary,
                               ),
                             ),
                           ],
@@ -2252,17 +2291,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isSesuai
-                                ? const Color(0xFFECFDF5)
+                                ? semantic.successContainer
                                 : (isKurang
-                                    ? const Color(0xFFFEF3C7)
-                                    : const Color(0xFFFFE4E6)),
+                                    ? semantic.warningContainer
+                                    : semantic.dangerContainer),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isSesuai
-                                  ? const Color(0xFFA7F3D0)
-                                  : (isKurang
-                                      ? const Color(0xFFFDE68A)
-                                      : const Color(0xFFFECDD3)),
+                              color: (isSesuai
+                                      ? semantic.success
+                                      : (isKurang
+                                          ? semantic.warning
+                                          : semantic.danger))
+                                  .withValues(alpha: 0.45),
                               width: 0.8,
                             ),
                           ),
@@ -2277,10 +2317,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                         : Icons.error_outline),
                                 size: 12,
                                 color: isSesuai
-                                    ? const Color(0xFF059669)
+                                    ? semantic.success
                                     : (isKurang
-                                        ? const Color(0xFFB45309)
-                                        : const Color(0xFFE11D48)),
+                                        ? semantic.warning
+                                        : semantic.danger),
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -2291,10 +2331,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: isSesuai
-                                      ? const Color(0xFF059669)
+                                      ? semantic.success
                                       : (isKurang
-                                          ? const Color(0xFFB45309)
-                                          : const Color(0xFFE11D48)),
+                                          ? semantic.warning
+                                          : semantic.danger),
                                 ),
                               ),
                             ],
@@ -2308,13 +2348,13 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       child: LinearProgressIndicator(
                         value: (totalBobotVal / 100.0).clamp(0.0, 1.0),
                         minHeight: 7,
-                        backgroundColor: const Color(0xFFF1F5F9),
+                        backgroundColor: semantic.surfaceVariant,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           isSesuai
-                              ? const Color(0xFF10B981)
+                              ? semantic.success
                               : (isKurang
-                                  ? AppColors.primaryBlue
-                                  : const Color(0xFFE11D48)),
+                                  ? colorScheme.primary
+                                  : semantic.danger),
                         ),
                       ),
                     ),
@@ -2329,8 +2369,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         children: [
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0F172A),
-                              side: const BorderSide(color: Color(0xFFCBD5E1)),
+                              foregroundColor: colorScheme.onSurface,
+                              side: BorderSide(color: colorScheme.outline),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 6,
@@ -2357,23 +2397,23 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: semantic.surfaceVariant,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFCBD5E1)),
+                              border: Border.all(color: colorScheme.outline),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.info_outline, size: 13, color: Color(0xFF64748B)),
+                                Icon(Icons.info_outline, size: 13, color: semantic.textSecondary),
                                 const SizedBox(width: 5),
                                 Text(
                                   _nilaiKontrakKegiatan > 0
                                       ? 'Dasar Bobot: Nilai Kontrak (${formatRupiah(_nilaiKontrakKegiatan)})'
                                       : 'Dasar Bobot: Total Nilai RAB',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF475569),
+                                    color: semantic.textSecondary,
                                   ),
                                 ),
                               ],
@@ -2394,9 +2434,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     horizontal: 24,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
@@ -2404,14 +2444,14 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         width: 64,
                         height: 64,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: semantic.surfaceVariant,
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: colorScheme.outline),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_tree_outlined,
                           size: 30,
-                          color: Color(0xFF64748B),
+                          color: semantic.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -2419,10 +2459,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         isReadOnly
                             ? 'Belum Ada Rincian Kuantitas (RKK)'
                             : 'Mulai Susun Rincian Kuantitas (RKK)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
-                          color: Color(0xFF0F172A),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -2431,9 +2471,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             ? 'Rincian kuantitas pekerjaan (BoQ) belum diinput oleh konsultan pengawas.'
                             : 'Tambahkan divisi pekerjaan sesuai BoQ kontrak. Urutan divisi dapat melompat sesuai dengan jenis pekerjaan proyek Anda.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF64748B),
+                          color: semantic.textSecondary,
                           height: 1.4,
                         ),
                       ),
@@ -2441,8 +2481,8 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0F172A),
-                            foregroundColor: Colors.white,
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
                               vertical: 13,
@@ -2478,7 +2518,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             ? Icons.visibility_outlined
                             : Icons.touch_app_outlined,
                         size: 14,
-                        color: const Color(0xFF64748B),
+                        color: semantic.textSecondary,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -2486,9 +2526,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           isReadOnly
                               ? 'Mode Lihat Saja (Read-Only) • Rincian kuantitas & bobot pekerjaan resmi.'
                               : 'Ketuk untuk edit, tekan & tahan (hold) divisi atau item untuk opsi hapus.',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF64748B),
+                            color: semantic.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -2520,16 +2560,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: Border.all(color: colorScheme.outline),
+                    boxShadow: isDark
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: colorScheme.onSurface.withValues(alpha: 0.03),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -2548,7 +2590,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             horizontal: 16,
                             vertical: 12,
                           ),
-                          color: const Color(0xFFF8FAFC),
+                          color: semantic.tableHeader,
                           child: Row(
                             children: [
                               Container(
@@ -2557,13 +2599,13 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: colorScheme.primary,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   romawi,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: colorScheme.onPrimary,
                                     fontWeight: FontWeight.w900,
                                     fontSize: 12,
                                   ),
@@ -2576,18 +2618,18 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                   children: [
                                     Text(
                                       namaDiv,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13.5,
-                                        color: Color(0xFF0F172A),
+                                        color: colorScheme.onSurface,
                                       ),
                                     ),
                                     const SizedBox(height: 1),
                                     Text(
                                       '${items.length} Item • Subtotal: ${formatRupiah(subtotalHarga)} • Bobot: ${subtotalBobot.toStringAsFixed(3)}%',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: Color(0xFF64748B),
+                                        color: semantic.textSecondary,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -2596,17 +2638,17 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                               ),
                               if (!isReadOnly) ...[
                                 const SizedBox(width: 4),
-                                const Icon(
+                                Icon(
                                   Icons.more_vert,
                                   size: 18,
-                                  color: Color(0xFF94A3B8),
+                                  color: semantic.textSecondary,
                                 ),
                               ],
                             ],
                           ),
                         ),
                       ),
-                      const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                      Divider(height: 1, color: colorScheme.outline),
 
                       // Items List
                       if (items.isEmpty)
@@ -2620,7 +2662,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                               'Belum ada item pekerjaan di divisi ini.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade400,
+                                color: semantic.textSecondary,
                               ),
                             ),
                           ),
@@ -2649,9 +2691,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             return Column(
                               children: [
                                 if (itemIndex > 0)
-                                  const Divider(
+                                  Divider(
                                     height: 1,
-                                    color: Color(0xFFF1F5F9),
+                                    color: colorScheme.outline,
                                   ),
                                 InkWell(
                               onTap: isReadOnly
@@ -2680,15 +2722,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                       height: 22,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF1F5F9),
+                                        color: semantic.surfaceVariant,
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
                                         '${itemIndex + 1}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 10.5,
-                                          color: Color(0xFF475569),
+                                          color: semantic.textSecondary,
                                         ),
                                       ),
                                     ),
@@ -2712,27 +2754,23 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                                         vertical: 2,
                                                       ),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(
-                                                      0xFFEFF6FF,
-                                                    ),
+                                                    color: semantic.accentContainer,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                           4,
                                                         ),
                                                     border: Border.all(
-                                                      color: const Color(
-                                                        0xFFBFDBFE,
-                                                      ),
+                                                      color: semantic.accent.withValues(alpha: 0.45),
                                                       width: 0.8,
                                                     ),
                                                   ),
                                                   child: Text(
                                                     noMata,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 11,
                                                       fontWeight:
                                                           FontWeight.w700,
-                                                      color: Color(0xFF1D4ED8),
+                                                      color: semantic.accent,
                                                     ),
                                                   ),
                                                 ),
@@ -2741,10 +2779,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                                               Expanded(
                                                 child: Text(
                                                   uraian,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontWeight: FontWeight.w600,
                                                     fontSize: 13,
-                                                    color: Color(0xFF0F172A),
+                                                    color: colorScheme.onSurface,
                                                     height: 1.3,
                                                   ),
                                                 ),
@@ -2806,15 +2844,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             horizontal: 14,
                             vertical: 8,
                           ),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF8FAFC),
+                          decoration: BoxDecoration(
+                            color: semantic.tableStripe,
                             border: Border(
-                              top: BorderSide(color: Color(0xFFF1F5F9)),
+                              top: BorderSide(color: colorScheme.outline),
                             ),
                           ),
                           child: TextButton.icon(
                             style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primaryBlue,
+                              foregroundColor: colorScheme.primary,
                               alignment: Alignment.centerLeft,
                             ),
                             onPressed: () => _showAddEditItemSheet(divIndex),
@@ -2848,12 +2886,12 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       if (_rkkDivisiList.isNotEmpty && !isReadOnly)
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF0F172A),
-                            side: const BorderSide(
-                              color: Color(0xFFCBD5E1),
+                            foregroundColor: colorScheme.onSurface,
+                            side: BorderSide(
+                              color: colorScheme.outline,
                               width: 1.2,
                             ),
-                            backgroundColor: Colors.white,
+                            backgroundColor: colorScheme.surface,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -2881,15 +2919,17 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
   }
 
   Widget _buildMetricTag(String label, String value, {bool highlight = false}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: highlight ? AppColors.slateLighter : const Color(0xFFF8FAFC),
+        color: highlight ? colorScheme.primaryContainer : semantic.surfaceVariant,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: highlight
-              ? AppColors.navySlate.withOpacity(0.25)
-              : const Color(0xFFE2E8F0),
+              ? colorScheme.primary.withValues(alpha: 0.35)
+              : colorScheme.outline,
           width: 0.6,
         ),
       ),
@@ -2898,7 +2938,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: highlight ? FontWeight.bold : FontWeight.w500,
-          color: highlight ? AppColors.navySlate : const Color(0xFF475569),
+          color: highlight ? colorScheme.primary : semantic.textSecondary,
         ),
       ),
     );

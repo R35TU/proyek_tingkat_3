@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/core/theme/app_colors.dart';
 import 'package:tata_saka_app/models/timeline_event_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
@@ -142,7 +143,7 @@ void main() {
       );
       expect(evKontrak.category, 'Kontrak & Kegiatan');
       expect(evKontrak.actionLabel, 'Dibuat');
-      expect(evKontrak.actionColor, const Color(0xFF10B981));
+      expect(evKontrak.actionColor, AppColors.lightSuccess);
 
       final evAddendum = TimelineEventModel(
         id: '2',

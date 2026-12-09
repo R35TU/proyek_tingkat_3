@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/addendum_model.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
@@ -1281,10 +1282,8 @@ class PdfReportService {
   }) async {
     final pdf = pw.Document();
 
-    const Color headerBgColorVal = Color(0xFFDCE6EE);
-    final pdfHeaderBg = PdfColor.fromInt(headerBgColorVal.value);
-    const Color yellowHighlightVal = Color(0xFFFFDE59);
-    final pdfYellowHighlight = PdfColor.fromInt(yellowHighlightVal.value);
+    final pdfHeaderBg = PdfColor.fromInt(0xFFDCE6EE);
+    final pdfYellowHighlight = PdfColor.fromInt(0xFFFFDE59);
 
     // Resolve dynamic multi-signers asynchronously
     final List<Map<String, dynamic>> resolvedSigners = [];
@@ -2447,10 +2446,14 @@ class PdfReportService {
       await savePdfPlatform(context: context, bytes: bytes, fileName: fileName);
     } catch (e) {
       if (!context.mounted) return;
+      final semantic = context.semantic;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal menyimpan file PDF: $e'),
-          backgroundColor: Colors.red,
+          content: Text(
+            'Gagal menyimpan file PDF: $e',
+            style: TextStyle(color: semantic.onDanger),
+          ),
+          backgroundColor: semantic.danger,
         ),
       );
     }

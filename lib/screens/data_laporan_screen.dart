@@ -6,7 +6,7 @@ import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/detail_data_laporan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
@@ -90,13 +90,18 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
       return;
     }
 
+    final colorScheme = context.colorScheme;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) {
+        final sheetColorScheme = ctx.colorScheme;
+        final sheetSemantic = ctx.semantic;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -109,7 +114,7 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: sheetColorScheme.outline,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -120,19 +125,19 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Pilih Kegiatan',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: sheetColorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         contract.namaKontrak,
-                        style: const TextStyle(
-                          color: AppColors.textLight,
+                        style: TextStyle(
+                          color: sheetSemantic.textSecondary,
                           fontSize: 13,
                         ),
                         maxLines: 1,
@@ -141,14 +146,14 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                     ],
                   ),
                 ),
-                const Divider(height: 24),
+                Divider(height: 24, color: sheetColorScheme.outline),
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: visibleIndices.length,
                     separatorBuilder: (context, idx) =>
-                        const Divider(height: 1),
+                        Divider(height: 1, color: sheetColorScheme.outline),
                     itemBuilder: (context, idx) {
                       final originalIndex = visibleIndices[idx];
                       final k = contract.kegiatans[originalIndex];
@@ -165,20 +170,20 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                         leading: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.slateLighter,
+                            color: sheetSemantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.work_outline,
-                            color: AppColors.primaryBlue,
+                            color: sheetColorScheme.primary,
                             size: 20,
                           ),
                         ),
                         title: Text(
                           nama,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textDark,
+                            color: sheetColorScheme.onSurface,
                             fontSize: 14,
                           ),
                         ),
@@ -186,17 +191,17 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             'Lokasi: $lokasi • Kontraktor: $kontraktor',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: sheetSemantic.textSecondary,
                               fontSize: 12,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.chevron_right,
-                          color: AppColors.textLight,
+                          color: sheetSemantic.textSecondary,
                         ),
                         onTap: () {
                           Navigator.pop(ctx);
@@ -233,36 +238,46 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     final mainBody = Column(
         children: [
           // Search Bar Only
           Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border(bottom: BorderSide(color: colorScheme.outline)),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.inputBackground,
+                color: semantic.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colorScheme.outline),
               ),
               child: TextField(
                 controller: _searchController,
+                style: TextStyle(color: colorScheme.onSurface),
                 onChanged: (val) {
                   setState(() {
                     _searchQuery = val.trim().toLowerCase();
                   });
                 },
                 decoration: InputDecoration(
-                  icon: const Icon(Icons.search, color: AppColors.textLight),
+                  filled: false,
+                  icon: Icon(Icons.search, color: semantic.textSecondary),
                   hintText: 'Cari Proyek atau Kegiatan..',
                   border: InputBorder.none,
-                  hintStyle: const TextStyle(color: AppColors.textLight),
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintStyle: TextStyle(color: semantic.textSecondary),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.clear,
-                            color: AppColors.textLight,
+                            color: semantic.textSecondary,
                             size: 20,
                           ),
                           onPressed: () {
@@ -310,8 +325,8 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                                   ? 'Belum ada kegiatan pelaporan yang ditugaskan kepada Anda.'
                                   : 'Belum ada kontrak untuk dilapor.\nTambahkan kontrak baru pada menu Kontrak.'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textLight,
+                        style: TextStyle(
+                          color: semantic.textSecondary,
                           height: 1.4,
                         ),
                       ),
@@ -341,12 +356,12 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                 }).toList();
 
                 if (filteredContracts.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Padding(
-                      padding: EdgeInsets.all(32.0),
+                      padding: const EdgeInsets.all(32.0),
                       child: Text(
                         'Tidak ditemukan proyek atau kegiatan yang cocok.',
-                        style: TextStyle(color: AppColors.textLight),
+                        style: TextStyle(color: semantic.textSecondary),
                       ),
                     ),
                   );
@@ -380,18 +395,20 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: Border(bottom: BorderSide(color: colorScheme.outline)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/laporan'),
         ),
-        title: const Text(
+        title: Text(
           'Laporan Harian',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -406,6 +423,9 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
     ContractModel contract,
     UserProfileProvider userProf,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final double progressPercentage = contract.progressPercent;
     final visibleEntries = contract.kegiatans.asMap().entries.where((entry) {
       if (!userProf.isKontraktor) return true;
@@ -415,15 +435,18 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,17 +470,17 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           children: [
                             Text(
                               contract.namaKontrak,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
+                                color: colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'SPK: ${contract.nomorSpk.isNotEmpty ? contract.nomorSpk : '-'}',
-                              style: const TextStyle(
-                                color: AppColors.textLight,
+                              style: TextStyle(
+                                color: semantic.textSecondary,
                                 fontSize: 12,
                               ),
                             ),
@@ -470,13 +493,13 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.slateLighter,
+                          color: semantic.surfaceVariant,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           '${visibleEntries.length} Kegiatan',
-                          style: const TextStyle(
-                            color: AppColors.primaryBlue,
+                          style: TextStyle(
+                            color: colorScheme.primary,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -493,24 +516,24 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE6F4EA),
+                          color: semantic.successContainer,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.circle,
                               size: 8,
-                              color: AppColors.successGreen,
+                              color: semantic.success,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               contract.status == 'Selesai'
                                   ? 'Selesai'
                                   : 'Progres',
-                              style: const TextStyle(
-                                color: AppColors.successGreen,
+                              style: TextStyle(
+                                color: semantic.success,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -524,9 +547,9 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: contract.progressFisik,
-                            backgroundColor: AppColors.inputBackground,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppColors.primaryBlue,
+                            backgroundColor: semantic.surfaceVariant,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              colorScheme.primary,
                             ),
                             minHeight: 6,
                           ),
@@ -535,9 +558,9 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                       const SizedBox(width: 10),
                       Text(
                         '${progressPercentage.toStringAsFixed(1)}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                           fontSize: 12,
                         ),
                       ),
@@ -548,7 +571,7 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
             ),
           ),
 
-          const Divider(height: 1),
+          Divider(height: 1, color: colorScheme.outline),
 
           // Daftar Kegiatan List
           if (visibleEntries.isEmpty)
@@ -556,17 +579,17 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline,
                     size: 18,
-                    color: AppColors.textLight,
+                    color: semantic.textSecondary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Belum ada kegiatan pada kontrak ini.',
                       style: TextStyle(
-                        color: Colors.grey[600],
+                        color: semantic.textSecondary,
                         fontSize: 12,
                         fontStyle: FontStyle.italic,
                       ),
@@ -609,7 +632,7 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: listIdx < visibleEntries.length - 1
-                          ? const BorderSide(color: Color(0xFFF1F5F9))
+                          ? BorderSide(color: colorScheme.outline)
                           : BorderSide.none,
                     ),
                   ),
@@ -618,12 +641,12 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.slateLighter,
+                          color: semantic.surfaceVariant,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.work_outline,
-                          color: AppColors.primaryBlue,
+                          color: colorScheme.primary,
                           size: 18,
                         ),
                       ),
@@ -634,9 +657,9 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           children: [
                             Text(
                               namaKegiatan,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
+                                color: colorScheme.onSurface,
                                 fontSize: 13,
                               ),
                               maxLines: 1,
@@ -645,8 +668,8 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'Lokasi: $lokasi ${kontraktor != '-' ? '• $kontraktor' : ''}',
-                              style: const TextStyle(
-                                color: AppColors.textLight,
+                              style: TextStyle(
+                                color: semantic.textSecondary,
                                 fontSize: 11,
                               ),
                               maxLines: 1,
@@ -660,11 +683,11 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                                     borderRadius: BorderRadius.circular(3),
                                     child: LinearProgressIndicator(
                                       value: (kegProgress / 100.0).clamp(0.0, 1.0),
-                                      backgroundColor: AppColors.inputBackground,
+                                      backgroundColor: semantic.surfaceVariant,
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         kegProgress > 0
-                                            ? AppColors.successGreen
-                                            : AppColors.primaryBlue,
+                                            ? semantic.success
+                                            : colorScheme.primary,
                                       ),
                                       minHeight: 4,
                                     ),
@@ -673,10 +696,10 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                                 const SizedBox(width: 8),
                                 Text(
                                   '${kegProgress.toStringAsFixed(2)}%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textDark,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                               ],
@@ -691,26 +714,26 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: semantic.surfaceVariant,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: colorScheme.outline),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               'Laporan',
                               style: TextStyle(
-                                color: AppColors.primaryBlue,
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11,
                               ),
                             ),
-                            SizedBox(width: 2),
+                            const SizedBox(width: 2),
                             Icon(
                               Icons.chevron_right,
                               size: 14,
-                              color: AppColors.primaryBlue,
+                              color: colorScheme.primary,
                             ),
                           ],
                         ),

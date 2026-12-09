@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
 
@@ -138,16 +139,31 @@ class _AdminPageState extends State<AdminPage> {
   int _countByRole(String role) =>
       _accounts.where((acc) => acc.role == role).length;
 
-  Color _getRoleColor(String role) {
+  Color _getRoleColor(BuildContext context, String role) {
+    final semantic = context.semantic;
     switch (role) {
       case 'Konsultan':
-        return const Color(0xFF2563EB); // Biru
+        return semantic.accent;
       case 'Kontraktor':
-        return const Color(0xFFD97706); // Oranye/Amber
+        return semantic.warning;
       case 'Dinas':
-        return const Color(0xFF059669); // Hijau
+        return semantic.success;
       default:
-        return Colors.grey;
+        return semantic.textSecondary;
+    }
+  }
+
+  Color _getRoleContainerColor(BuildContext context, String role) {
+    final semantic = context.semantic;
+    switch (role) {
+      case 'Konsultan':
+        return semantic.accentContainer;
+      case 'Kontraktor':
+        return semantic.warningContainer;
+      case 'Dinas':
+        return semantic.successContainer;
+      default:
+        return semantic.surfaceVariant;
     }
   }
 
@@ -172,13 +188,20 @@ class _AdminPageState extends State<AdminPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             return AlertDialog(
+              backgroundColor: colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: colorScheme.outline),
               ),
               title: Text(
                 isEdit ? 'Edit Akun Pengguna' : 'Tambah Akun Baru',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
               ),
               content: SizedBox(
                 width: MediaQuery.sizeOf(context).width < 500
@@ -234,7 +257,7 @@ class _AdminPageState extends State<AdminPage> {
                             border: const OutlineInputBorder(),
                             prefixIcon: const Icon(Icons.alternate_email),
                             filled: isEdit,
-                            fillColor: isEdit ? const Color(0xFFF1F5F9) : null,
+                            fillColor: isEdit ? semantic.surfaceVariant : null,
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
@@ -300,7 +323,7 @@ class _AdminPageState extends State<AdminPage> {
                             border: const OutlineInputBorder(),
                             prefixIcon: const Icon(Icons.email_outlined),
                             filled: isEdit,
-                            fillColor: isEdit ? const Color(0xFFF1F5F9) : null,
+                            fillColor: isEdit ? semantic.surfaceVariant : null,
                           ),
                           validator: (v) {
                             if (v != null && v.trim().isNotEmpty && !v.contains('@')) {
@@ -311,11 +334,14 @@ class _AdminPageState extends State<AdminPage> {
                         ),
                         const SizedBox(height: 14),
                         if (isEdit)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 4),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
                               'Password diubah oleh pengguna sendiri lewat menu Keamanan.',
-                              style: TextStyle(fontSize: 12, color: Colors.grey),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: semantic.textSecondary,
+                              ),
                             ),
                           )
                         else
@@ -354,12 +380,16 @@ class _AdminPageState extends State<AdminPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Batal'),
+                  child: Text(
+                    'Batal',
+                    style: TextStyle(color: semantic.textSecondary),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E3A8A),
-                    foregroundColor: Colors.white,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    elevation: 0,
                   ),
                   onPressed: isSaving
                       ? null
@@ -397,8 +427,9 @@ class _AdminPageState extends State<AdminPage> {
                                     SnackBar(
                                       content: Text(
                                         'Username "$cleanUsername" sudah digunakan. Silakan gunakan username lain.',
+                                        style: TextStyle(color: semantic.onDanger),
                                       ),
-                                      backgroundColor: Colors.red,
+                                      backgroundColor: semantic.danger,
                                     ),
                                   );
                                 }
@@ -417,14 +448,15 @@ class _AdminPageState extends State<AdminPage> {
                             }
                             if (ctx.mounted) Navigator.pop(ctx);
                             if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            ScaffoldMessenger.of(this.context).showSnackBar(
                               SnackBar(
                                 content: Text(
                                   isEdit
                                       ? 'Akun berhasil diperbarui'
                                       : 'Akun baru berhasil ditambahkan ke Firebase',
+                                  style: TextStyle(color: semantic.onSuccess),
                                 ),
-                                backgroundColor: Colors.green,
+                                backgroundColor: semantic.success,
                               ),
                             );
                           } catch (e) {
@@ -444,8 +476,11 @@ class _AdminPageState extends State<AdminPage> {
                               }
                               ScaffoldMessenger.of(ctx).showSnackBar(
                                 SnackBar(
-                                  content: Text(errorMsg),
-                                  backgroundColor: Colors.red,
+                                  content: Text(
+                                    errorMsg,
+                                    style: TextStyle(color: semantic.onDanger),
+                                  ),
+                                  backgroundColor: semantic.danger,
                                 ),
                               );
                             }
@@ -462,126 +497,167 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   void _confirmDelete(UserAccount account) {
+    final outerSemantic = context.semantic;
     // Tanpa paket Blaze, akun Auth tidak bisa dihapus dari aplikasi; menghapus
     // dokumen sendiri berarti terkunci permanen dari panel Admin.
     if (account.id == (AuthService.currentUser?.uid ?? '')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Akun yang sedang Anda pakai tidak bisa dihapus. Masuk dengan akun '
             'admin lain bila ingin menghapusnya.',
+            style: TextStyle(color: outerSemantic.onWarning),
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: outerSemantic.warning,
         ),
       );
       return;
     }
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Akun?'),
-        content: Text(
-          'Apakah Anda yakin ingin menghapus akun "${account.name}" (${account.role})?\n\n'
-          'Profil akun di Firestore akan dihapus, sehingga akun ini langsung '
-          'tidak bisa login lagi.\n\n'
-          'Akun di Firebase Authentication tetap ada karena paket gratis tidak '
-          'mengizinkan aplikasi menghapus akun pengguna lain. Hapus manual di '
-          'Firebase Console → Authentication bila ingin menghilangkannya juga.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          title: Text(
+            'Hapus Akun?',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus akun "${account.name}" (${account.role})?\n\n'
+            'Profil akun di Firestore akan dihapus, sehingga akun ini langsung '
+            'tidak bisa login lagi.\n\n'
+            'Akun di Firebase Authentication tetap ada karena paket gratis tidak '
+            'mengizinkan aplikasi menghapus akun pengguna lain. Hapus manual di '
+            'Firebase Console → Authentication bila ingin menghilangkannya juga.',
+            style: TextStyle(color: semantic.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final messenger = ScaffoldMessenger.of(context);
-              try {
-                await AuthService.deleteUserDoc(account.id);
-                messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Akun dihapus dari Firestore. Login akun ini kini ditolak.',
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+                elevation: 0,
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await AuthService.deleteUserDoc(account.id);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Akun dihapus dari Firestore. Login akun ini kini ditolak.',
+                      ),
                     ),
-                  ),
-                );
-              } catch (e) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Gagal menghapus akun: '
-                      '${e.toString().replaceAll('Exception: ', '')}',
+                  );
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Gagal menghapus akun: '
+                        '${e.toString().replaceAll('Exception: ', '')}',
+                        style: TextStyle(color: semantic.onDanger),
+                      ),
+                      backgroundColor: semantic.danger,
                     ),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            },
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+                  );
+                }
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   void _confirmLogout() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.red),
-            SizedBox(width: 8),
-            Text('Konfirmasi Keluar'),
-          ],
-        ),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun Admin?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          title: Row(
+            children: [
+              Icon(Icons.logout, color: semantic.danger),
+              const SizedBox(width: 8),
+              Text(
+                'Konfirmasi Keluar',
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
+            ],
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin keluar dari akun Admin?',
+            style: TextStyle(color: semantic.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              if (!mounted) return;
-              final userProf =
-                  Provider.of<UserProfileProvider>(context, listen: false);
-              // Harus lewat provider: signOut() saja tidak mengosongkan state
-              // profil, sehingga router menganggap sesi Admin masih aktif dan
-              // mengalihkan /login kembali ke /admin.
-              await userProf.logout();
-              if (!mounted) return;
-              Router.neglect(context, () => context.go('/login'));
-            },
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+                elevation: 0,
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                if (!mounted) return;
+                final userProf =
+                    Provider.of<UserProfileProvider>(context, listen: false);
+                // Harus lewat provider: signOut() saja tidak mengosongkan state
+                // profil, sehingga router menganggap sesi Admin masih aktif dan
+                // mengalihkan /login kembali ke /admin.
+                await userProf.logout();
+                if (!mounted) return;
+                Router.neglect(context, () => context.go('/login'));
+              },
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     if (!widget.bypassAuthCheck) {
       try {
         final userProf = Provider.of<UserProfileProvider>(context);
         if (!userProf.isInitialized ||
             !userProf.isAuthenticated ||
             userProf.role.toLowerCase() != 'admin') {
-          return const Scaffold(
-            backgroundColor: Colors.white,
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: colorScheme.surfaceContainerLowest,
+            body: const Center(child: CircularProgressIndicator()),
           );
         }
       } catch (_) {}
@@ -598,267 +674,309 @@ class _AdminPageState extends State<AdminPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF1F5F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Row(
-          children: [
-            const Icon(
-              Icons.admin_panel_settings,
-              size: 26,
-              color: Colors.white,
+        backgroundColor: colorScheme.surfaceContainerLowest,
+        appBar: AppBar(
+          backgroundColor: colorScheme.surface,
+          foregroundColor: colorScheme.onSurface,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: colorScheme.outline,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Dashboard Admin',
-                    style: TextStyle(
-                      fontSize: isCompact ? 16 : 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white70,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (!isCompact)
-                    const Text(
-                      'Manajemen akun',
-                      style: TextStyle(fontSize: 12, color: Colors.white70),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.admin_panel_settings,
+                size: 26,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Dashboard Admin',
+                      style: TextStyle(
+                        fontSize: isCompact ? 16 : 18,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                ],
+                    if (!isCompact)
+                      Text(
+                        'Manajemen akun',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: semantic.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            // Panduan & FAQ khusus peran Admin.
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: isCompact ? 4 : 8),
+              child: Tooltip(
+                message: 'Panduan & FAQ Admin',
+                child: IconButton(
+                  onPressed: () {
+                    final router = GoRouter.maybeOf(context);
+                    if (router != null) {
+                      router.go('/admin/panduan');
+                    } else {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PanduanFaqScreen(role: 'admin'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.help_outline_rounded, size: 24),
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: 8,
+                horizontal: isCompact ? 8 : 16,
+              ),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: semantic.danger,
+                  foregroundColor: semantic.onDanger,
+                  elevation: 0,
+                  padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: _confirmLogout,
+                icon: const Icon(Icons.logout, size: 18),
+                label: isCompact
+                    ? const SizedBox.shrink()
+                    : const Text(
+                        'Logout',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
               ),
             ),
           ],
         ),
-        actions: [
-          // Panduan & FAQ khusus peran Admin.
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 8, horizontal: isCompact ? 4 : 8),
-            child: Tooltip(
-              message: 'Panduan & FAQ Admin',
-              child: IconButton(
-                onPressed: () {
-                  final router = GoRouter.maybeOf(context);
-                  if (router != null) {
-                    router.go('/admin/panduan');
-                  } else {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const PanduanFaqScreen(role: 'admin'),
-                      ),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.help_outline_rounded, size: 24),
-                color: Colors.white,
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: 8,
-              horizontal: isCompact ? 8 : 16,
-            ),
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.shade600,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              onPressed: _confirmLogout,
-              icon: const Icon(Icons.logout, size: 18),
-              label: isCompact
-                  ? const SizedBox.shrink()
-                  : const Text(
-                      'Logout',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-            ),
-          ),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 700;
-          final horizontalPadding = isCompact ? 12.0 : 20.0;
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact = constraints.maxWidth < 700;
+            final horizontalPadding = isCompact ? 12.0 : 20.0;
 
-          return Center(
-            child: SizedBox(
-              width: constraints.maxWidth > 1400 ? 1400 : constraints.maxWidth,
-              child: Padding(
-                padding: EdgeInsets.all(horizontalPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LayoutBuilder(
-                      builder: (context, statsConstraints) {
-                        final columns = statsConstraints.maxWidth >= 1000
-                            ? 4
-                            : 2;
-                        final spacing = isCompact ? 12.0 : 16.0;
-                        final cardWidth =
-                            (statsConstraints.maxWidth -
-                                spacing * (columns - 1)) /
-                            columns;
+            return Center(
+              child: SizedBox(
+                width: constraints.maxWidth > 1400 ? 1400 : constraints.maxWidth,
+                child: Padding(
+                  padding: EdgeInsets.all(horizontalPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, statsConstraints) {
+                          final columns = statsConstraints.maxWidth >= 1000
+                              ? 4
+                              : 2;
+                          final spacing = isCompact ? 12.0 : 16.0;
+                          final cardWidth =
+                              (statsConstraints.maxWidth -
+                                  spacing * (columns - 1)) /
+                              columns;
 
-                        return Wrap(
-                          spacing: spacing,
-                          runSpacing: spacing,
-                          children: [
-                            _buildStatCard(
-                              'Total Akun',
-                              _accounts.length.toString(),
-                              Icons.people,
-                              const Color(0xFF1E3A8A),
-                              width: cardWidth,
-                              compact: isCompact,
-                            ),
-                            _buildStatCard(
-                              'Konsultan',
-                              _countByRole('Konsultan').toString(),
-                              Icons.engineering,
-                              const Color(0xFF2563EB),
-                              width: cardWidth,
-                              compact: isCompact,
-                            ),
-                            _buildStatCard(
-                              'Kontraktor',
-                              _countByRole('Kontraktor').toString(),
-                              Icons.construction,
-                              const Color(0xFFD97706),
-                              width: cardWidth,
-                              compact: isCompact,
-                            ),
-                            _buildStatCard(
-                              'Dinas',
-                              _countByRole('Dinas').toString(),
-                              Icons.account_balance,
-                              const Color(0xFF059669),
-                              width: cardWidth,
-                              compact: isCompact,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    SizedBox(height: isCompact ? 16 : 24),
-                    if (isCompact)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildSearchField(),
-                          const SizedBox(height: 10),
-                          _buildAddAccountButton(compact: true),
-                        ],
-                      )
-                    else
-                      Row(
-                        children: [
-                          Expanded(child: _buildSearchField()),
-                          const SizedBox(width: 12),
-                          _buildAddAccountButton(),
-                        ],
-                      ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: ['Semua', 'Konsultan', 'Kontraktor', 'Dinas']
-                            .map((role) {
-                              final isSelected = _selectedRoleFilter == role;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(role),
-                                  selected: isSelected,
-                                  selectedColor: const Color(0xFF1E3A8A),
-                                  checkmarkColor: Colors.white,
-                                  labelStyle: TextStyle(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.black87,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                  ),
-                                  onSelected: (_) {
-                                    setState(() => _selectedRoleFilter = role);
-                                  },
-                                ),
-                              );
-                            })
-                            .toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: _loadingAccounts
-                          ? const Center(child: CircularProgressIndicator())
-                          : _filteredAccounts.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'Tidak ada akun yang ditemukan.',
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 16,
-                                ),
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: spacing,
+                            children: [
+                              _buildStatCard(
+                                context,
+                                'Total Akun',
+                                _accounts.length.toString(),
+                                Icons.people,
+                                colorScheme.primary,
+                                colorScheme.primaryContainer,
+                                width: cardWidth,
+                                compact: isCompact,
                               ),
-                            )
-                          : ListView.builder(
-                              itemCount: _filteredAccounts.length,
-                              itemBuilder: (context, index) =>
-                                  _buildAccountCard(
-                                    _filteredAccounts[index],
-                                    compact: isCompact,
+                              _buildStatCard(
+                                context,
+                                'Konsultan',
+                                _countByRole('Konsultan').toString(),
+                                Icons.engineering,
+                                semantic.accent,
+                                semantic.accentContainer,
+                                width: cardWidth,
+                                compact: isCompact,
+                              ),
+                              _buildStatCard(
+                                context,
+                                'Kontraktor',
+                                _countByRole('Kontraktor').toString(),
+                                Icons.construction,
+                                semantic.warning,
+                                semantic.warningContainer,
+                                width: cardWidth,
+                                compact: isCompact,
+                              ),
+                              _buildStatCard(
+                                context,
+                                'Dinas',
+                                _countByRole('Dinas').toString(),
+                                Icons.account_balance,
+                                semantic.success,
+                                semantic.successContainer,
+                                width: cardWidth,
+                                compact: isCompact,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      SizedBox(height: isCompact ? 16 : 24),
+                      if (isCompact)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildSearchField(context),
+                            const SizedBox(height: 10),
+                            _buildAddAccountButton(context, compact: true),
+                          ],
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(child: _buildSearchField(context)),
+                            const SizedBox(width: 12),
+                            _buildAddAccountButton(context),
+                          ],
+                        ),
+                      const SizedBox(height: 12),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: ['Semua', 'Konsultan', 'Kontraktor', 'Dinas']
+                              .map((role) {
+                                final isSelected = _selectedRoleFilter == role;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(role),
+                                    selected: isSelected,
+                                    backgroundColor: semantic.surfaceVariant,
+                                    selectedColor: colorScheme.primary,
+                                    checkmarkColor: colorScheme.onPrimary,
+                                    side: BorderSide(
+                                      color: isSelected
+                                          ? colorScheme.primary
+                                          : colorScheme.outline,
+                                    ),
+                                    labelStyle: TextStyle(
+                                      color: isSelected
+                                          ? colorScheme.onPrimary
+                                          : colorScheme.onSurface,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                                    onSelected: (_) {
+                                      setState(() => _selectedRoleFilter = role);
+                                    },
                                   ),
-                            ),
-                    ),
-                  ],
+                                );
+                              })
+                              .toList(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: _loadingAccounts
+                            ? const Center(child: CircularProgressIndicator())
+                            : _filteredAccounts.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'Tidak ada akun yang ditemukan.',
+                                  style: TextStyle(
+                                    color: semantic.textSecondary,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              )
+                            : ListView.builder(
+                                itemCount: _filteredAccounts.length,
+                                itemBuilder: (context, index) =>
+                                    _buildAccountCard(
+                                      context,
+                                      _filteredAccounts[index],
+                                      compact: isCompact,
+                                    ),
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
-      ),
-    ),
-    );
-  }
-
-  Widget _buildSearchField() {
-    return TextField(
-      controller: _searchController,
-      onChanged: (val) => setState(() => _searchQuery = val),
-      decoration: InputDecoration(
-        hintText: 'Cari nama, email, atau instansi...',
-        prefixIcon: const Icon(Icons.search),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 0),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildAddAccountButton({bool compact = false}) {
+  Widget _buildSearchField(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    return TextField(
+      controller: _searchController,
+      onChanged: (val) => setState(() => _searchQuery = val),
+      style: TextStyle(color: colorScheme.onSurface),
+      decoration: InputDecoration(
+        hintText: 'Cari nama, email, atau instansi...',
+        hintStyle: TextStyle(color: semantic.textSecondary),
+        prefixIcon: Icon(Icons.search, color: semantic.textSecondary),
+        filled: true,
+        fillColor: semantic.surfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: colorScheme.outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: colorScheme.outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddAccountButton(BuildContext context, {bool compact = false}) {
+    final colorScheme = context.colorScheme;
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF1E3A8A),
-        foregroundColor: Colors.white,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: 0,
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 16 : 20,
           vertical: 16,
@@ -871,10 +989,17 @@ class _AdminPageState extends State<AdminPage> {
     );
   }
 
-  Widget _buildAccountCard(UserAccount acc, {required bool compact}) {
-    final roleColor = _getRoleColor(acc.role);
+  Widget _buildAccountCard(
+    BuildContext context,
+    UserAccount acc, {
+    required bool compact,
+  }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final roleColor = _getRoleColor(context, acc.role);
+    final roleBg = _getRoleContainerColor(context, acc.role);
     final avatar = CircleAvatar(
-      backgroundColor: roleColor.withOpacity(0.15),
+      backgroundColor: roleBg,
       child: Text(
         acc.namaLengkap.isNotEmpty ? acc.namaLengkap[0].toUpperCase() : '?',
         style: TextStyle(color: roleColor, fontWeight: FontWeight.bold),
@@ -885,8 +1010,13 @@ class _AdminPageState extends State<AdminPage> {
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _buildAccountBadge(acc.role, roleColor),
-        if (!acc.isActive) _buildAccountBadge('Nonaktif', Colors.red),
+        _buildAccountBadge(acc.role, roleColor, roleBg),
+        if (!acc.isActive)
+          _buildAccountBadge(
+            'Nonaktif',
+            semantic.danger,
+            semantic.dangerContainer,
+          ),
       ],
     );
     final details = Column(
@@ -895,21 +1025,31 @@ class _AdminPageState extends State<AdminPage> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.alternate_email, size: 14, color: Color(0xFF64748B)),
+            Icon(Icons.alternate_email, size: 14, color: semantic.textSecondary),
             const SizedBox(width: 4),
             Text(
               'Username: ${acc.username}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF334155),
+                color: colorScheme.onSurface,
               ),
             ),
           ],
         ),
         const SizedBox(height: 2),
-        Text(acc.instansi, maxLines: 2, overflow: TextOverflow.ellipsis),
-        Text(acc.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          acc.instansi,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: semantic.textSecondary),
+        ),
+        Text(
+          acc.email,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: semantic.textSecondary),
+        ),
       ],
     );
     final actions = Row(
@@ -917,12 +1057,12 @@ class _AdminPageState extends State<AdminPage> {
       children: [
         IconButton(
           tooltip: 'Edit Akun',
-          icon: const Icon(Icons.edit_outlined, color: Colors.blue),
+          icon: Icon(Icons.edit_outlined, color: semantic.accent),
           onPressed: () => _showAccountFormDialog(existingAccount: acc),
         ),
         IconButton(
           tooltip: 'Hapus Akun',
-          icon: const Icon(Icons.delete_outline, color: Colors.red),
+          icon: Icon(Icons.delete_outline, color: semantic.danger),
           onPressed: () => _confirmDelete(acc),
         ),
       ],
@@ -930,8 +1070,12 @@ class _AdminPageState extends State<AdminPage> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 1,
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outline),
+      ),
+      elevation: 0,
       child: compact
           ? Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 8, 8),
@@ -949,9 +1093,10 @@ class _AdminPageState extends State<AdminPage> {
                           children: [
                             Text(
                               acc.namaLengkap,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
+                                color: colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -983,9 +1128,10 @@ class _AdminPageState extends State<AdminPage> {
                 children: [
                   Text(
                     acc.namaLengkap,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   badges,
@@ -1000,11 +1146,11 @@ class _AdminPageState extends State<AdminPage> {
     );
   }
 
-  Widget _buildAccountBadge(String label, Color color) {
+  Widget _buildAccountBadge(String label, Color color, Color backgroundColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -1019,20 +1165,24 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   Widget _buildStatCard(
+    BuildContext context,
     String title,
     String count,
     IconData icon,
-    Color color, {
+    Color color,
+    Color backgroundColor, {
     required double width,
     required bool compact,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       width: width,
       padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: compact
           ? Column(
@@ -1041,7 +1191,7 @@ class _AdminPageState extends State<AdminPage> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: backgroundColor,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(icon, color: color, size: 20),
@@ -1049,16 +1199,17 @@ class _AdminPageState extends State<AdminPage> {
                 const SizedBox(height: 8),
                 Text(
                   count,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                 ),
               ],
             )
@@ -1067,7 +1218,7 @@ class _AdminPageState extends State<AdminPage> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: backgroundColor,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(icon, color: color, size: 24),
@@ -1078,16 +1229,17 @@ class _AdminPageState extends State<AdminPage> {
                   children: [
                     Text(
                       count,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     Text(
                       title,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade600,
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ],

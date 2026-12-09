@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
@@ -44,6 +45,9 @@ void main() {
       ],
       child: MaterialApp.router(
         title: 'SAKA-REP',
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: userProf.flutterThemeMode,
         routerConfig: router,
       ),
     );
@@ -218,9 +222,10 @@ void main() {
         final mobileDrawerFinder = find.byKey(const ValueKey('mobile_dark_drawer'));
         expect(mobileDrawerFinder, findsOneWidget);
 
-        // Pastikan tema gelap (#0F172A) dipertahankan pada container Drawer
+        // Pastikan container Drawer mengikuti tema aktif (colorScheme.surface)
+        final drawerCtx = tester.element(mobileDrawerFinder);
         final drawerContainer = tester.widget<Container>(mobileDrawerFinder);
-        expect(drawerContainer.color, const Color(0xFF0F172A));
+        expect(drawerContainer.color, Theme.of(drawerCtx).colorScheme.surface);
 
         // Pastikan seluruh kategori & submenu Web tersedia di Mobile Drawer
         final expectedLabels = WebDashboardLayout.sidebarSectionsFor(userProf)

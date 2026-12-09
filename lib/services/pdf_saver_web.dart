@@ -2,6 +2,7 @@
 import 'dart:html' as html;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 
 /// Web: trigger a browser file download via Blob + AnchorElement.
 Future<void> savePdfPlatform({
@@ -19,17 +20,23 @@ Future<void> savePdfPlatform({
   html.Url.revokeObjectUrl(url);
 
   if (!context.mounted) return;
+  final semantic = context.semantic;
   ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
+    SnackBar(
       content: Row(
         children: [
-          Icon(Icons.picture_as_pdf, color: Colors.white, size: 20),
-          SizedBox(width: 10),
-          Expanded(child: Text('PDF berhasil diunduh ke folder Downloads browser Anda.')),
+          Icon(Icons.picture_as_pdf, color: semantic.onSuccess, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'PDF berhasil diunduh ke folder Downloads browser Anda.',
+              style: TextStyle(color: semantic.onSuccess),
+            ),
+          ),
         ],
       ),
-      backgroundColor: Color(0xFF059669),
-      duration: Duration(seconds: 4),
+      backgroundColor: semantic.success,
+      duration: const Duration(seconds: 4),
     ),
   );
 }

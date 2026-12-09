@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 
 class UserAccount {
   String id;
@@ -52,9 +53,19 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
         return AlertDialog(
-          title: Text(isEdit ? 'Edit Akun' : 'Tambah Akun Baru'),
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
+          ),
+          title: Text(
+            isEdit ? 'Edit Akun' : 'Tambah Akun Baru',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
           content: SizedBox(
             width: 400,
             child: Column(
@@ -97,10 +108,18 @@ class _UserManagementPageState extends State<UserManagementPage> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+                elevation: 0,
+              ),
               onPressed: () {
                 setState(() {
                   if (isEdit) {
@@ -118,7 +137,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                     );
                   }
                 });
-                Navigator.pop(context);
+                Navigator.pop(ctx);
               },
               child: const Text('Simpan'),
             ),
@@ -131,34 +150,56 @@ class _UserManagementPageState extends State<UserManagementPage> {
   void _deleteUser(UserAccount user) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus Akun?'),
-        content: Text('Apakah Anda yakin ingin menghapus akun ${user.name}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          title: Text(
+            'Hapus Akun?',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus akun ${user.name}?',
+            style: TextStyle(color: semantic.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
             ),
-            onPressed: () {
-              setState(() {
-                users.removeWhere((element) => element.id == user.id);
-              });
-              Navigator.pop(context);
-            },
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+                elevation: 0,
+              ),
+              onPressed: () {
+                setState(() {
+                  users.removeWhere((element) => element.id == user.id);
+                });
+                Navigator.pop(ctx);
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Padding(
       padding: const EdgeInsets.all(32.0),
       child: Column(
@@ -168,17 +209,21 @@ class _UserManagementPageState extends State<UserManagementPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Manajemen Akun User',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     'Kelola hak akses dan akun pengguna aplikasi.',
-                    style: TextStyle(color: Colors.grey),
+                    style: TextStyle(color: semantic.textSecondary),
                   ),
                 ],
               ),
@@ -187,8 +232,9 @@ class _UserManagementPageState extends State<UserManagementPage> {
                 icon: const Icon(Icons.add),
                 label: const Text('Tambah Akun'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2563EB),
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 16,
@@ -203,10 +249,10 @@ class _UserManagementPageState extends State<UserManagementPage> {
           Expanded(
             child: Card(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: colorScheme.outline, width: 1),
               ),
-              color: Colors.white,
+              color: colorScheme.surface,
               elevation: 0,
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -214,7 +260,14 @@ class _UserManagementPageState extends State<UserManagementPage> {
                   DataTable(
                     // Menggunakan WidgetStateProperty agar kompatibel dengan versi Flutter terbaru
                     headingRowColor: WidgetStateProperty.all(
-                      const Color(0xFFF8FAFC),
+                      semantic.tableHeader,
+                    ),
+                    headingTextStyle: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                    dataTextStyle: TextStyle(
+                      color: colorScheme.onSurface,
                     ),
                     columns: const [
                       DataColumn(
@@ -254,14 +307,15 @@ class _UserManagementPageState extends State<UserManagementPage> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE0F2FE),
+                                color: semantic.accentContainer,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 user.role,
-                                style: const TextStyle(
-                                  color: Color(0xFF0369A1),
+                                style: TextStyle(
+                                  color: semantic.accent,
                                   fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -270,18 +324,18 @@ class _UserManagementPageState extends State<UserManagementPage> {
                             Row(
                               children: [
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.edit,
-                                    color: Colors.orange,
+                                    color: semantic.warning,
                                     size: 20,
                                   ),
                                   tooltip: 'Edit',
                                   onPressed: () => _showFormDialog(user: user),
                                 ),
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete,
-                                    color: Colors.red,
+                                    color: semantic.danger,
                                     size: 20,
                                   ),
                                   tooltip: 'Hapus',

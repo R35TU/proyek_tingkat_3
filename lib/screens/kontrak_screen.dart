@@ -11,7 +11,7 @@ import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/screens/detail_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/detail_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/tambah_kontrak_screen.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/utils/web_navigation.dart';
@@ -57,23 +57,25 @@ class _KontrakScreenState extends State<KontrakScreen> {
 
     final String titleText = isKontraktor ? 'Kegiatan Saya' : 'Daftar Kontrak';
     final String hintSearch = isKontraktor ? 'Cari Kegiatan...' : 'Cari Kontrak...';
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: widget.isEmbedded
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: colorScheme.surface,
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+                icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
                 onPressed: () => goBackWithShellHistory(context),
               ),
               title: Text(
                 titleText,
-                style: const TextStyle(
-                  color: AppColors.textDark,
+                style: TextStyle(
+                  color: colorScheme.onSurface,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -90,18 +92,22 @@ class _KontrakScreenState extends State<KontrakScreen> {
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: colorScheme.outline),
                     ),
                     child: TextField(
                       controller: _searchController,
                       onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: colorScheme.onSurface, fontSize: 13.5),
                       decoration: InputDecoration(
+                        filled: false,
                         hintText: hintSearch,
-                        hintStyle: const TextStyle(color: AppColors.textLight, fontSize: 13.5),
-                        prefixIcon: const Icon(Icons.search, color: AppColors.textLight),
+                        hintStyle: TextStyle(color: semantic.textSecondary, fontSize: 13.5),
+                        prefixIcon: Icon(Icons.search, color: semantic.textSecondary),
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
@@ -132,8 +138,8 @@ class _KontrakScreenState extends State<KontrakScreen> {
                   icon: const Icon(Icons.add),
                   label: const Text('Tambah Kontrak Baru'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -196,22 +202,26 @@ class _KontrakScreenState extends State<KontrakScreen> {
       }
     }
 
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     if (myKegiatans.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.assignment_late_outlined, size: 52, color: AppColors.slate),
+            Icon(Icons.assignment_late_outlined, size: 52, color: semantic.textSecondary),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Belum Ada Kegiatan Ditugaskan',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.navySlate),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: colorScheme.onSurface),
             ),
             const SizedBox(height: 6),
             Text(
               'Kegiatan yang ditugaskan kepada ${userProf.namaLengkap} akan tampil di sini.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.slate, fontSize: 12.5),
+              style: TextStyle(color: semantic.textSecondary, fontSize: 12.5),
             ),
           ],
         ),
@@ -229,16 +239,18 @@ class _KontrakScreenState extends State<KontrakScreen> {
         return Container(
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            border: Border.all(color: colorScheme.outline),
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: colorScheme.onSurface.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Material(
             color: Colors.transparent,
@@ -275,10 +287,10 @@ class _KontrakScreenState extends State<KontrakScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: semantic.accentContainer,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.assignment, color: Color(0xFF2563EB), size: 22),
+                          child: Icon(Icons.assignment, color: semantic.accent, size: 22),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -289,31 +301,31 @@ class _KontrakScreenState extends State<KontrakScreen> {
                                 k['namaKegiatan'] ?? 'Nama Kegiatan',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textDark,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '${k['lokasi'] ?? '-'} • ${k['sumberDana'] ?? 'APBD'}',
-                                style: const TextStyle(color: AppColors.textLight, fontSize: 12),
+                                style: TextStyle(color: semantic.textSecondary, fontSize: 12),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right, color: AppColors.textLight),
+                        Icon(Icons.chevron_right, color: semantic.textSecondary),
                       ],
                     ),
                     const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Nilai Kontrak Kegiatan:', style: TextStyle(fontSize: 12, color: AppColors.textLight)),
+                        Text('Nilai Kontrak Kegiatan:', style: TextStyle(fontSize: 12, color: semantic.textSecondary)),
                         Text(
                           (k['nilaiKontrak'] ?? '-').toString(),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.navySlate),
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                         ),
                       ],
                     ),
@@ -326,15 +338,15 @@ class _KontrakScreenState extends State<KontrakScreen> {
                             child: LinearProgressIndicator(
                               value: prog / 100.0,
                               minHeight: 8,
-                              backgroundColor: const Color(0xFFF1F5F9),
-                              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.navySlate),
+                              backgroundColor: semantic.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Text(
                           '${prog.toStringAsFixed(1)}%',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.navySlate),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                         ),
                       ],
                     ),
@@ -376,8 +388,17 @@ class _KontrakScreenState extends State<KontrakScreen> {
       }).toList();
     }
 
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     if (filteredContracts.isEmpty) {
-      return const Center(child: Text('Belum ada kontrak yang sesuai.'));
+      return Center(
+        child: Text(
+          'Belum ada kontrak yang sesuai.',
+          style: TextStyle(color: semantic.textSecondary),
+        ),
+      );
     }
 
     return ListView.builder(
@@ -387,15 +408,18 @@ class _KontrakScreenState extends State<KontrakScreen> {
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            border: Border.all(color: colorScheme.outline),
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: colorScheme.onSurface.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Material(
             color: Colors.transparent,
@@ -420,17 +444,17 @@ class _KontrakScreenState extends State<KontrakScreen> {
                             contract.namaKontrak,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ),
                         // Opsi Menu Edit/Hapus Kontrak HANYA untuk Konsultan
                         if (isKonsultan)
                           IconButton(
-                            icon: const Icon(Icons.more_vert, size: 20, color: AppColors.textLight),
+                            icon: Icon(Icons.more_vert, size: 20, color: semantic.textSecondary),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: () => _showContractOptions(context, contract),
@@ -440,8 +464,8 @@ class _KontrakScreenState extends State<KontrakScreen> {
                     const SizedBox(height: 4),
                     Text(
                       contract.nomorSpk.isNotEmpty ? contract.nomorSpk : '-',
-                      style: const TextStyle(
-                        color: AppColors.textLight,
+                      style: TextStyle(
+                        color: semantic.textSecondary,
                         fontSize: 13,
                       ),
                     ),
@@ -452,18 +476,18 @@ class _KontrakScreenState extends State<KontrakScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE6F4EA),
+                            color: semantic.successContainer,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.circle, size: 8, color: AppColors.successGreen),
+                              Icon(Icons.circle, size: 8, color: semantic.success),
                               const SizedBox(width: 6),
                               Text(
                                 contract.status == 'Selesai' ? 'Selesai' : 'Progres',
-                                style: const TextStyle(
-                                  color: AppColors.successGreen,
+                                style: TextStyle(
+                                  color: semantic.success,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -473,10 +497,10 @@ class _KontrakScreenState extends State<KontrakScreen> {
                         ),
                         Text(
                           '${(contract.progressFisik * 100).toStringAsFixed(1)}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textDark,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -486,8 +510,8 @@ class _KontrakScreenState extends State<KontrakScreen> {
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: contract.progressFisik,
-                        backgroundColor: AppColors.inputBackground,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                        backgroundColor: semantic.surfaceVariant,
+                        valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
                         minHeight: 6,
                       ),
                     ),
@@ -502,10 +526,14 @@ class _KontrakScreenState extends State<KontrakScreen> {
   }
 
   void _showContractOptions(BuildContext context, ContractModel contract) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -514,8 +542,14 @@ class _KontrakScreenState extends State<KontrakScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
-                title: const Text('Edit Kontrak', style: TextStyle(fontWeight: FontWeight.w600)),
+                leading: Icon(Icons.edit_outlined, color: colorScheme.primary),
+                title: Text(
+                  'Edit Kontrak',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   final router = GoRouter.maybeOf(context);
@@ -532,8 +566,11 @@ class _KontrakScreenState extends State<KontrakScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: const Text('Hapus Kontrak', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                leading: Icon(Icons.delete_outline, color: semantic.danger),
+                title: Text(
+                  'Hapus Kontrak',
+                  style: TextStyle(color: semantic.danger, fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   _confirmDeleteContract(context, contract);
@@ -547,10 +584,16 @@ class _KontrakScreenState extends State<KontrakScreen> {
   }
 
   void _confirmDeleteContract(BuildContext context, ContractModel contract) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Kontrak', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
           'Apakah Anda yakin ingin menghapus kontrak "${contract.namaKontrak}"?\nSeluruh data kegiatan di dalamnya akan ikut terhapus.',
@@ -558,11 +601,12 @@ class _KontrakScreenState extends State<KontrakScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () async {
@@ -599,7 +643,7 @@ class _KontrakScreenState extends State<KontrakScreen> {
                 const SnackBar(content: Text('Kontrak berhasil dihapus')),
               );
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus'),
           ),
         ],
       ),

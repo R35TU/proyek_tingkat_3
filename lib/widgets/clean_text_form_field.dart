@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 
 /// CleanTextFormField adalah TextFormField khusus yang:
 /// 1. Otomatis menyembunyikan hintText saat kolom mendapatkan fokus (diklik / dipencet),
@@ -85,13 +86,15 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     // Saat kolom mendapatkan fokus (dipencet), hilangkan hintText agar bersih
     final effectiveHint = _isFocused ? null : widget.hintText;
 
-    const defaultHintStyle = TextStyle(
+    final defaultHintStyle = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.normal,
-      color: Color(0xFF9CA3AF), // Abu-abu netral lembut (Tailwind Gray 400), tidak menusuk mata
+      color: semantic.textSecondary,
     );
 
     final baseDec = widget.decoration ??
@@ -99,18 +102,20 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           filled: true,
-          fillColor: widget.readOnly ? const Color(0xFFF3F4F6) : Colors.white,
+          fillColor: widget.readOnly
+              ? colorScheme.surfaceContainerLowest
+              : semantic.surfaceVariant,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+            borderSide: BorderSide(color: colorScheme.outline),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+            borderSide: BorderSide(color: colorScheme.outline),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF1F2937), width: 1.5),
+            borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
           ),
         );
 
@@ -127,7 +132,7 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
           TextStyle(
             fontSize: 13,
             fontWeight: widget.isBold ? FontWeight.w600 : FontWeight.normal,
-            color: widget.readOnly ? const Color(0xFF4B5563) : const Color(0xFF111827),
+            color: widget.readOnly ? semantic.textSecondary : colorScheme.onSurface,
           ),
       decoration: baseDec.copyWith(
         hintText: effectiveHint,
@@ -145,10 +150,10 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
             onTap: widget.onTap,
             child: Text(
               widget.label!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF374151),
+                color: colorScheme.onSurface,
                 letterSpacing: 0.3,
               ),
             ),

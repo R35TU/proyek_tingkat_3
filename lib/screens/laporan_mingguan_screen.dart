@@ -10,7 +10,7 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/screens/buat_laporan_mingguan_screen.dart';
 import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:tata_saka_app/widgets/lembar_boq_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/lembar_laporan_mingguan_widget.dart';
@@ -65,14 +65,18 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     BuildContext context,
     List<ContractModel> contracts,
   ) {
+    final colorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
         return SafeArea(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -88,32 +92,32 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: cs.outline,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     'Pilih Kegiatan / Proyek',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
+                      color: cs.onSurface,
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     'Pilih kegiatan untuk melihat daftar periode Laporan Mingguan',
-                    style: TextStyle(color: AppColors.textLight, fontSize: 13),
+                    style: TextStyle(color: sem.textSecondary, fontSize: 13),
                   ),
                 ),
-                const Divider(height: 24),
+                Divider(height: 24, color: cs.outline),
                 Expanded(
                   child: ListView.builder(
                     itemCount: contracts.length,
@@ -129,10 +133,10 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                             ),
                             child: Text(
                               contract.namaKontrak,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primaryBlue,
+                                color: cs.primary,
                               ),
                             ),
                           ),
@@ -159,14 +163,14 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                               leading: CircleAvatar(
                                 radius: 18,
                                 backgroundColor: isSelected
-                                    ? AppColors.primaryBlue
-                                    : AppColors.blueLight,
+                                    ? cs.primary
+                                    : cs.primaryContainer,
                                 child: Icon(
                                   Icons.assignment_outlined,
                                   size: 18,
                                   color: isSelected
-                                      ? Colors.white
-                                      : AppColors.primaryBlue,
+                                      ? cs.onPrimary
+                                      : cs.primary,
                                 ),
                               ),
                               title: Text(
@@ -179,21 +183,21 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                       ? FontWeight.bold
                                       : FontWeight.w600,
                                   color: isSelected
-                                      ? AppColors.primaryBlue
-                                      : AppColors.textDark,
+                                      ? cs.primary
+                                      : cs.onSurface,
                                 ),
                               ),
                               subtitle: Text(
                                 '${period.startFormatted.isNotEmpty ? "${period.startFormatted} - ${period.endFormatted}" : "Jadwal belum diset"} • ${kegModel.laporans.length} Lap. Harian',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textLight,
+                                  color: sem.textSecondary,
                                 ),
                               ),
                               trailing: isSelected
-                                  ? const Icon(
+                                  ? Icon(
                                       Icons.check_circle,
-                                      color: AppColors.primaryBlue,
+                                      color: cs.primary,
                                     )
                                   : null,
                               onTap: () {
@@ -205,7 +209,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                               },
                             );
                           }),
-                          const Divider(height: 16),
+                          Divider(height: 16, color: cs.outline),
                         ],
                       );
                     },
@@ -362,72 +366,99 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
       isScrollControlled: true,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        height: MediaQuery.of(ctx).size.height * 0.94,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: DefaultTabController(
-          length: 2,
-          child: Column(
-            children: [
-              // Modal Header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.date_range_outlined,
-                            color: AppColors.primaryBlue,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Laporan Mingguan (Minggu ${item.mingguKe})',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        return Container(
+          height: MediaQuery.of(ctx).size.height * 0.94,
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border: Border.all(color: cs.outline),
+          ),
+          child: DefaultTabController(
+            length: 2,
+            child: Column(
+              children: [
+                // Modal Header
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: cs.surface,
+                    border: Border(bottom: BorderSide(color: cs.outline)),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.date_range_outlined,
+                              color: cs.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Laporan Mingguan (Minggu ${item.mingguKe})',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: cs.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (isKonsultan) ...[
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            _openFormForWeek(item, contract, kegMap, allWeeks);
+                          },
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            size: 14,
+                            color: cs.primary,
+                          ),
+                          label: Text(
+                            'Edit',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: cs.primary,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    if (isKonsultan) ...[
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _openFormForWeek(item, contract, kegMap, allWeeks);
-                        },
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          size: 14,
-                          color: AppColors.primaryBlue,
-                        ),
-                        label: const Text(
-                          'Edit',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primaryBlue,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: cs.primary),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.primaryBlue),
+                        const SizedBox(width: 8),
+                      ],
+                      ElevatedButton.icon(
+                        onPressed: () =>
+                            _showExportPdfOptions(effectiveReport, contract, kegMap),
+                        icon: Icon(
+                          Icons.picture_as_pdf,
+                          size: 14,
+                          color: cs.onPrimary,
+                        ),
+                        label: Text(
+                          'PDF',
+                          style: TextStyle(fontSize: 12, color: cs.onPrimary),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: cs.primary,
+                          foregroundColor: cs.onPrimary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -435,114 +466,94 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                         ),
                       ),
                       const SizedBox(width: 8),
+                      IconButton(
+                        icon: Icon(Icons.close, color: cs.onSurface),
+                        onPressed: () => Navigator.pop(ctx),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
                     ],
-                    ElevatedButton.icon(
-                      onPressed: () =>
-                          _showExportPdfOptions(effectiveReport, contract, kegMap),
-                      icon: const Icon(
-                        Icons.picture_as_pdf,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                      label: const Text(
-                        'PDF',
-                        style: TextStyle(fontSize: 12, color: Colors.white),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.textDark),
-                      onPressed: () => Navigator.pop(ctx),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
+                  ),
+                ),
+
+                TabBar(
+                  labelColor: cs.primary,
+                  unselectedLabelColor: sem.textSecondary,
+                  indicatorColor: cs.primary,
+                  dividerColor: cs.outline,
+                  indicatorWeight: 2.5,
+                  tabs: const [
+                    Tab(text: '1. Ringkasan Mingguan'),
+                    Tab(text: '2. Progress BoQ (14 Kolom)'),
                   ],
                 ),
-              ),
 
-              const TabBar(
-                labelColor: AppColors.primaryBlue,
-                unselectedLabelColor: AppColors.textLight,
-                indicatorColor: AppColors.primaryBlue,
-                indicatorWeight: 2.5,
-                tabs: [
-                  Tab(text: '1. Ringkasan Mingguan'),
-                  Tab(text: '2. Progress BoQ (14 Kolom)'),
-                ],
-              ),
-
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Center(
-                        child: LembarLaporanMingguanWidget(
-                          report: effectiveReport,
-                          onDownloadPdf: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PdfViewerScreen(
-                                  title:
-                                      'Ringkasan Mingguan - Minggu ${item.mingguKe}',
-                                  fileName:
-                                      'Ringkasan_Mingguan_Minggu_${item.mingguKe}.pdf',
-                                  buildPdf: () =>
-                                      PdfReportService.generateLaporanMingguanPdf(
-                                    report: effectiveReport,
-                                    kegiatan: kegMap,
-                                    contract: contract,
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: LembarLaporanMingguanWidget(
+                            report: effectiveReport,
+                            onDownloadPdf: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PdfViewerScreen(
+                                    title:
+                                        'Ringkasan Mingguan - Minggu ${item.mingguKe}',
+                                    fileName:
+                                        'Ringkasan_Mingguan_Minggu_${item.mingguKe}.pdf',
+                                    buildPdf: () =>
+                                        PdfReportService.generateLaporanMingguanPdf(
+                                      report: effectiveReport,
+                                      kegiatan: kegMap,
+                                      contract: contract,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Center(
-                        child: LembarBoqMingguanWidget(
-                          report: effectiveReport,
-                          kegiatan: kegMap,
-                          onDownloadPdf: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PdfViewerScreen(
-                                  title: 'BoQ Mingguan - Minggu ${item.mingguKe}',
-                                  fileName:
-                                      'Lembar_BoQ_Mingguan_Minggu_${item.mingguKe}.pdf',
-                                  pageFormat: PdfPageFormat.a4.landscape,
-                                  buildPdf: () =>
-                                      PdfReportService.generateLembarBoqMingguanPdf(
-                                    report: effectiveReport,
-                                    kegiatan: kegMap,
-                                    contract: contract,
+                      SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: LembarBoqMingguanWidget(
+                            report: effectiveReport,
+                            kegiatan: kegMap,
+                            onDownloadPdf: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PdfViewerScreen(
+                                    title: 'BoQ Mingguan - Minggu ${item.mingguKe}',
+                                    fileName:
+                                        'Lembar_BoQ_Mingguan_Minggu_${item.mingguKe}.pdf',
+                                    pageFormat: PdfPageFormat.a4.landscape,
+                                    buildPdf: () =>
+                                        PdfReportService.generateLembarBoqMingguanPdf(
+                                      report: effectiveReport,
+                                      kegiatan: kegMap,
+                                      contract: contract,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -551,100 +562,114 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     ContractModel contract,
     Map<String, dynamic> kegMap,
   ) {
+    final colorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+        side: BorderSide(color: colorScheme.outline),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Pilih Format Dokumen PDF Mingguan',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pilih Format Dokumen PDF Mingguan',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: cs.onSurface,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.blueLight,
-                  child: Icon(Icons.summarize_outlined, color: AppColors.primaryBlue),
-                ),
-                title: const Text(
-                  'Ringkasan Kegiatan Mingguan (Standar PU)',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                subtitle: const Text(
-                  'Berisi bobot rencana, realisasi, deviasi, dan jadwal 13 minggu',
-                  style: TextStyle(fontSize: 12),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PdfViewerScreen(
-                        title: 'Ringkasan Mingguan - Minggu ${report.mingguKe}',
-                        fileName:
-                            'Ringkasan_Mingguan_Minggu_${report.mingguKe}.pdf',
-                        buildPdf: () =>
-                            PdfReportService.generateLaporanMingguanPdf(
-                          report: report,
-                          kegiatan: kegMap,
-                          contract: contract,
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: cs.primaryContainer,
+                    child: Icon(Icons.summarize_outlined, color: cs.primary),
+                  ),
+                  title: Text(
+                    'Ringkasan Kegiatan Mingguan (Standar PU)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Berisi bobot rencana, realisasi, deviasi, dan jadwal 13 minggu',
+                    style: TextStyle(fontSize: 12, color: sem.textSecondary),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PdfViewerScreen(
+                          title: 'Ringkasan Mingguan - Minggu ${report.mingguKe}',
+                          fileName:
+                              'Ringkasan_Mingguan_Minggu_${report.mingguKe}.pdf',
+                          buildPdf: () =>
+                              PdfReportService.generateLaporanMingguanPdf(
+                            report: report,
+                            kegiatan: kegMap,
+                            contract: contract,
+                          ),
                         ),
                       ),
+                    );
+                  },
+                ),
+                Divider(height: 8, color: cs.outline),
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: sem.successContainer,
+                    child: Icon(Icons.table_chart_outlined, color: sem.success),
+                  ),
+                  title: Text(
+                    'Lembar Progress BoQ 14 Kolom (Landscape)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: cs.onSurface,
                     ),
-                  );
-                },
-              ),
-              const Divider(height: 8),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFE6F4EA),
-                  child: Icon(Icons.table_chart_outlined, color: Color(0xFF137333)),
-                ),
-                title: const Text(
-                  'Lembar Progress BoQ 14 Kolom (Landscape)',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                subtitle: const Text(
-                  'Rincian volume & bobot minggu lalu, minggu ini, s/d minggu ini, dan sisa',
-                  style: TextStyle(fontSize: 12),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PdfViewerScreen(
-                        title: 'BoQ Mingguan - Minggu ${report.mingguKe}',
-                        fileName:
-                            'Lembar_BoQ_Mingguan_Minggu_${report.mingguKe}.pdf',
-                        pageFormat: PdfPageFormat.a4.landscape,
-                        buildPdf: () =>
-                            PdfReportService.generateLembarBoqMingguanPdf(
-                          report: report,
-                          kegiatan: kegMap,
-                          contract: contract,
+                  ),
+                  subtitle: Text(
+                    'Rincian volume & bobot minggu lalu, minggu ini, s/d minggu ini, dan sisa',
+                    style: TextStyle(fontSize: 12, color: sem.textSecondary),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PdfViewerScreen(
+                          title: 'BoQ Mingguan - Minggu ${report.mingguKe}',
+                          fileName:
+                              'Lembar_BoQ_Mingguan_Minggu_${report.mingguKe}.pdf',
+                          pageFormat: PdfPageFormat.a4.landscape,
+                          buildPdf: () =>
+                              PdfReportService.generateLembarBoqMingguanPdf(
+                            report: report,
+                            kegiatan: kegMap,
+                            contract: contract,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -670,14 +695,19 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     }
 
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     if (contracts.isEmpty) {
-      const emptyBody = Center(
-        child: Text('Belum ada kontrak kegiatan yang terdaftar.'),
+      final emptyBody = Center(
+        child: Text(
+          'Belum ada kontrak kegiatan yang terdaftar.',
+          style: TextStyle(color: semantic.textSecondary),
+        ),
       );
       if (widget.isEmbedded) return emptyBody;
       if (isDesktop) {
-        return const WebDashboardLayout(
+        return WebDashboardLayout(
           title: 'Laporan Mingguan',
           activeMenu: 'laporan_mingguan',
           showBackButton: true,
@@ -685,15 +715,17 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
         );
       }
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
             onPressed: () => goBackOrParent(context, '/laporan'),
           ),
           title: const Text('Laporan Mingguan'),
-          backgroundColor: Colors.white,
-          foregroundColor: AppColors.textDark,
+          backgroundColor: colorScheme.surface,
+          foregroundColor: colorScheme.onSurface,
+          surfaceTintColor: Colors.transparent,
+          shape: Border(bottom: BorderSide(color: colorScheme.outline)),
           elevation: 0,
         ),
         body: emptyBody,
@@ -714,12 +746,15 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     }
 
     if (_selectedContract!.kegiatans.isEmpty) {
-      const noKegBody = Center(
-        child: Text('Kontrak terpilih belum memiliki kegiatan.'),
+      final noKegBody = Center(
+        child: Text(
+          'Kontrak terpilih belum memiliki kegiatan.',
+          style: TextStyle(color: semantic.textSecondary),
+        ),
       );
       if (widget.isEmbedded) return noKegBody;
       if (isDesktop) {
-        return const WebDashboardLayout(
+        return WebDashboardLayout(
           title: 'Laporan Mingguan',
           activeMenu: 'laporan_mingguan',
           showBackButton: true,
@@ -727,15 +762,17 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
         );
       }
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
             onPressed: () => goBackOrParent(context, '/laporan'),
           ),
           title: const Text('Laporan Mingguan'),
-          backgroundColor: Colors.white,
-          foregroundColor: AppColors.textDark,
+          backgroundColor: colorScheme.surface,
+          foregroundColor: colorScheme.onSurface,
+          surfaceTintColor: Colors.transparent,
+          shape: Border(bottom: BorderSide(color: colorScheme.outline)),
           elevation: 0,
         ),
         body: noKegBody,
@@ -760,9 +797,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
         tooltip: 'Ganti Kegiatan',
         icon: Icon(
           Icons.swap_horiz,
-          color: (isDesktop && !widget.isEmbedded)
-              ? Colors.white
-              : AppColors.primaryBlue,
+          color: colorScheme.primary,
         ),
         onPressed: () => _showPilihKegiatanSheet(context, contracts),
       ),
@@ -790,20 +825,20 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Daftar Periode Mingguan',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textDark,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${weeklyPeriods.length} Minggu Pelaksanaan (${period.durationDays} Hari Kalender)',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textLight,
+                            color: semantic.textSecondary,
                           ),
                         ),
                       ],
@@ -814,15 +849,15 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.blueLight,
+                        color: colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Otomatis Realisasi Harian',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryBlue,
+                          color: colorScheme.primary,
                         ),
                       ),
                     ),
@@ -867,21 +902,23 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
-        title: const Text(
+        surfaceTintColor: Colors.transparent,
+        shape: Border(bottom: BorderSide(color: colorScheme.outline)),
+        title: Text(
           'Laporan Mingguan',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/laporan'),
         ),
         actions: headerActions,
@@ -895,6 +932,9 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     ExecutionPeriod period,
     List<ContractModel> contracts,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final periodStr = period.startFormatted.isNotEmpty
         ? '${period.startFormatted} s/d ${period.endFormatted}'
         : 'Jadwal pelaksanaan belum ditetapkan';
@@ -902,15 +942,18 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -920,12 +963,12 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.blueLight,
+                  color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.business_center_outlined,
-                  color: AppColors.primaryBlue,
+                  color: colorScheme.primary,
                   size: 20,
                 ),
               ),
@@ -936,9 +979,9 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                   children: [
                     Text(
                       _selectedContract!.namaKontrak,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textLight,
+                        color: semantic.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
@@ -949,10 +992,10 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                       kegModel.namaKegiatan.isNotEmpty
                           ? kegModel.namaKegiatan
                           : 'Kegiatan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -963,7 +1006,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
               OutlinedButton(
                 onPressed: () => _showPilihKegiatanSheet(context, contracts),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primaryBlue),
+                  side: BorderSide(color: colorScheme.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -972,19 +1015,19 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
+                child: Text(
                   'Ganti',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryBlue,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1),
+          Divider(height: 1, color: colorScheme.outline),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -992,17 +1035,17 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Pelaksana Kontraktor',
-                      style: TextStyle(fontSize: 11, color: AppColors.textLight),
+                      style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       kegModel.kontraktor.isNotEmpty ? kegModel.kontraktor : '-',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1014,19 +1057,19 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Nilai Kontrak',
-                      style: TextStyle(fontSize: 11, color: AppColors.textLight),
+                      style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       kegModel.nilaiKontrak.isNotEmpty
                           ? kegModel.nilaiKontrak
                           : _selectedContract!.nilaiKontrak,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
+                        color: colorScheme.primary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1040,25 +1083,25 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.date_range_outlined,
                   size: 14,
-                  color: AppColors.primaryBlue,
+                  color: colorScheme.primary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Periode Pelaksanaan: $periodStr (${period.durationDays} hari)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1E293B),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -1076,6 +1119,10 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     Map<String, dynamic> kegMap,
     List<WeeklyPeriodSummary> allWeeks,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     final Color statusBgColor;
     final Color statusTextColor;
     final Color statusBorderColor;
@@ -1083,21 +1130,21 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
 
     switch (item.status) {
       case WeeklyPeriodStatus.completed:
-        statusBgColor = const Color(0xFFE6F4EA);
-        statusTextColor = const Color(0xFF137333);
-        statusBorderColor = const Color(0xFF34A853);
+        statusBgColor = semantic.successContainer;
+        statusTextColor = semantic.success;
+        statusBorderColor = semantic.success.withValues(alpha: 0.45);
         statusIcon = Icons.check_circle_outline;
         break;
       case WeeklyPeriodStatus.onProgress:
-        statusBgColor = const Color(0xFFFEF3C7);
-        statusTextColor = const Color(0xFFB45309);
-        statusBorderColor = const Color(0xFFF59E0B);
+        statusBgColor = semantic.warningContainer;
+        statusTextColor = semantic.warning;
+        statusBorderColor = semantic.warning.withValues(alpha: 0.45);
         statusIcon = Icons.timelapse;
         break;
       case WeeklyPeriodStatus.upcoming:
-        statusBgColor = const Color(0xFFF1F5F9);
-        statusTextColor = const Color(0xFF475569);
-        statusBorderColor = const Color(0xFFCBD5E1);
+        statusBgColor = semantic.surfaceVariant;
+        statusTextColor = semantic.textSecondary;
+        statusBorderColor = colorScheme.outline;
         statusIcon = Icons.schedule;
         break;
     }
@@ -1106,20 +1153,22 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: item.status == WeeklyPeriodStatus.onProgress
-              ? const Color(0xFFFDE68A)
-              : Colors.grey[200]!,
+              ? semantic.warning.withValues(alpha: 0.55)
+              : colorScheme.outline,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -1152,8 +1201,8 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                             height: 38,
                             decoration: BoxDecoration(
                               color: isHighlighted
-                                  ? AppColors.blueLight
-                                  : const Color(0xFFF1F5F9),
+                                  ? colorScheme.primaryContainer
+                                  : semantic.surfaceVariant,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Center(
@@ -1163,8 +1212,8 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
                                   color: isHighlighted
-                                      ? AppColors.primaryBlue
-                                      : const Color(0xFF475569),
+                                      ? colorScheme.primary
+                                      : semantic.textSecondary,
                                 ),
                               ),
                             ),
@@ -1176,20 +1225,20 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                               children: [
                                 Text(
                                   'Minggu ${item.mingguKe}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF0F172A),
+                                    color: colorScheme.onSurface,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
                                   item.statusDetail,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF64748B),
+                                    color: semantic.textSecondary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -1234,10 +1283,10 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                 // Periode Tanggal
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_outlined,
                       size: 13,
-                      color: Color(0xFF475569),
+                      color: semantic.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1245,9 +1294,9 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                         item.periodeAwal.isNotEmpty
                             ? '${item.periodeAwal} - ${item.periodeAkhir} (${item.daysCount} hari)'
                             : item.periodeFormatted,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1255,7 +1304,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                Divider(height: 1, color: colorScheme.outline),
                 const SizedBox(height: 12),
 
                 // Metrics Row
@@ -1267,14 +1316,14 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                         item.hasSavedReport
                             ? '${item.rencanaPersen.toStringAsFixed(2)}%'
                             : '-',
-                        const Color(0xFF334155),
+                        colorScheme.onSurface,
                       ),
                     ),
                     Expanded(
                       child: _buildMetricItem(
                         'Realisasi',
                         '${item.realisasiSdMingguIniPersen.toStringAsFixed(2)}%',
-                        AppColors.primaryBlue,
+                        colorScheme.primary,
                         bold: true,
                         subText: item.realisasiMingguIniPersen > 0
                             ? '+${item.realisasiMingguIniPersen.toStringAsFixed(2)}% mgg ini'
@@ -1288,8 +1337,8 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                           'Deviasi',
                           '${item.deviasiPersen >= 0 ? '+' : ''}${item.deviasiPersen.toStringAsFixed(2)}%',
                           item.deviasiPersen >= 0
-                              ? const Color(0xFF137333)
-                              : const Color(0xFFC5221F),
+                              ? semantic.success
+                              : semantic.danger,
                           bold: true,
                         ),
                       ),
@@ -1308,8 +1357,8 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                               onPressed: () => _openFormForWeek(
                                   item, contract, kegMap, allWeeks),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(
-                                    color: AppColors.primaryBlue),
+                                side: BorderSide(
+                                    color: colorScheme.primary),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 5,
@@ -1317,16 +1366,16 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Edit',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryBlue,
+                                  color: colorScheme.primary,
                                 ),
                               ),
                             ),
-                            const Row(
+                            Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
@@ -1334,13 +1383,13 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryBlue,
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                                 Icon(
                                   Icons.chevron_right,
                                   size: 16,
-                                  color: AppColors.primaryBlue,
+                                  color: colorScheme.primary,
                                 ),
                               ],
                             ),
@@ -1357,8 +1406,8 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                 onPressed: () => _openDetailModal(
                                     item, contract, kegMap, allWeeks),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: Color(0xFF64748B)),
+                                  side: BorderSide(
+                                      color: colorScheme.outline),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                     vertical: 5,
@@ -1367,16 +1416,16 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Lihat BOQ',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF334155),
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                               ),
-                            const Row(
+                            Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
@@ -1384,13 +1433,13 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryBlue,
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                                 Icon(
                                   Icons.chevron_right,
                                   size: 16,
-                                  color: AppColors.primaryBlue,
+                                  color: colorScheme.primary,
                                 ),
                               ],
                             ),
@@ -1412,12 +1461,13 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     bool bold = false,
     String? subText,
   }) {
+    final semantic = context.semantic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: AppColors.textLight),
+          style: TextStyle(fontSize: 11, color: semantic.textSecondary),
         ),
         const SizedBox(height: 2),
         FittedBox(
@@ -1438,10 +1488,10 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
             alignment: Alignment.centerLeft,
             child: Text(
               subText,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF15803D),
+                color: semantic.success,
               ),
             ),
           ),

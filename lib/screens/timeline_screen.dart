@@ -6,7 +6,7 @@ import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 
 class TimelineScreen extends StatefulWidget {
@@ -50,18 +50,39 @@ class _TimelineScreenState extends State<TimelineScreen> {
     {'key': 'Dokumen', 'labelKey': 'timeline_cat_doc', 'icon': Icons.folder_shared_outlined},
   ];
 
+  ({Color fg, Color bg}) _actionColors(BuildContext context, String actionType) {
+    final semantic = context.semantic;
+    final colorScheme = context.colorScheme;
+    switch (actionType.toUpperCase()) {
+      case 'CREATE':
+        return (fg: semantic.success, bg: semantic.successContainer);
+      case 'UPDATE':
+        return (fg: semantic.warning, bg: semantic.warningContainer);
+      case 'DELETE':
+        return (fg: semantic.danger, bg: semantic.dangerContainer);
+      case 'APPROVE':
+        return (fg: semantic.accent, bg: semantic.accentContainer);
+      case 'UPLOAD':
+        return (fg: semantic.info, bg: semantic.infoContainer);
+      default:
+        return (fg: colorScheme.primary, bg: colorScheme.primaryContainer);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final userProf = Provider.of<UserProfileProvider>(context);
     final timelineProv = Provider.of<TimelineProvider>(context);
     final contractProv = Provider.of<ContractProvider>(context);
 
-    final isDark = AppColors.isDark(context);
-    final bgColor = AppColors.getBackground(context);
-    final cardColor = AppColors.getCardBackground(context);
-    final textDark = AppColors.getTextDark(context);
-    final textLight = AppColors.getTextLight(context);
-    final borderColor = AppColors.getBorder(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+    final bgColor = colorScheme.surfaceContainerLowest;
+    final cardColor = colorScheme.surface;
+    final textDark = colorScheme.onSurface;
+    final textLight = semantic.textSecondary;
+    final borderColor = colorScheme.outline;
 
     // Dapatkan event terfilter
     final filteredEvents = timelineProv.getFilteredEvents(
@@ -129,8 +150,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
             margin: const EdgeInsets.only(right: 14),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: borderColor),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -185,14 +207,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                     filled: true,
-                    fillColor: isDark ? const Color(0xFF0F172A) : AppColors.softGray,
+                    fillColor: semantic.surfaceVariant,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: borderColor),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: AppColors.getPrimary(context), width: 1.5),
+                      borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                     ),
                   ),
                 ),
@@ -204,7 +226,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     height: 36,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF0F172A) : AppColors.softGray,
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: borderColor),
                     ),
@@ -274,13 +296,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.navySlate
-                          : (isDark ? const Color(0xFF243046) : const Color(0xFFF1F5F9)),
+                          ? colorScheme.primary
+                          : semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.navySlate
-                            : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                            ? colorScheme.primary
+                            : colorScheme.outline,
                       ),
                     ),
                     child: Row(
@@ -290,16 +312,16 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           icon,
                           size: 14,
                           color: isSelected
-                              ? Colors.white
-                              : (isDark ? const Color(0xFF94A3B8) : AppColors.slate),
+                              ? colorScheme.onPrimary
+                              : semantic.textSecondary,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           label,
                           style: TextStyle(
                             color: isSelected
-                                ? Colors.white
-                                : (isDark ? const Color(0xFFCBD5E1) : AppColors.slateDark),
+                                ? colorScheme.onPrimary
+                                : colorScheme.onSurface,
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           ),
@@ -333,6 +355,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
     UserProfileProvider userProf,
     bool isDark,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -342,13 +367,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                color: semantic.surfaceVariant,
                 shape: BoxShape.circle,
+                border: Border.all(color: colorScheme.outline),
               ),
               child: Icon(
                 Icons.history_toggle_off,
                 size: 52,
-                color: AppColors.getTextLight(context).withOpacity(0.6),
+                color: semantic.textSecondary.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 16),
@@ -356,7 +382,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               userProf.tr('timeline_empty_title'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.getTextDark(context),
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -366,7 +392,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               userProf.tr('timeline_empty_desc'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.getTextLight(context),
+                color: semantic.textSecondary,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -384,10 +410,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     _selectedKegiatanName = null;
                   });
                 },
-                icon: const Icon(Icons.refresh, size: 16, color: Colors.white),
-                label: const Text('Reset Filter', style: TextStyle(color: Colors.white, fontSize: 13)),
+                icon: Icon(Icons.refresh, size: 16, color: colorScheme.onPrimary),
+                label: Text(
+                  'Reset Filter',
+                  style: TextStyle(color: colorScheme.onPrimary, fontSize: 13),
+                ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.navySlate,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
@@ -470,13 +500,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                      color: context.semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: context.colorScheme.outline),
                     ),
                     child: Text(
                       groupTitle,
                       style: TextStyle(
-                        color: isDark ? const Color(0xFFF1F5F9) : AppColors.slateDark,
+                        color: context.colorScheme.onSurface,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -486,7 +517,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Divider(
-                      color: AppColors.getBorder(context).withOpacity(0.6),
+                      color: context.colorScheme.outline.withValues(alpha: 0.7),
                       thickness: 1,
                     ),
                   ),
@@ -539,10 +570,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
     required UserProfileProvider userProf,
     required bool isDark,
   }) {
-    final cardBg = AppColors.getCardBackground(context);
-    final borderColor = AppColors.getBorder(context);
-    final textDark = AppColors.getTextDark(context);
-    final textLight = AppColors.getTextLight(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final cardBg = colorScheme.surface;
+    final borderColor = colorScheme.outline;
+    final textDark = colorScheme.onSurface;
+    final textLight = semantic.textSecondary;
+    final actionColors = _actionColors(context, event.actionType);
 
     return IntrinsicHeight(
       child: Row(
@@ -561,7 +595,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     bottom: 0,
                     child: Container(
                       width: 2,
-                      color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                      color: borderColor,
                     ),
                   ),
 
@@ -571,10 +605,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   height: 32,
                   margin: const EdgeInsets.only(top: 2),
                   decoration: BoxDecoration(
-                    color: event.actionColor.withOpacity(isDark ? 0.25 : 0.15),
+                    color: actionColors.bg,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: event.actionColor,
+                      color: actionColors.fg,
                       width: 2,
                     ),
                   ),
@@ -582,7 +616,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     child: Icon(
                       event.icon,
                       size: 16,
-                      color: isDark ? Colors.white : event.actionColor,
+                      color: actionColors.fg,
                     ),
                   ),
                 ),
@@ -597,13 +631,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
                 color: cardBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: borderColor),
                 boxShadow: isDark
-                    ? []
+                    ? const []
                     : [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: colorScheme.onSurface.withValues(alpha: 0.03),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -625,13 +659,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: event.actionColor.withOpacity(0.12),
+                            color: actionColors.bg,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             event.actionLabel.toUpperCase(),
                             style: TextStyle(
-                              color: event.actionColor,
+                              color: actionColors.fg,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
@@ -645,7 +679,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
+                              color: semantic.surfaceVariant,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -690,7 +724,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     Text(
                       event.description,
                       style: TextStyle(
-                        color: isDark ? const Color(0xFFCBD5E1) : AppColors.slateDark,
+                        color: textDark.withValues(alpha: 0.85),
                         fontSize: 12.5,
                         height: 1.45,
                       ),
@@ -707,9 +741,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: isDark ? const Color(0xFF38BDF8) : AppColors.navySlate,
+                          foregroundColor: colorScheme.primary,
                           side: BorderSide(
-                            color: isDark ? const Color(0xFF0284C7) : AppColors.navySlate.withOpacity(0.5),
+                            color: colorScheme.primary.withValues(alpha: 0.5),
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           visualDensity: VisualDensity.compact,
@@ -719,7 +753,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     ],
 
                     const SizedBox(height: 12),
-                    Divider(height: 1, color: borderColor.withOpacity(0.5)),
+                    Divider(height: 1, color: borderColor.withValues(alpha: 0.6)),
                     const SizedBox(height: 8),
 
                     // Context Footer (Actor & Activity)
@@ -782,10 +816,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        final modalBg = AppColors.getCardBackground(ctx);
-        final modalTextDark = AppColors.getTextDark(ctx);
-        final modalTextLight = AppColors.getTextLight(ctx);
-        final modalBorder = AppColors.getBorder(ctx);
+        final modalScheme = ctx.colorScheme;
+        final modalSemantic = ctx.semantic;
+        final modalBg = modalScheme.surface;
+        final modalTextDark = modalScheme.onSurface;
+        final modalTextLight = modalSemantic.textSecondary;
+        final modalBorder = modalScheme.outline;
 
         return Container(
           constraints: BoxConstraints(
@@ -794,6 +830,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
           decoration: BoxDecoration(
             color: modalBg,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border: Border.all(color: modalBorder, width: 1),
           ),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Column(
@@ -819,10 +856,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withOpacity(0.15),
+                      color: modalSemantic.warningContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.difference_outlined, color: Color(0xFFF59E0B), size: 20),
+                    child: Icon(
+                      Icons.difference_outlined,
+                      color: modalSemantic.warning,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -874,7 +915,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                        color: modalSemantic.surfaceVariant,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: modalBorder),
                       ),
@@ -900,10 +941,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEF4444).withOpacity(0.08),
+                                    color: modalSemantic.dangerContainer,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: const Color(0xFFEF4444).withOpacity(0.3),
+                                      color: modalSemantic.danger.withValues(alpha: 0.35),
                                     ),
                                   ),
                                   child: Column(
@@ -911,8 +952,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                     children: [
                                       Text(
                                         userProf.tr('timeline_old_val'),
-                                        style: const TextStyle(
-                                          color: Color(0xFFDC2626),
+                                        style: TextStyle(
+                                          color: modalSemantic.danger,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -921,7 +962,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                       Text(
                                         oldVal,
                                         style: TextStyle(
-                                          color: isDark ? const Color(0xFFF87171) : const Color(0xFF991B1B),
+                                          color: modalSemantic.danger,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -930,9 +971,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                   ),
                                 ),
                               ),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Icon(Icons.arrow_forward, size: 16, color: AppColors.slate),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Icon(
+                                  Icons.arrow_forward,
+                                  size: 16,
+                                  color: modalTextLight,
+                                ),
                               ),
 
                               // Nilai Baru (Sesudah)
@@ -940,10 +985,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF10B981).withOpacity(0.08),
+                                    color: modalSemantic.successContainer,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: const Color(0xFF10B981).withOpacity(0.3),
+                                      color: modalSemantic.success.withValues(alpha: 0.35),
                                     ),
                                   ),
                                   child: Column(
@@ -951,8 +996,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                     children: [
                                       Text(
                                         userProf.tr('timeline_new_val'),
-                                        style: const TextStyle(
-                                          color: Color(0xFF059669),
+                                        style: TextStyle(
+                                          color: modalSemantic.success,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -961,7 +1006,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                                       Text(
                                         newVal,
                                         style: TextStyle(
-                                          color: isDark ? const Color(0xFF34D399) : const Color(0xFF065F46),
+                                          color: modalSemantic.success,
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -985,8 +1030,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.navySlate,
-                    foregroundColor: Colors.white,
+                    backgroundColor: modalScheme.primary,
+                    foregroundColor: modalScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),

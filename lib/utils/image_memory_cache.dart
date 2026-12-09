@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 
 /// Cache LRU terikat untuk hasil decode base64 gambar & tanda tangan agar
 /// rebuild widget tidak mengulang `base64Decode` maupun mengganti identitas `Uint8List`.
@@ -53,8 +54,14 @@ Widget buildCachedImageWidget(
 }) {
   final fallback =
       errorWidget ??
-      const Center(
-        child: Icon(Icons.broken_image, size: 24, color: Colors.grey),
+      Builder(
+        builder: (context) => Center(
+          child: Icon(
+            Icons.broken_image,
+            size: 24,
+            color: context.semantic.textSecondary,
+          ),
+        ),
       );
 
   if (source.startsWith('http')) {
@@ -72,8 +79,13 @@ Widget buildCachedImageWidget(
   final bytes = ImageMemoryCache.decodeBase64(source);
   if (bytes == null) {
     return errorWidget ??
-        const Center(
-          child: Icon(Icons.image_not_supported, color: Colors.grey),
+        Builder(
+          builder: (context) => Center(
+            child: Icon(
+              Icons.image_not_supported,
+              color: context.semantic.textSecondary,
+            ),
+          ),
         );
   }
 
