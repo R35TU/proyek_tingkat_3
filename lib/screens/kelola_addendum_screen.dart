@@ -8,7 +8,7 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/screens/form_addendum_screen.dart';
 import 'package:tata_saka_app/screens/kelola_rkk_screen.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/lembar_tambah_kurang_widget.dart';
 import 'package:pdf/pdf.dart';
 import 'package:tata_saka_app/models/addendum_model.dart';
@@ -93,12 +93,14 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
           .toList();
     }
 
+    final colorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) => DraggableScrollableSheet(
         initialChildSize: 0.92,
@@ -113,7 +115,7 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
               child: Container(
                 width: 38,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(2)),
               ),
             ),
             Padding(
@@ -124,7 +126,7 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                   Expanded(
                     child: Text(
                       'Lembar Perhitungan Tambah Kurang (${addendumData['nomorAddendum'] ?? '01'})',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: colorScheme.onSurface),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -148,22 +150,23 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.picture_as_pdf, size: 14, color: Colors.white),
-                    label: const Text('Export PDF', style: TextStyle(fontSize: 12, color: Colors.white)),
+                    icon: const Icon(Icons.picture_as_pdf, size: 14),
+                    label: const Text('Export PDF', style: TextStyle(fontSize: 12)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: Icon(Icons.close, size: 20, color: colorScheme.onSurface),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            Divider(height: 1, color: colorScheme.outline),
             Expanded(
               child: SingleChildScrollView(
                 controller: scrollController,
@@ -319,18 +322,30 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
 
   void _confirmDeleteAddendum(int index) {
     final add = _kegiatan.addendums[index];
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: Text('Hapus Addendum ${add['nomorAddendum']}?'),
         content: const Text(
           'Addendum ini akan dihapus dan versi RKK aktif akan kembali ke versi sebelumnya.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () {
               Navigator.pop(ctx);
               final nomor = add['nomorAddendum'];
@@ -373,21 +388,24 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
       userProf = null;
     }
     final isReadOnly = widget.readOnly ?? !(userProf?.isKonsultan ?? true);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
     final activeVersionTitle = _kegiatan.hasAddendum
         ? 'Addendum ${_kegiatan.addendums.last['nomorAddendum']} (CCO Aktif)'
         : 'Kontrak Awal (RAB Original)';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: widget.isEmbedded
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF0F172A), size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: colorScheme.onSurface, size: 18),
           onPressed: () {
             if (Navigator.canPop(context)) {
               Navigator.pop(context, _isModified);
@@ -399,13 +417,13 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Addendum & Perhitungan Tambah Kurang',
-              style: TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(color: colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             Text(
               _kegiatan.namaKegiatan,
-              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+              style: TextStyle(color: semantic.textSecondary, fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -419,45 +437,47 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.02),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colorScheme.outline),
+              boxShadow: isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: colorScheme.onSurface.withValues(alpha: 0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.history_toggle_off, color: AppColors.primaryBlue, size: 24),
+                  child: Icon(Icons.history_toggle_off, color: colorScheme.primary, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'VERSI ACUAN FISIK SAAT INI',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF64748B), letterSpacing: 0.5),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: semantic.textSecondary, letterSpacing: 0.5),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         activeVersionTitle,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Digunakan sebagai acuan volume opname harian, mingguan (BoQ), & bulanan.',
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                       ),
                     ],
                   ),
@@ -468,17 +488,17 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
           const SizedBox(height: 20),
 
           // ─── 2. RIWAYAT KONTRAK AWAL ───
-          const Text(
+          Text(
             'KONTRAK AWAL (BASELINE)',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569), letterSpacing: 0.6),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: semantic.textSecondary, letterSpacing: 0.6),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Row(
               children: [
@@ -487,24 +507,24 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text('00', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF475569))),
+                  child: Text('00', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: semantic.textSecondary)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'RAB Kontrak Awal',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Nilai Kontrak: ${_kegiatan.nilaiKontrak.isNotEmpty ? _kegiatan.nilaiKontrak : '-'}',
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                        style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
                       ),
                     ],
                   ),
@@ -512,12 +532,12 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Asli / Baseline',
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: semantic.textSecondary),
                   ),
                 ),
               ],
@@ -531,12 +551,12 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
             children: [
               Text(
                 'DAFTAR ADDENDUM (${_kegiatan.addendums.length})',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569), letterSpacing: 0.6),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: semantic.textSecondary, letterSpacing: 0.6),
               ),
               if (!isReadOnly)
                 TextButton.icon(
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primaryBlue,
+                    foregroundColor: colorScheme.primary,
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -553,17 +573,17 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: colorScheme.outline),
               ),
               child: Column(
                 children: [
-                  Icon(Icons.change_circle_outlined, size: 36, color: Colors.grey.shade400),
+                  Icon(Icons.change_circle_outlined, size: 36, color: semantic.textSecondary),
                   const SizedBox(height: 10),
                   Text(
                     isReadOnly ? 'Belum Ada Addendum / CCO' : 'Belum Ada Addendum / CCO',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -571,14 +591,14 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         ? 'Kegiatan ini saat ini berjalan murni sesuai acuan Kontrak Awal (RAB Original).'
                         : 'Jika terdapat perubahan volume hasil inspeksi ulang rekayasa lapangan, tambahkan Addendum 01 untuk menghitung daftar tambah kurang.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), height: 1.4),
+                    style: TextStyle(fontSize: 11.5, color: semantic.textSecondary, height: 1.4),
                   ),
                   if (!isReadOnly) ...[
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0F172A),
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       ),
@@ -603,19 +623,21 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isLatest ? AppColors.primaryBlue.withOpacity(0.5) : const Color(0xFFE2E8F0),
+                    color: isLatest ? colorScheme.primary.withValues(alpha: 0.6) : colorScheme.outline,
                     width: isLatest ? 1.5 : 1.0,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: isDark
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: colorScheme.onSurface.withValues(alpha: 0.03),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                 ),
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -626,12 +648,16 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: isLatest ? AppColors.primaryBlue : const Color(0xFF0F172A),
+                            color: isLatest ? colorScheme.primary : semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             'ADD $noAdd',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
+                            style: TextStyle(
+                              color: isLatest ? colorScheme.onPrimary : colorScheme.onSurface,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -641,11 +667,11 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                             children: [
                               Text(
                                 add['judul'] ?? 'Daftar Perhitungan Tambah Kurang Ke - $noAdd',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                               ),
                               Text(
                                 'Disahkan: $tgl${noSpk != '-' ? ' • No. SPK: $noSpk' : ''}',
-                                style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                                style: TextStyle(fontSize: 10.5, color: semantic.textSecondary),
                               ),
                             ],
                           ),
@@ -654,13 +680,13 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
+                              color: semantic.successContainer,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFA7F3D0), width: 0.8),
+                              border: Border.all(color: semantic.success.withValues(alpha: 0.45), width: 0.8),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Versi Aktif',
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: semantic.success),
                             ),
                           ),
                       ],
@@ -669,11 +695,11 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Keterangan: $ket',
-                        style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: Color(0xFF64748B)),
+                        style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: semantic.textSecondary),
                       ),
                     ],
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    Divider(height: 1, color: colorScheme.outline),
                     const SizedBox(height: 8),
 
                     // Actions
@@ -682,8 +708,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         Expanded(
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primaryBlue,
-                              side: const BorderSide(color: AppColors.primaryBlue, width: 1),
+                              foregroundColor: colorScheme.primary,
+                              side: BorderSide(color: colorScheme.primary, width: 1),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
@@ -695,13 +721,13 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         if (!isReadOnly) ...[
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF64748B)),
+                            icon: Icon(Icons.edit_outlined, size: 18, color: semantic.textSecondary),
                             tooltip: 'Edit Volume Addendum',
                             onPressed: () => _editAddendum(idx),
                           ),
                           if (isLatest)
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 18, color: Color(0xFFEF4444)),
+                              icon: Icon(Icons.delete_outline, size: 18, color: semantic.danger),
                               tooltip: 'Hapus Addendum',
                               onPressed: () => _confirmDeleteAddendum(idx),
                             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
@@ -11,7 +12,6 @@ import 'package:tata_saka_app/screens/detail_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/edit_profil_screen.dart';
 import 'package:tata_saka_app/screens/keamanan_screen.dart';
 import 'package:tata_saka_app/screens/pengaturan_screen.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
@@ -36,21 +36,29 @@ class _SettingScreenState extends State<SettingScreen> {
         imageQuality: 85,
       );
       if (pickedFile != null && mounted) {
+        final semantic = context.semantic;
         context.read<UserProfileProvider>().updateProfileImage(pickedFile.path);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Foto profil berhasil diperbarui.'),
-            backgroundColor: Color(0xFF059669),
+          SnackBar(
+            content: Text(
+              'Foto profil berhasil diperbarui.',
+              style: TextStyle(color: semantic.onSuccess),
+            ),
+            backgroundColor: semantic.success,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final semantic = context.semantic;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal memilih gambar: $e'),
-            backgroundColor: AppColors.primaryRed,
+            content: Text(
+              'Gagal memilih gambar: $e',
+              style: TextStyle(color: semantic.onDanger),
+            ),
+            backgroundColor: semantic.danger,
           ),
         );
       }
@@ -59,164 +67,220 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void _showImageSourceDialog() {
     final hasPhoto = context.read<UserProfileProvider>().profileImagePath != null;
+    final outerColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: outerColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: outerColorScheme.outline),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'Ubah Foto Profil',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Text(
+                    'Ubah Foto Profil',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.camera_alt, color: Color(0xFF2563EB)),
-                ),
-                title: const Text('Ambil Foto Kamera', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickImage(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.photo_library, color: Color(0xFF2563EB)),
-                ),
-                title: const Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickImage(ImageSource.gallery);
-                },
-              ),
-              if (hasPhoto)
+                const SizedBox(height: 12),
                 ListTile(
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEE2E2),
+                      color: semantic.accentContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                    child: Icon(Icons.camera_alt, color: semantic.accent),
                   ),
-                  title: const Text('Hapus Foto Profil', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFFDC2626))),
+                  title: Text(
+                    'Ambil Foto Kamera',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
-                    context.read<UserProfileProvider>().updateProfileImage(null);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Foto profil berhasil dihapus.'),
-                        backgroundColor: Color(0xFF059669),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                    _pickImage(ImageSource.camera);
                   },
                 ),
-            ],
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: semantic.accentContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.photo_library, color: semantic.accent),
+                  ),
+                  title: Text(
+                    'Pilih dari Galeri',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+                if (hasPhoto)
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: semantic.dangerContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.delete_outline, color: semantic.danger),
+                    ),
+                    title: Text(
+                      'Hapus Foto Profil',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: semantic.danger,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      context.read<UserProfileProvider>().updateProfileImage(null);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Foto profil berhasil dihapus.',
+                            style: TextStyle(color: semantic.onSuccess),
+                          ),
+                          backgroundColor: semantic.success,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   void _showFaqDialog() {
+    final outerColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: outerColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: outerColorScheme.outline),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Pusat Bantuan & FAQ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Pusat Bantuan & FAQ',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF64748B)),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _buildFaqItem(
-                'Bagaimana cara membuat Laporan Harian?',
-                'Masuk ke tab Laporan > Buat Laporan Baru > Isi item pekerjaan, material, alat, tenaga kerja, cuaca, dan instruksi pengawas.',
-              ),
-              _buildFaqItem(
-                'Kapan Laporan Mingguan dihitung?',
-                'Laporan mingguan secara otomatis menjumlahkan volume dari seluruh laporan harian pada minggu bersangkutan ke ringkasan BoQ.',
-              ),
-              _buildFaqItem(
-                'Bagaimana membuat Addendum CCO?',
-                'Buka menu Detail Kegiatan > Kelola Addendum & Tambah Kurang > Buat Addendum Baru.',
-              ),
-              _buildFaqItem(
-                'Kontak Bantuan & Layanan Teknis',
-                'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
-              ),
-              const SizedBox(height: 16),
-            ],
+                    IconButton(
+                      icon: Icon(Icons.close, color: semantic.textSecondary),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _buildFaqItem(
+                  ctx,
+                  'Bagaimana cara membuat Laporan Harian?',
+                  'Masuk ke tab Laporan > Buat Laporan Baru > Isi item pekerjaan, material, alat, tenaga kerja, cuaca, dan instruksi pengawas.',
+                ),
+                _buildFaqItem(
+                  ctx,
+                  'Kapan Laporan Mingguan dihitung?',
+                  'Laporan mingguan secara otomatis menjumlahkan volume dari seluruh laporan harian pada minggu bersangkutan ke ringkasan BoQ.',
+                ),
+                _buildFaqItem(
+                  ctx,
+                  'Bagaimana membuat Addendum CCO?',
+                  'Buka menu Detail Kegiatan > Kelola Addendum & Tambah Kurang > Buat Addendum Baru.',
+                ),
+                _buildFaqItem(
+                  ctx,
+                  'Kontak Bantuan & Layanan Teknis',
+                  'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildFaqItem(String q, String a) {
+  Widget _buildFaqItem(BuildContext ctx, String q, String a) {
+    final colorScheme = ctx.colorScheme;
+    final semantic = ctx.semantic;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: semantic.surfaceVariant,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: colorScheme.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(q, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A))),
+            Text(
+              q,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: colorScheme.onSurface,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(a, style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.4)),
+            Text(
+              a,
+              style: TextStyle(
+                fontSize: 12,
+                color: semantic.textSecondary,
+                height: 1.4,
+              ),
+            ),
           ],
         ),
       ),
@@ -226,45 +290,65 @@ class _SettingScreenState extends State<SettingScreen> {
   void _showLogoutDialog() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Keluar dari Akun'),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari aplikasi Tata Saka Consultant?',
-          style: TextStyle(fontSize: 13.5, color: Color(0xFF475569)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          title: Text(
+            'Keluar dari Akun',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin keluar dari aplikasi Tata Saka Consultant?',
+            style: TextStyle(fontSize: 13.5, color: semantic.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final userProf = context.read<UserProfileProvider>();
-              await userProf.logout();
-              if (!mounted) return;
-              final router = GoRouter.maybeOf(context);
-              if (router != null) {
-                Router.neglect(context, () => router.go('/login'));
-              } else {
-                Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-              }
-            },
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                final userProf = context.read<UserProfileProvider>();
+                await userProf.logout();
+                if (!mounted) return;
+                final router = GoRouter.maybeOf(context);
+                if (router != null) {
+                  Router.neglect(context, () => router.go('/login'));
+                } else {
+                  Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+                }
+              },
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Consumer<UserProfileProvider>(
       builder: (context, userProf, _) {
         final profileImage = userProf.profileImagePath;
@@ -272,7 +356,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
         final headerActions = [
           IconButton(
-            icon: Icon(Icons.edit_outlined, color: isDesktop ? Colors.white : const Color(0xFF2563EB)),
+            icon: Icon(Icons.edit_outlined, color: semantic.accent),
             tooltip: 'Edit Profil',
             onPressed: () {
               final router = GoRouter.maybeOf(context);
@@ -306,9 +390,9 @@ class _SettingScreenState extends State<SettingScreen> {
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE2E8F0),
+                              color: semantic.surfaceVariant,
                               shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
+                              border: Border.all(color: colorScheme.outline, width: 1.5),
                             ),
                             child: ClipOval(
                               child: profileImage != null
@@ -317,29 +401,29 @@ class _SettingScreenState extends State<SettingScreen> {
                                       width: 80,
                                       height: 80,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) => const Icon(
+                                      errorBuilder: (context, error, stackTrace) => Icon(
                                         Icons.person,
                                         size: 50,
-                                        color: Colors.white,
+                                        color: semantic.textSecondary,
                                       ),
                                     )
-                                  : const Icon(
+                                  : Icon(
                                       Icons.person,
                                       size: 50,
-                                      color: Colors.white,
+                                      color: semantic.textSecondary,
                                     ),
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2563EB),
+                              color: colorScheme.primary,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              border: Border.all(color: colorScheme.surface, width: 2),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.camera_alt,
-                              color: Colors.white,
+                              color: colorScheme.onPrimary,
                               size: 13,
                             ),
                           ),
@@ -356,7 +440,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.getTextDark(context),
+                              color: colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -365,16 +449,18 @@ class _SettingScreenState extends State<SettingScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: semantic.accentContainer,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFDBEAFE)),
+                              border: Border.all(
+                                color: semantic.accent.withValues(alpha: 0.25),
+                              ),
                             ),
                             child: Text(
                               userProf.role,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1D4ED8),
+                                color: semantic.accent,
                               ),
                             ),
                           ),
@@ -391,22 +477,22 @@ class _SettingScreenState extends State<SettingScreen> {
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.getCardBackground(context),
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.getBorder(context)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
                       _buildProfileItem(Icons.person_outline, userProf.tr('nama_lengkap'), userProf.namaLengkap),
-                      Divider(height: 1, color: AppColors.getBorder(context)),
+                      Divider(height: 1, color: colorScheme.outline),
                       _buildProfileItem(Icons.badge_outlined, userProf.tr('username'), userProf.username),
-                      Divider(height: 1, color: AppColors.getBorder(context)),
+                      Divider(height: 1, color: colorScheme.outline),
                       _buildProfileItem(Icons.verified_user_outlined, userProf.tr('role'), userProf.role),
                     ],
                   ),
@@ -419,7 +505,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -442,15 +528,15 @@ class _SettingScreenState extends State<SettingScreen> {
                         padding: const EdgeInsets.all(20),
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: AppColors.getCardBackground(context),
+                          color: colorScheme.surface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.getBorder(context)),
+                          border: Border.all(color: colorScheme.outline),
                         ),
                         child: Center(
                           child: Text(
                             emptyMessage,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.getTextLight(context), fontSize: 13),
+                            style: TextStyle(color: semantic.textSecondary, fontSize: 13),
                           ),
                         ),
                       );
@@ -470,15 +556,15 @@ class _SettingScreenState extends State<SettingScreen> {
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.getCardBackground(context),
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.getBorder(context)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
@@ -498,7 +584,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           }
                         },
                       ),
-                      Divider(height: 1, color: AppColors.getBorder(context)),
+                      Divider(height: 1, color: colorScheme.outline),
                       _buildMenuItem(
                         Icons.security_outlined,
                         userProf.tr('keamanan'),
@@ -515,20 +601,21 @@ class _SettingScreenState extends State<SettingScreen> {
                           }
                         },
                       ),
-                      Divider(height: 1, color: AppColors.getBorder(context)),
+                      Divider(height: 1, color: colorScheme.outline),
                       _buildMenuItem(
                         Icons.help_outline,
                         userProf.tr('pusat_bantuan'),
                         userProf.tr('pusat_bantuan_sub'),
                         onTap: _showFaqDialog,
                       ),
-                      Divider(height: 1, color: AppColors.getBorder(context)),
+                      Divider(height: 1, color: colorScheme.outline),
                       _buildMenuItem(
                         Icons.logout_rounded,
                         userProf.tr('logout'),
                         userProf.tr('logout_sub'),
-                        iconColor: const Color(0xFFDC2626),
-                        titleColor: const Color(0xFFDC2626),
+                        iconBg: semantic.dangerContainer,
+                        iconColor: semantic.danger,
+                        titleColor: semantic.danger,
                         onTap: _showLogoutDialog,
                       ),
                     ],
@@ -553,19 +640,20 @@ class _SettingScreenState extends State<SettingScreen> {
         }
 
         return Scaffold(
-          backgroundColor: AppColors.getBackground(context),
+          backgroundColor: colorScheme.surfaceContainerLowest,
           appBar: AppBar(
-            backgroundColor: AppColors.getCardBackground(context),
+            backgroundColor: colorScheme.surface,
             elevation: 0,
+            scrolledUnderElevation: 0,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: AppColors.getTextDark(context)),
+              icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
               onPressed: () => goBackWithShellHistory(context),
             ),
             title: Text(
               userProf.tr('nav_account'),
               style: TextStyle(
-                color: AppColors.getTextDark(context),
+                color: colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -580,6 +668,8 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildContractCard(ContractModel c, UserProfileProvider userProf) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     // Kontraktor hanya menghitung kegiatan yang ditugaskan kepadanya, bukan
     // seluruh kegiatan pada kontrak yang sama.
     final kegiatanCount =
@@ -601,21 +691,21 @@ class _SettingScreenState extends State<SettingScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.getCardBackground(context),
+          color: colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.getBorder(context)),
+          border: Border.all(color: colorScheme.outline),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: semantic.accentContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.folder_shared_outlined,
-                color: Color(0xFF2563EB),
+                color: semantic.accent,
                 size: 22,
               ),
             ),
@@ -628,7 +718,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     c.namaKontrak,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.getTextDark(context),
+                      color: colorScheme.onSurface,
                       fontSize: 14,
                     ),
                     maxLines: 1,
@@ -637,12 +727,12 @@ class _SettingScreenState extends State<SettingScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '$kegiatanCount Kegiatan • ${c.jenisKegiatan}',
-                    style: TextStyle(color: AppColors.getTextLight(context), fontSize: 12),
+                    style: TextStyle(color: semantic.textSecondary, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppColors.getTextLight(context), size: 20),
+            Icon(Icons.chevron_right, color: semantic.textSecondary, size: 20),
           ],
         ),
       ),
@@ -650,17 +740,19 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildProfileItem(IconData icon, String title, String value) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.getTextLight(context), size: 20),
+          Icon(icon, color: semantic.textSecondary, size: 20),
           const SizedBox(width: 14),
           Text(
             title,
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.getTextDark(context),
+              color: colorScheme.onSurface,
               fontSize: 13.5,
             ),
           ),
@@ -672,7 +764,7 @@ class _SettingScreenState extends State<SettingScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: AppColors.getTextLight(context),
+                color: semantic.textSecondary,
                 fontWeight: FontWeight.w500,
                 fontSize: 13.5,
               ),
@@ -687,10 +779,13 @@ class _SettingScreenState extends State<SettingScreen> {
     IconData icon,
     String title,
     String subtitle, {
+    Color? iconBg,
     Color? iconColor,
     Color? titleColor,
     required VoidCallback onTap,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -701,10 +796,10 @@ class _SettingScreenState extends State<SettingScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: (iconColor != null) ? const Color(0xFFFEE2E2) : AppColors.getSurfaceLighter(context),
+                color: iconBg ?? semantic.surfaceVariant,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: iconColor ?? AppColors.getTextDark(context), size: 20),
+              child: Icon(icon, color: iconColor ?? colorScheme.onSurface, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -715,7 +810,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: titleColor ?? AppColors.getTextDark(context),
+                      color: titleColor ?? colorScheme.onSurface,
                       fontSize: 14,
                     ),
                   ),
@@ -723,14 +818,14 @@ class _SettingScreenState extends State<SettingScreen> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: AppColors.getTextLight(context),
+                      color: semantic.textSecondary,
                       fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppColors.getTextLight(context), size: 20),
+            Icon(Icons.chevron_right, color: semantic.textSecondary, size: 20),
           ],
         ),
       ),

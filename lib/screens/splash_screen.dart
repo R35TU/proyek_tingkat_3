@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -100,8 +100,11 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildSplashBody() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       body: Stack(
         children: [
           // Center Logo, Animation & Loading Indicator
@@ -113,19 +116,33 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      'assets/images/logoRev.png',
-                      width: 250,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Text(
-                          'CV. TATA SAKA',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryBlue,
-                          ),
-                        );
-                      },
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 18,
+                      ),
+                      decoration: BoxDecoration(
+                        color: semantic.documentPaper,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: colorScheme.outline,
+                          width: 1,
+                        ),
+                      ),
+                      child: Image.asset(
+                        'assets/images/logoRev.png',
+                        width: 220,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Text(
+                            'CV. TATA SAKA',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: semantic.documentInk,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                     const SizedBox(height: 28),
                     SizedBox(
@@ -138,9 +155,9 @@ class _SplashScreenState extends State<SplashScreen>
                             child: LinearProgressIndicator(
                               value: _progressAnimation.value,
                               minHeight: 4,
-                              backgroundColor: AppColors.slateLight,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                AppColors.navySlate,
+                              backgroundColor: semantic.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                colorScheme.primary,
                               ),
                             ),
                           );
@@ -148,12 +165,12 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Memuat aplikasi...',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.slate,
+                        color: semantic.textSecondary,
                         letterSpacing: 0.2,
                       ),
                     ),
@@ -175,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     height: 150,
-                    color: AppColors.primaryBlue,
+                    color: colorScheme.primaryContainer,
                   ),
                 ),
               ),
@@ -192,11 +209,21 @@ class _SplashScreenState extends State<SplashScreen>
 }
 
 class SplashFooterPainter extends CustomPainter {
+  final Color baseColor;
+  final Color accentColor;
+  final Color dangerColor;
+
+  const SplashFooterPainter({
+    required this.baseColor,
+    required this.accentColor,
+    required this.dangerColor,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paintBlack = Paint()..color = Colors.black;
-    final paintRed = Paint()..color = AppColors.primaryRed;
-    final paintBlue = Paint()..color = AppColors.primaryBlue;
+    final paintBase = Paint()..color = baseColor;
+    final paintDanger = Paint()..color = dangerColor;
+    final paintAccent = Paint()..color = accentColor;
 
     // Red Wave
     final pathRed = Path();
@@ -205,7 +232,7 @@ class SplashFooterPainter extends CustomPainter {
         size.width * 0.3, size.height * 0.5, size.width * 0.6, size.height * 0.8);
     pathRed.lineTo(0, size.height * 0.8);
     pathRed.close();
-    canvas.drawPath(pathRed, paintRed);
+    canvas.drawPath(pathRed, paintDanger);
 
     // Blue Wave
     final pathBlue = Path();
@@ -214,19 +241,22 @@ class SplashFooterPainter extends CustomPainter {
         size.width * 0.6, size.height * 0.6, size.width * 0.3, size.height * 0.9);
     pathBlue.lineTo(size.width, size.height * 0.9);
     pathBlue.close();
-    canvas.drawPath(pathBlue, paintBlue);
+    canvas.drawPath(pathBlue, paintAccent);
 
-    // Black Base
-    final pathBlack = Path();
-    pathBlack.moveTo(0, size.height * 0.5);
-    pathBlack.quadraticBezierTo(
+    // Base Wave
+    final pathBase = Path();
+    pathBase.moveTo(0, size.height * 0.5);
+    pathBase.quadraticBezierTo(
         size.width * 0.5, size.height * 0.7, size.width, size.height * 0.5);
-    pathBlack.lineTo(size.width, size.height);
-    pathBlack.lineTo(0, size.height);
-    pathBlack.close();
-    canvas.drawPath(pathBlack, paintBlack);
+    pathBase.lineTo(size.width, size.height);
+    pathBase.lineTo(0, size.height);
+    pathBase.close();
+    canvas.drawPath(pathBase, paintBase);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant SplashFooterPainter oldDelegate) =>
+      oldDelegate.baseColor != baseColor ||
+      oldDelegate.accentColor != accentColor ||
+      oldDelegate.dangerColor != dangerColor;
 }

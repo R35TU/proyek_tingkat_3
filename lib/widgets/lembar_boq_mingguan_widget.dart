@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
@@ -16,11 +17,10 @@ class LembarBoqMingguanWidget extends StatelessWidget {
     this.onDownloadPdf,
   });
 
-  static const Color headerBgColor = Color(0xFFF3F4F6);
-  static const Color borderColor = Colors.black;
-
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final divisiList = _resolveDivisiList();
     final metadata = _resolveMetadata();
 
@@ -53,15 +53,8 @@ class LembarBoqMingguanWidget extends StatelessWidget {
         child: Container(
           width: 960,
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: borderColor, width: 1.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: colorScheme.surface,
+            border: Border.all(color: colorScheme.outline, width: 1.0),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Column(
@@ -72,8 +65,15 @@ class LembarBoqMingguanWidget extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     onPressed: onDownloadPdf,
-                    icon: const Icon(Icons.picture_as_pdf, size: 14, color: Color(0xFF1E3A8A)),
-                    label: const Text('Export PDF BoQ 8-Kolom', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                    icon: Icon(Icons.picture_as_pdf, size: 14, color: colorScheme.primary),
+                    label: Text(
+                      'Export PDF BoQ 8-Kolom',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -82,30 +82,30 @@ class LembarBoqMingguanWidget extends StatelessWidget {
               Center(
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'LAPORAN MINGGUAN',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w900,
-                        color: Colors.black,
+                        color: colorScheme.onSurface,
                         letterSpacing: 0.8,
                       ),
                     ),
                     Text(
                       'MINGGU ${_toRoman(report.mingguKe)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '( PERIODE TANGGAL : ${report.periodeAwal.toUpperCase()} - ${report.periodeAkhir.toUpperCase()} )',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ],
@@ -114,15 +114,15 @@ class LembarBoqMingguanWidget extends StatelessWidget {
               const SizedBox(height: 16),
 
               // 2. KOTAK INFORMASI PROYEK
-              _buildProjectInfoTable(metadata),
+              _buildProjectInfoTable(context, metadata),
               const SizedBox(height: 14),
 
               // 3. TABEL 14 KOLOM BoQ (KEMAJUAN FISIK PEKERJAAN)
-              _buildBoqTable(divisiList, totalNilaiBobot, totalMingguLaluBobot, totalMingguIniBobot, totalSdMingguIniBobot, totalSisaBobot),
+              _buildBoqTable(context, divisiList, totalNilaiBobot, totalMingguLaluBobot, totalMingguIniBobot, totalSdMingguIniBobot, totalSisaBobot),
               const SizedBox(height: 16),
 
               // 4. SUMMARY KEMAJUAN (Rencana, Realisasi, Deviasi)
-              _buildProgressSummary(rencanaTotal, realisasiTotal, deviasiTotal),
+              _buildProgressSummary(context, rencanaTotal, realisasiTotal, deviasiTotal),
               const SizedBox(height: 12),
             ],
           ),
@@ -168,27 +168,31 @@ class LembarBoqMingguanWidget extends StatelessWidget {
     return [];
   }
 
-  Widget _buildProjectInfoTable(Map<String, String> meta) {
+  Widget _buildProjectInfoTable(BuildContext context, Map<String, String> meta) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: borderColor, width: 0.8),
+        color: semantic.tableStripe,
+        border: Border.all(color: colorScheme.outline, width: 0.8),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Column(
         children: [
-          _buildMetaRow('Pekerjaan', ':  ${meta['pekerjaan']}'),
-          _buildMetaRow('Lokasi', ':  ${meta['lokasi']}'),
-          _buildMetaRow('Sumber Dana', ':  ${meta['sumberDana']}'),
-          _buildMetaRow('Pelaksana Kontraktor', ':  ${meta['kontraktor']}'),
-          _buildMetaRow('No Kontrak', ':  ${meta['noKontrak']}'),
-          _buildMetaRow('Pengawas', ':  ${meta['pengawas']}'),
-          _buildMetaRow('No Kontrak Pengawasan', ':  ${meta['noKontrakPengawasan']}'),
+          _buildMetaRow(context, 'Pekerjaan', ':  ${meta['pekerjaan']}'),
+          _buildMetaRow(context, 'Lokasi', ':  ${meta['lokasi']}'),
+          _buildMetaRow(context, 'Sumber Dana', ':  ${meta['sumberDana']}'),
+          _buildMetaRow(context, 'Pelaksana Kontraktor', ':  ${meta['kontraktor']}'),
+          _buildMetaRow(context, 'No Kontrak', ':  ${meta['noKontrak']}'),
+          _buildMetaRow(context, 'Pengawas', ':  ${meta['pengawas']}'),
+          _buildMetaRow(context, 'No Kontrak Pengawasan', ':  ${meta['noKontrakPengawasan']}'),
         ],
       ),
     );
   }
 
-  Widget _buildMetaRow(String label, String value) {
+  Widget _buildMetaRow(BuildContext context, String label, String value) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -198,13 +202,21 @@ class LembarBoqMingguanWidget extends StatelessWidget {
             width: 170,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 10.5, color: Colors.black, height: 1.25),
+              style: TextStyle(
+                fontSize: 10.5,
+                color: colorScheme.onSurface,
+                height: 1.25,
+              ),
             ),
           ),
         ],
@@ -213,6 +225,7 @@ class LembarBoqMingguanWidget extends StatelessWidget {
   }
 
   Widget _buildBoqTable(
+    BuildContext context,
     List<Map<String, dynamic>> divisiList,
     double totalNilaiBobot,
     double totalMingguLaluBobot,
@@ -220,8 +233,10 @@ class LembarBoqMingguanWidget extends StatelessWidget {
     double totalSdMingguIniBobot,
     double totalSisaBobot,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Table(
-      border: TableBorder.all(color: borderColor, width: 0.8),
+      border: TableBorder.all(color: colorScheme.outline, width: 0.8),
       columnWidths: const {
         0: FixedColumnWidth(36),  // NO
         1: FlexColumnWidth(3.5),  // URAIAN
@@ -241,22 +256,22 @@ class LembarBoqMingguanWidget extends StatelessWidget {
       children: [
         // Table Header
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _th('NO.', height: 42),
-            _th('URAIAN'),
-            _th('Satuan'),
-            _th('Volume\nKontrak'),
-            _th('Nilai\nBobot\n%'),
-            _th('MINGGU LALU\nVol'),
-            _th('MINGGU LALU\n%'),
-            _th('MINGGU INI\nVol'),
-            _th('MINGGU INI\n%'),
-            _th('S/D MINGGU INI\nVol'),
-            _th('S/D MINGGU INI\n%'),
-            _th('Sisa Pekerjaan\nVol'),
-            _th('Sisa Pekerjaan\n%'),
-            _th('Ket.'),
+            _th(context, 'NO.', height: 42),
+            _th(context, 'URAIAN'),
+            _th(context, 'Satuan'),
+            _th(context, 'Volume\nKontrak'),
+            _th(context, 'Nilai\nBobot\n%'),
+            _th(context, 'MINGGU LALU\nVol'),
+            _th(context, 'MINGGU LALU\n%'),
+            _th(context, 'MINGGU INI\nVol'),
+            _th(context, 'MINGGU INI\n%'),
+            _th(context, 'S/D MINGGU INI\nVol'),
+            _th(context, 'S/D MINGGU INI\n%'),
+            _th(context, 'Sisa Pekerjaan\nVol'),
+            _th(context, 'Sisa Pekerjaan\n%'),
+            _th(context, 'Ket.'),
           ],
         ),
 
@@ -269,22 +284,22 @@ class LembarBoqMingguanWidget extends StatelessWidget {
           return [
             // Divisi Header Row
             TableRow(
-              decoration: BoxDecoration(color: Colors.grey.shade100),
+              decoration: BoxDecoration(color: semantic.tableStripe),
               children: [
-                _tdText(romawi, isBold: true, align: TextAlign.center),
-                _tdText(namaDiv.toUpperCase(), isBold: true),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
-                _tdText(''),
+                _tdText(context, romawi, isBold: true, align: TextAlign.center),
+                _tdText(context, namaDiv.toUpperCase(), isBold: true),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
+                _tdText(context, ''),
               ],
             ),
 
@@ -309,20 +324,20 @@ class LembarBoqMingguanWidget extends StatelessWidget {
 
               return TableRow(
                 children: [
-                  _tdText('$idx', align: TextAlign.center),
-                  _tdText(uraian),
-                  _tdText(satuan, align: TextAlign.center),
-                  _tdText(volKontrak > 0 ? _fmtNum(volKontrak) : '-', align: TextAlign.right),
-                  _tdText(bbtKontrak > 0 ? _fmtNum(bbtKontrak, dec: 3) : '-', align: TextAlign.right),
-                  _tdText(mlVol > 0 ? _fmtNum(mlVol) : '-', align: TextAlign.right),
-                  _tdText(mlBbt > 0 ? _fmtNum(mlBbt, dec: 2) : '-', align: TextAlign.right),
-                  _tdText(miVol > 0 ? _fmtNum(miVol) : '-', align: TextAlign.right),
-                  _tdText(miBbt > 0 ? _fmtNum(miBbt, dec: 2) : '-', align: TextAlign.right),
-                  _tdText(sdVol > 0 ? _fmtNum(sdVol) : '-', align: TextAlign.right),
-                  _tdText(sdBbt > 0 ? _fmtNum(sdBbt, dec: 2) : '-', align: TextAlign.right),
-                  _tdText(ssVol > 0 ? _fmtNum(ssVol) : '-', align: TextAlign.right),
-                  _tdText(ssBbt > 0 ? _fmtNum(ssBbt, dec: 2) : '-', align: TextAlign.right),
-                  _tdText('-', align: TextAlign.center),
+                  _tdText(context, '$idx', align: TextAlign.center),
+                  _tdText(context, uraian),
+                  _tdText(context, satuan, align: TextAlign.center),
+                  _tdText(context, volKontrak > 0 ? _fmtNum(volKontrak) : '-', align: TextAlign.right),
+                  _tdText(context, bbtKontrak > 0 ? _fmtNum(bbtKontrak, dec: 3) : '-', align: TextAlign.right),
+                  _tdText(context, mlVol > 0 ? _fmtNum(mlVol) : '-', align: TextAlign.right),
+                  _tdText(context, mlBbt > 0 ? _fmtNum(mlBbt, dec: 2) : '-', align: TextAlign.right),
+                  _tdText(context, miVol > 0 ? _fmtNum(miVol) : '-', align: TextAlign.right),
+                  _tdText(context, miBbt > 0 ? _fmtNum(miBbt, dec: 2) : '-', align: TextAlign.right),
+                  _tdText(context, sdVol > 0 ? _fmtNum(sdVol) : '-', align: TextAlign.right),
+                  _tdText(context, sdBbt > 0 ? _fmtNum(sdBbt, dec: 2) : '-', align: TextAlign.right),
+                  _tdText(context, ssVol > 0 ? _fmtNum(ssVol) : '-', align: TextAlign.right),
+                  _tdText(context, ssBbt > 0 ? _fmtNum(ssBbt, dec: 2) : '-', align: TextAlign.right),
+                  _tdText(context, '-', align: TextAlign.center),
                 ],
               );
             }),
@@ -331,49 +346,64 @@ class LembarBoqMingguanWidget extends StatelessWidget {
 
         // SUMMARY TOTAL ROW
         TableRow(
-          decoration: const BoxDecoration(color: headerBgColor),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _tdText(''),
-            _tdText('Jumlah', isBold: true, align: TextAlign.center),
-            _tdText(''),
-            _tdText(''),
-            _tdText(_fmtNum(totalNilaiBobot, dec: 3), isBold: true, align: TextAlign.right),
-            _tdText(''),
-            _tdText(_fmtNum(totalMingguLaluBobot, dec: 2), isBold: true, align: TextAlign.right),
-            _tdText(''),
-            _tdText(_fmtNum(totalMingguIniBobot, dec: 2), isBold: true, align: TextAlign.right),
-            _tdText(''),
-            _tdText(_fmtNum(totalSdMingguIniBobot, dec: 2), isBold: true, align: TextAlign.right),
-            _tdText(''),
-            _tdText(_fmtNum(totalSisaBobot, dec: 2), isBold: true, align: TextAlign.right),
-            _tdText(''),
+            _tdText(context, ''),
+            _tdText(context, 'Jumlah', isBold: true, align: TextAlign.center),
+            _tdText(context, ''),
+            _tdText(context, ''),
+            _tdText(context, _fmtNum(totalNilaiBobot, dec: 3), isBold: true, align: TextAlign.right),
+            _tdText(context, ''),
+            _tdText(context, _fmtNum(totalMingguLaluBobot, dec: 2), isBold: true, align: TextAlign.right),
+            _tdText(context, ''),
+            _tdText(context, _fmtNum(totalMingguIniBobot, dec: 2), isBold: true, align: TextAlign.right),
+            _tdText(context, ''),
+            _tdText(context, _fmtNum(totalSdMingguIniBobot, dec: 2), isBold: true, align: TextAlign.right),
+            _tdText(context, ''),
+            _tdText(context, _fmtNum(totalSisaBobot, dec: 2), isBold: true, align: TextAlign.right),
+            _tdText(context, ''),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildProgressSummary(double rencana, double realisasi, double deviasi) {
+  Widget _buildProgressSummary(
+    BuildContext context,
+    double rencana,
+    double realisasi,
+    double deviasi,
+  ) {
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.only(left: 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSummaryLine('Rencana Pekerjaan', ':  ${_fmtNum(rencana, dec: 2)} %'),
+          _buildSummaryLine(context, 'Rencana Pekerjaan', ':  ${_fmtNum(rencana, dec: 2)} %'),
           const SizedBox(height: 3),
-          _buildSummaryLine('Realisasi Pekerjaan', ':  ${_fmtNum(realisasi, dec: 2)} %'),
+          _buildSummaryLine(context, 'Realisasi Pekerjaan', ':  ${_fmtNum(realisasi, dec: 2)} %'),
           const SizedBox(height: 3),
           _buildSummaryLine(
+            context,
             'Deviasi',
             ':  ${deviasi >= 0 ? '+' : ''}${_fmtNum(deviasi, dec: 2)} %',
             isBold: true,
+            valueColor: deviasi >= 0 ? semantic.success : semantic.danger,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryLine(String label, String value, {bool isBold = false}) {
+  Widget _buildSummaryLine(
+    BuildContext context,
+    String label,
+    String value, {
+    bool isBold = false,
+    Color? valueColor,
+  }) {
+    final colorScheme = context.colorScheme;
     return Row(
       children: [
         SizedBox(
@@ -383,7 +413,7 @@ class LembarBoqMingguanWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-              color: Colors.black,
+              color: colorScheme.onSurface,
             ),
           ),
         ),
@@ -392,14 +422,15 @@ class LembarBoqMingguanWidget extends StatelessWidget {
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: Colors.black,
+            color: valueColor ?? colorScheme.onSurface,
           ),
         ),
       ],
     );
   }
 
-  Widget _th(String text, {double? height}) {
+  Widget _th(BuildContext context, String text, {double? height}) {
+    final colorScheme = context.colorScheme;
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -407,10 +438,10 @@ class LembarBoqMingguanWidget extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 8.5,
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: colorScheme.onSurface,
           height: 1.15,
         ),
       ),
@@ -418,10 +449,12 @@ class LembarBoqMingguanWidget extends StatelessWidget {
   }
 
   Widget _tdText(
+    BuildContext context,
     String text, {
     bool isBold = false,
     TextAlign align = TextAlign.left,
   }) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3.5),
       child: Text(
@@ -430,7 +463,7 @@ class LembarBoqMingguanWidget extends StatelessWidget {
         style: TextStyle(
           fontSize: 8.5,
           fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-          color: Colors.black,
+          color: colorScheme.onSurface,
         ),
       ),
     );

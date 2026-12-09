@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'clean_text_form_field.dart';
 
@@ -91,7 +92,10 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
 
-    final painter = _SignaturePainter(strokes: _strokes);
+    final inkColor = mounted
+        ? context.semantic.documentInk
+        : AppSemanticColors.light.documentInk;
+    final painter = _SignaturePainter(strokes: _strokes, inkColor: inkColor);
     painter.paint(canvas, Size(width, height));
 
     final picture = recorder.endRecording();
@@ -108,6 +112,8 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final showExisting =
         _currentSignatureBase64 != null &&
         _currentSignatureBase64!.isNotEmpty &&
@@ -155,22 +161,26 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
           spacing: 8,
           runSpacing: 6,
           children: [
-            const Text(
+            Text(
               'Tanda Tangan Digital',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF374151),
+                color: colorScheme.onSurface,
                 letterSpacing: 0.3,
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: hasSignature ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6),
+                color: hasSignature
+                    ? semantic.successContainer
+                    : semantic.surfaceVariant,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: hasSignature ? const Color(0xFFA7F3D0) : const Color(0xFFE5E7EB),
+                  color: hasSignature
+                      ? semantic.success.withValues(alpha: 0.4)
+                      : colorScheme.outline,
                 ),
               ),
               child: Row(
@@ -180,7 +190,9 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                     width: 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: hasSignature ? const Color(0xFF059669) : const Color(0xFF9CA3AF),
+                      color: hasSignature
+                          ? semantic.success
+                          : semantic.textSecondary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -191,7 +203,9 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: hasSignature ? const Color(0xFF047857) : const Color(0xFF6B7280),
+                        color: hasSignature
+                            ? semantic.success
+                            : semantic.textSecondary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -205,8 +219,11 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                 children: [
                   TextButton.icon(
                     onPressed: undo,
-                    icon: const Icon(Icons.undo, size: 14, color: Color(0xFF4B5563)),
-                    label: const Text('Urungkan', style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    icon: Icon(Icons.undo, size: 14, color: semantic.textSecondary),
+                    label: Text(
+                      'Urungkan',
+                      style: TextStyle(fontSize: 11, color: semantic.textSecondary),
+                    ),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       minimumSize: Size.zero,
@@ -216,8 +233,11 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                   const SizedBox(width: 4),
                   TextButton.icon(
                     onPressed: clear,
-                    icon: const Icon(Icons.refresh, size: 14, color: Color(0xFFEF4444)),
-                    label: const Text('Hapus', style: TextStyle(fontSize: 11, color: Color(0xFFEF4444))),
+                    icon: Icon(Icons.refresh, size: 14, color: semantic.danger),
+                    label: Text(
+                      'Hapus',
+                      style: TextStyle(fontSize: 11, color: semantic.danger),
+                    ),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       minimumSize: Size.zero,
@@ -236,14 +256,14 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
             width: double.infinity,
             height: 150,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: semantic.documentPaper,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFD1D5DB)),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Stack(
               children: [
                 Center(
-                  child: _buildSignatureImage(_currentSignatureBase64!),
+                  child: _buildSignatureImage(context, _currentSignatureBase64!),
                 ),
                 Positioned(
                   top: 8,
@@ -255,10 +275,22 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                         _strokes.clear();
                       });
                     },
-                    icon: const Icon(Icons.edit_outlined, size: 13, color: Colors.white),
-                    label: const Text('Tanda Tangan Ulang', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 13,
+                      color: colorScheme.onPrimary,
+                    ),
+                    label: Text(
+                      'Tanda Tangan Ulang',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1F2937),
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -276,10 +308,12 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
             height: 150,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: semantic.documentPaper,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: _strokes.isNotEmpty ? const Color(0xFF0F172A) : const Color(0xFFD1D5DB),
+                color: _strokes.isNotEmpty
+                    ? colorScheme.primary
+                    : colorScheme.outline,
                 width: _strokes.isNotEmpty ? 1.5 : 1.0,
               ),
             ),
@@ -292,7 +326,7 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                   right: 20,
                   child: Container(
                     height: 1,
-                    color: const Color(0xFFE2E8F0),
+                    color: semantic.documentInk.withValues(alpha: 0.2),
                   ),
                 ),
                 if (_strokes.isEmpty)
@@ -305,7 +339,7 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                         'Goreskan tanda tangan di sini menggunakan sentuhan / mouse',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.grey.shade400,
+                          color: semantic.documentInk.withValues(alpha: 0.45),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -331,7 +365,10 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                     _exportStrokes();
                   },
                   child: CustomPaint(
-                    painter: _SignaturePainter(strokes: _strokes),
+                    painter: _SignaturePainter(
+                      strokes: _strokes,
+                      inkColor: semantic.documentInk,
+                    ),
                     size: Size.infinite,
                   ),
                 ),
@@ -342,16 +379,20 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
     );
   }
 
-  Widget _buildSignatureImage(String b64) {
+  Widget _buildSignatureImage(BuildContext context, String b64) {
+    final semantic = context.semantic;
     return buildCachedImageWidget(
       b64,
       fit: BoxFit.contain,
       height: 130,
       cacheHeight: 300,
-      errorWidget: const Center(
+      errorWidget: Center(
         child: Text(
           'Tanda tangan tersimpan',
-          style: TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(
+            color: semantic.documentInk.withValues(alpha: 0.6),
+            fontSize: 12,
+          ),
         ),
       ),
     );
@@ -360,13 +401,14 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
 
 class _SignaturePainter extends CustomPainter {
   final List<List<Offset>> strokes;
+  final Color inkColor;
 
-  _SignaturePainter({required this.strokes});
+  _SignaturePainter({required this.strokes, required this.inkColor});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF0F172A)
+      ..color = inkColor
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = 2.8

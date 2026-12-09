@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/monthly_report_model.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'package:tata_saka_app/widgets/horizontal_drag_scroll_area.dart';
@@ -48,10 +49,13 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final report = widget.report;
+    final isDone = report.status == 'Selesai';
 
     return Container(
-      color: Colors.white,
+      color: colorScheme.surfaceContainerLowest,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -59,8 +63,8 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.grey[50],
-              border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
+              color: colorScheme.surface,
+              border: Border(bottom: BorderSide(color: colorScheme.outline)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -69,14 +73,13 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: report.status == 'Selesai'
-                          ? const Color(0xFFE6F4EA)
-                          : const Color(0xFFFEF3C7),
+                      color: isDone
+                          ? semantic.successContainer
+                          : semantic.warningContainer,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: report.status == 'Selesai'
-                            ? const Color(0xFF34A853)
-                            : const Color(0xFFF59E0B),
+                        color: (isDone ? semantic.success : semantic.warning)
+                            .withValues(alpha: 0.5),
                       ),
                     ),
                     child: Text(
@@ -84,9 +87,7 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: report.status == 'Selesai'
-                            ? const Color(0xFF137333)
-                            : const Color(0xFFB45309),
+                        color: isDone ? semantic.success : semantic.warning,
                       ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
@@ -107,8 +108,8 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                         );
                       },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
-                    foregroundColor: Colors.white,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     shape: RoundedRectangleBorder(
@@ -139,16 +140,9 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                     constraints: const BoxConstraints(maxWidth: 1100),
                     padding: const EdgeInsets.all(24.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.06),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      border: Border.all(color: colorScheme.outline, width: 1.0),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,32 +151,32 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                         Center(
                           child: Column(
                             children: [
-                              const Text(
+                              Text(
                                 'LAPORAN BULANAN',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                   letterSpacing: 0.8,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'BULAN ${report.bulanRomawi}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                   letterSpacing: 0.6,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '( PERIODE TANGGAL: ${report.periodeFormatted.toUpperCase()} )',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF334155),
+                                  color: semantic.textSecondary,
                                 ),
                               ),
                             ],
@@ -191,7 +185,7 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                         const SizedBox(height: 20),
 
                         // Project Metadata Header
-                        _buildProjectMetadata(report),
+                        _buildProjectMetadata(context, report),
                         const SizedBox(height: 16),
 
                         // Main PU Table with Horizontal Scroll
@@ -200,17 +194,17 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                             controller: _horizontalScrollController,
                             physics: const AlwaysScrollableScrollPhysics(),
                             scrollDirection: Axis.horizontal,
-                            child: _buildBoQTable(report),
+                            child: _buildBoQTable(context, report),
                           ),
                         ),
                         const SizedBox(height: 20),
 
                         // Bottom Summary (Rencana, Realisasi, Deviasi)
-                        _buildBottomSummary(report),
+                        _buildBottomSummary(context, report),
                         const SizedBox(height: 24),
 
                         // Tanda Tangan Multi-Pihak Digital
-                        _buildSignaturesPreview(report),
+                        _buildSignaturesPreview(context, report),
                         const SizedBox(height: 36),
                       ],
                     ),
@@ -224,34 +218,37 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
     );
   }
 
-  Widget _buildProjectMetadata(MonthlyReportModel report) {
+  Widget _buildProjectMetadata(BuildContext context, MonthlyReportModel report) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black, width: 0.8),
+        color: semantic.tableStripe,
+        border: Border.all(color: colorScheme.outline, width: 0.8),
       ),
       child: Column(
         children: [
-          _buildMetaRow('Pekerjaan', report.namaKegiatan),
+          _buildMetaRow(context, 'Pekerjaan', report.namaKegiatan),
           const SizedBox(height: 4),
-          _buildMetaRow('Lokasi', report.lokasi),
+          _buildMetaRow(context, 'Lokasi', report.lokasi),
           const SizedBox(height: 4),
-          _buildMetaRow('Sumber Dana', report.sumberDana),
+          _buildMetaRow(context, 'Sumber Dana', report.sumberDana),
           const SizedBox(height: 4),
-          _buildMetaRow('Pelaksana Kontraktor', report.pelaksanaKontraktor),
+          _buildMetaRow(context, 'Pelaksana Kontraktor', report.pelaksanaKontraktor),
           const SizedBox(height: 4),
-          _buildMetaRow('No Kontrak', report.noKontrak),
+          _buildMetaRow(context, 'No Kontrak', report.noKontrak),
           const SizedBox(height: 4),
-          _buildMetaRow('Pengawas', report.konsultanPengawas),
+          _buildMetaRow(context, 'Pengawas', report.konsultanPengawas),
           const SizedBox(height: 4),
-          _buildMetaRow('No Kontrak Pengawas', report.noKontrakPengawas),
+          _buildMetaRow(context, 'No Kontrak Pengawas', report.noKontrakPengawas),
         ],
       ),
     );
   }
 
-  Widget _buildMetaRow(String label, String value) {
+  Widget _buildMetaRow(BuildContext context, String label, String value) {
+    final colorScheme = context.colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,28 +256,28 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
           width: 170,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0F172A),
+              color: colorScheme.onSurface,
             ),
           ),
         ),
-        const Text(
+        Text(
           ': ',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0F172A),
+            color: colorScheme.onSurface,
           ),
         ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF0F172A),
+              color: colorScheme.onSurface,
             ),
           ),
         ),
@@ -288,9 +285,11 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
     );
   }
 
-  Widget _buildBoQTable(MonthlyReportModel report) {
-    const borderSide = BorderSide(color: Color(0xFF334155), width: 0.9);
-    const tableBorder = TableBorder(
+  Widget _buildBoQTable(BuildContext context, MonthlyReportModel report) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final borderSide = BorderSide(color: colorScheme.outline, width: 0.9);
+    final tableBorder = TableBorder(
       left: borderSide,
       right: borderSide,
       top: borderSide,
@@ -322,45 +321,45 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
       children: [
         // Header Row 1
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _th('NO.'),
-            _th('No. Mata\nPembayaran'),
-            _th('URAIAN'),
-            _th('Satuan'),
-            _th('Volume\nCCO'),
-            _th('Nilai\nBobot\n%'),
-            _th('BULAN LALU'),
-            _th('BULAN LALU'),
-            _th('BULAN INI'),
-            _th('BULAN INI'),
-            _th('S/D BULAN INI'),
-            _th('S/D BULAN INI'),
-            _th('Sisa Pekerjaan'),
-            _th('Sisa Pekerjaan'),
-            _th('Ket.'),
+            _th(context, 'NO.'),
+            _th(context, 'No. Mata\nPembayaran'),
+            _th(context, 'URAIAN'),
+            _th(context, 'Satuan'),
+            _th(context, 'Volume\nCCO'),
+            _th(context, 'Nilai\nBobot\n%'),
+            _th(context, 'BULAN LALU'),
+            _th(context, 'BULAN LALU'),
+            _th(context, 'BULAN INI'),
+            _th(context, 'BULAN INI'),
+            _th(context, 'S/D BULAN INI'),
+            _th(context, 'S/D BULAN INI'),
+            _th(context, 'Sisa Pekerjaan'),
+            _th(context, 'Sisa Pekerjaan'),
+            _th(context, 'Ket.'),
           ],
         ),
 
         // Header Row 2 (Sub-headers for Physical Progress)
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
+          decoration: BoxDecoration(color: semantic.surfaceVariant),
           children: [
-            _thSub(''),
-            _thSub(''),
-            _thSub(''),
-            _thSub(''),
-            _thSub(''),
-            _thSub(''),
-            _thSub('Volume'),
-            _thSub('Bobot\n%'),
-            _thSub('Volume'),
-            _thSub('Bobot\n%'),
-            _thSub('Volume'),
-            _thSub('Bobot\n%'),
-            _thSub('Volume'),
-            _thSub('Bobot\n%'),
-            _thSub(''),
+            _thSub(context, ''),
+            _thSub(context, ''),
+            _thSub(context, ''),
+            _thSub(context, ''),
+            _thSub(context, ''),
+            _thSub(context, ''),
+            _thSub(context, 'Volume'),
+            _thSub(context, 'Bobot\n%'),
+            _thSub(context, 'Volume'),
+            _thSub(context, 'Bobot\n%'),
+            _thSub(context, 'Volume'),
+            _thSub(context, 'Bobot\n%'),
+            _thSub(context, 'Volume'),
+            _thSub(context, 'Bobot\n%'),
+            _thSub(context, ''),
           ],
         ),
 
@@ -371,43 +370,48 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
           // Division Row
           rows.add(
             TableRow(
-              decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
+              decoration: BoxDecoration(color: semantic.tableStripe),
               children: [
-                _tdText(division.kode, bold: true, align: TextAlign.center),
-                _tdText('', bold: true),
-                _tdText(division.nama, bold: true),
-                _tdText(''),
-                _tdText(''),
+                _tdText(context, division.kode, bold: true, align: TextAlign.center),
+                _tdText(context, '', bold: true),
+                _tdText(context, division.nama, bold: true),
+                _tdText(context, ''),
+                _tdText(context, ''),
                 _tdText(
+                  context,
                   _formatNum(division.subtotalBobotCCO, decimals: 3),
                   align: TextAlign.right,
                   bold: true,
                 ),
-                _tdText(''),
+                _tdText(context, ''),
                 _tdText(
+                  context,
                   _formatNum(division.subtotalBobotBulanLalu, decimals: 2, dashIfZero: true),
                   align: TextAlign.right,
                   bold: true,
                 ),
-                _tdText(''),
+                _tdText(context, ''),
                 _tdText(
+                  context,
                   _formatNum(division.subtotalBobotBulanIni, decimals: 2, dashIfZero: true),
                   align: TextAlign.right,
                   bold: true,
                 ),
-                _tdText(''),
+                _tdText(context, ''),
                 _tdText(
+                  context,
                   _formatNum(division.subtotalBobotSdBulanIni, decimals: 2, dashIfZero: true),
                   align: TextAlign.right,
                   bold: true,
                 ),
-                _tdText(''),
+                _tdText(context, ''),
                 _tdText(
+                  context,
                   _formatNum(division.subtotalBobotSisa, decimals: 2, dashIfZero: true),
                   align: TextAlign.right,
                   bold: true,
                 ),
-                _tdText(''),
+                _tdText(context, ''),
               ],
             ),
           );
@@ -417,45 +421,53 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
             rows.add(
               TableRow(
                 children: [
-                  _tdText(item.no, align: TextAlign.center),
-                  _tdText(item.noMataPembayaran, align: TextAlign.center),
-                  _tdText(item.uraian),
-                  _tdText(item.satuan, align: TextAlign.center),
-                  _tdText(_formatNum(item.volumeCCO, decimals: 2), align: TextAlign.right),
-                  _tdText(_formatNum(item.bobotCCO, decimals: 3), align: TextAlign.right),
+                  _tdText(context, item.no, align: TextAlign.center),
+                  _tdText(context, item.noMataPembayaran, align: TextAlign.center),
+                  _tdText(context, item.uraian),
+                  _tdText(context, item.satuan, align: TextAlign.center),
+                  _tdText(context, _formatNum(item.volumeCCO, decimals: 2), align: TextAlign.right),
+                  _tdText(context, _formatNum(item.bobotCCO, decimals: 3), align: TextAlign.right),
                   _tdText(
+                    context,
                     _formatNum(item.volumeBulanLalu, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.bobotBulanLalu, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.volumeBulanIni, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.bobotBulanIni, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.volumeSdBulanIni, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.bobotSdBulanIni, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.sisaVolume, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
                   _tdText(
+                    context,
                     _formatNum(item.sisaBobot, decimals: 2, dashIfZero: true),
                     align: TextAlign.right,
                   ),
-                  _tdText(item.keterangan, align: TextAlign.center),
+                  _tdText(context, item.keterangan, align: TextAlign.center),
                 ],
               ),
             );
@@ -466,84 +478,93 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
 
         // Summary Total Row
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+          decoration: BoxDecoration(color: semantic.tableHeader),
           children: [
-            _tdText('', bold: true),
-            _tdText('', bold: true),
-            _tdText('Jumlah', bold: true, align: TextAlign.center),
-            _tdText(''),
-            _tdText(''),
+            _tdText(context, '', bold: true),
+            _tdText(context, '', bold: true),
+            _tdText(context, 'Jumlah', bold: true, align: TextAlign.center),
+            _tdText(context, ''),
+            _tdText(context, ''),
             _tdText(
+              context,
               _formatNum(report.totalBobotCCO, decimals: 3),
               align: TextAlign.right,
               bold: true,
             ),
-            _tdText(''),
+            _tdText(context, ''),
             _tdText(
+              context,
               _formatNum(report.totalBobotBulanLalu, decimals: 2, dashIfZero: true),
               align: TextAlign.right,
               bold: true,
             ),
-            _tdText(''),
+            _tdText(context, ''),
             _tdText(
+              context,
               _formatNum(report.totalBobotBulanIni, decimals: 2, dashIfZero: true),
               align: TextAlign.right,
               bold: true,
             ),
-            _tdText(''),
+            _tdText(context, ''),
             _tdText(
+              context,
               _formatNum(report.totalBobotSdBulanIni, decimals: 2, dashIfZero: true),
               align: TextAlign.right,
               bold: true,
             ),
-            _tdText(''),
+            _tdText(context, ''),
             _tdText(
+              context,
               _formatNum(report.totalBobotSisa, decimals: 2, dashIfZero: true),
               align: TextAlign.right,
               bold: true,
             ),
-            _tdText(''),
+            _tdText(context, ''),
           ],
         ),
       ],
     );
   }
 
-  Widget _th(String text) {
+  Widget _th(BuildContext context, String text) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF0F172A),
+          color: colorScheme.onSurface,
         ),
       ),
     );
   }
 
-  Widget _thSub(String text) {
+  Widget _thSub(BuildContext context, String text) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF1E293B),
+          color: colorScheme.onSurface,
         ),
       ),
     );
   }
 
   Widget _tdText(
+    BuildContext context,
     String text, {
     TextAlign align = TextAlign.left,
     bool bold = false,
   }) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       child: Text(
@@ -552,13 +573,14 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
         style: TextStyle(
           fontSize: 9.5,
           fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-          color: const Color(0xFF0F172A),
+          color: colorScheme.onSurface,
         ),
       ),
     );
   }
 
-  Widget _buildBottomSummary(MonthlyReportModel report) {
+  Widget _buildBottomSummary(BuildContext context, MonthlyReportModel report) {
+    final semantic = context.semantic;
     final deviasi = report.deviasiPersen;
     final isDeviasiPositif = deviasi >= 0;
 
@@ -568,20 +590,23 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSummaryLine(
+            context,
             'Rencana Pekerjaan',
             '${_formatNum(report.rencanaFisikPersen, decimals: 2)} %',
           ),
           const SizedBox(height: 3),
           _buildSummaryLine(
+            context,
             'Realisasi Pekerjaan',
             '${_formatNum(report.realisasiKumulatifPersen, decimals: 2)} %',
             bold: true,
           ),
           const SizedBox(height: 3),
           _buildSummaryLine(
+            context,
             'Deviasi',
             '${isDeviasiPositif ? '+' : ''}${_formatNum(deviasi, decimals: 2)} %',
-            valueColor: isDeviasiPositif ? const Color(0xFF137333) : const Color(0xFFC5221F),
+            valueColor: isDeviasiPositif ? semantic.success : semantic.danger,
             bold: true,
           ),
         ],
@@ -590,11 +615,13 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
   }
 
   Widget _buildSummaryLine(
+    BuildContext context,
     String label,
     String value, {
     Color? valueColor,
     bool bold = false,
   }) {
+    final colorScheme = context.colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -605,16 +632,16 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
             style: TextStyle(
               fontSize: 11,
               fontWeight: bold ? FontWeight.bold : FontWeight.w700,
-              color: const Color(0xFF0F172A),
+              color: colorScheme.onSurface,
             ),
           ),
         ),
-        const Text(
+        Text(
           ': ',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0F172A),
+            color: colorScheme.onSurface,
           ),
         ),
         Text(
@@ -622,7 +649,7 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
           style: TextStyle(
             fontSize: 11,
             fontWeight: bold ? FontWeight.bold : FontWeight.w700,
-            color: valueColor ?? const Color(0xFF0F172A),
+            color: valueColor ?? colorScheme.onSurface,
           ),
         ),
       ],
@@ -642,7 +669,9 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
         sigStr.isNotEmpty;
   }
 
-  Widget _buildSignaturesPreview(MonthlyReportModel report) {
+  Widget _buildSignaturesPreview(BuildContext context, MonthlyReportModel report) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final rawSigners = report.ttdList ?? [];
     final List<Map<String, dynamic>> signers = [];
     if (rawSigners.isNotEmpty) {
@@ -701,12 +730,21 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
           if (sigStr != null &&
               sigStr.isNotEmpty &&
               (sigStr.startsWith('data:image') || sigStr.startsWith('http'))) {
-            sigWidget = buildCachedImageWidget(
-              sigStr,
-              height: 36,
-              cacheHeight: 108,
-              fit: BoxFit.contain,
-              errorWidget: const SizedBox(height: 36),
+            sigWidget = Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: semantic.documentPaper,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: colorScheme.outline, width: 0.6),
+              ),
+              child: buildCachedImageWidget(
+                sigStr,
+                height: 36,
+                cacheHeight: 108,
+                fit: BoxFit.contain,
+                errorWidget: const SizedBox(height: 36),
+              ),
             );
           }
 
@@ -720,24 +758,24 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                     Text(
                       headerLines.join('\n'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 8.5, color: Color(0xFF1E293B)),
+                      style: TextStyle(fontSize: 8.5, color: semantic.textSecondary),
                     ),
                   if (headerLines.isNotEmpty) const SizedBox(height: 4),
                   sigWidget ?? const SizedBox(height: 36),
                   if (sigWidget != null || nama.isNotEmpty)
-                    const Text(
+                    Text(
                       '_______________________',
-                      style: TextStyle(fontSize: 8.5, color: Color(0xFF1E293B)),
+                      style: TextStyle(fontSize: 8.5, color: semantic.textSecondary),
                     ),
                   if (nama.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       nama,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 8.5,
-                        color: Color(0xFF0F172A),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                   ],

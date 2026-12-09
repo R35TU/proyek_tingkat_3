@@ -8,7 +8,7 @@ import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/buat_laporan_screen.dart';
 import 'package:tata_saka_app/utils/daily_report_personil_helper.dart';
 import 'package:tata_saka_app/utils/plat_nomor_util.dart';
@@ -485,56 +485,73 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   void _confirmDeleteReport(String reportId) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Hapus Laporan', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('Apakah Anda yakin ingin menghapus dokumen laporan ini?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: cs.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: cs.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () {
-              final live = _liveContract;
-              final keg = _currentKegiatan;
-              if (keg != null) {
-                final List<dynamic> reports = List.from(keg['laporans'] ?? []);
-                reports.removeWhere((r) => r['id'] == reportId);
-                keg['laporans'] = reports;
-                live.kegiatans[_currentKegiatanIndex] = keg;
-                Provider.of<ContractProvider>(context, listen: false).updateContract(live);
-                try {
-                  final timeline = Provider.of<TimelineProvider>(context, listen: false);
-                  final kName = keg['namaKegiatan']?.toString() ?? '';
-                  final kontraktor = keg['kontraktor']?.toString() ?? '';
-                  final dinas = live.instansiDinas.isNotEmpty ? live.instansiDinas.first : 'DPU-PR Kab. Purbalingga';
-                  timeline.logEvent(
-                    actorName: UserProfileProvider.actorNameOf(context),
-                    actorRole: UserProfileProvider.actorRoleOf(context),
-                    actionType: 'DELETE',
-                    entityType: 'LAPORAN_HARIAN',
-                    contractId: live.id,
-                    contractName: live.namaKontrak,
-                    kegiatanName: kName,
-                    kontraktorName: kontraktor,
-                    dinasName: dinas,
-                    title: 'Penghapusan Laporan Harian: $kName',
-                    description: 'Dokumen Buku Harian Standar telah dihapus dari sistem.',
-                  );
-                } catch (_) {}
-              }
-              Navigator.pop(ctx);
-              setState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Laporan berhasil dihapus')),
-              );
-            },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+          title: Text(
+            'Hapus Laporan',
+            style: TextStyle(fontWeight: FontWeight.bold, color: cs.onSurface),
           ),
-        ],
-      ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus dokumen laporan ini?',
+            style: TextStyle(color: sem.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Batal', style: TextStyle(color: sem.textSecondary)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: sem.danger,
+                foregroundColor: sem.onDanger,
+              ),
+              onPressed: () {
+                final live = _liveContract;
+                final keg = _currentKegiatan;
+                if (keg != null) {
+                  final List<dynamic> reports = List.from(keg['laporans'] ?? []);
+                  reports.removeWhere((r) => r['id'] == reportId);
+                  keg['laporans'] = reports;
+                  live.kegiatans[_currentKegiatanIndex] = keg;
+                  Provider.of<ContractProvider>(context, listen: false).updateContract(live);
+                  try {
+                    final timeline = Provider.of<TimelineProvider>(context, listen: false);
+                    final kName = keg['namaKegiatan']?.toString() ?? '';
+                    final kontraktor = keg['kontraktor']?.toString() ?? '';
+                    final dinas = live.instansiDinas.isNotEmpty ? live.instansiDinas.first : 'DPU-PR Kab. Purbalingga';
+                    timeline.logEvent(
+                      actorName: UserProfileProvider.actorNameOf(context),
+                      actorRole: UserProfileProvider.actorRoleOf(context),
+                      actionType: 'DELETE',
+                      entityType: 'LAPORAN_HARIAN',
+                      contractId: live.id,
+                      contractName: live.namaKontrak,
+                      kegiatanName: kName,
+                      kontraktorName: kontraktor,
+                      dinasName: dinas,
+                      title: 'Penghapusan Laporan Harian: $kName',
+                      description: 'Dokumen Buku Harian Standar telah dihapus dari sistem.',
+                    );
+                  } catch (_) {}
+                }
+                Navigator.pop(ctx);
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Laporan berhasil dihapus')),
+                );
+              },
+              child: Text('Hapus', style: TextStyle(color: sem.onDanger)),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -610,142 +627,154 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     }
     final isKonsultan = userProf?.isKonsultan ?? true;
 
+    final modalBackdropColor = context.colorScheme.surfaceContainerLowest;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFF1F5F9), // Light neutral backdrop
+      backgroundColor: modalBackdropColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => DraggableScrollableSheet(
-        initialChildSize: 0.92,
-        maxChildSize: 0.98,
-        minChildSize: 0.5,
-        expand: false,
-        builder: (_, scrollController) => Column(
-          children: [
-            // Top Toolbar Actions
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.close, color: AppColors.textDark),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Lembar Buku Harian Standar',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
-                        ),
-                        Text(
-                          totalPages > 2
-                              ? '$totalPages Lembar Dokumen (Lembar Rekapan PU, Rincian, & Lampiran)'
-                              : '2 Lembar Dokumen Utama',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textLight),
-                        ),
-                      ],
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        final isDark = ctx.isDarkMode;
+        return DraggableScrollableSheet(
+          initialChildSize: 0.92,
+          maxChildSize: 0.98,
+          minChildSize: 0.5,
+          expand: false,
+          builder: (_, scrollController) => Column(
+            children: [
+              // Top Toolbar Actions
+              Container(
+                decoration: BoxDecoration(
+                  color: cs.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.close, color: cs.onSurface),
+                      onPressed: () => Navigator.pop(ctx),
                     ),
-                  ),
-                  if (isKonsultan) ...[
-                    OutlinedButton.icon(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Lembar Buku Harian Standar',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: cs.onSurface),
+                          ),
+                          Text(
+                            totalPages > 2
+                                ? '$totalPages Lembar Dokumen (Lembar Rekapan PU, Rincian, & Lampiran)'
+                                : '2 Lembar Dokumen Utama',
+                            style: TextStyle(fontSize: 11, color: sem.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isKonsultan) ...[
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _editReport(report);
+                        },
+                        icon: const Icon(Icons.edit, size: 14),
+                        label: const Text('Edit', style: TextStyle(fontSize: 12)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: cs.primary,
+                          side: BorderSide(color: cs.primary),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    ElevatedButton.icon(
                       onPressed: () {
-                        Navigator.pop(ctx);
-                        _editReport(report);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PdfViewerScreen(
+                              title: 'Buku Harian Standar - ${report['tanggalFormatted'] ?? report['tanggal'] ?? ''}',
+                              fileName: 'Buku_Harian_${(report['tanggalFormatted'] ?? report['tanggal'] ?? 'Laporan').toString().replaceAll(' ', '_')}.pdf',
+                              pageFormat: PdfPageFormat.a4,
+                              buildPdf: () => PdfReportService.generateLaporanHarianPdf(
+                                report: report,
+                                namaKegiatan: namaKegiatan,
+                                lokasi: lokasi,
+                                dana: dana,
+                                kontraktor: kontraktor,
+                                konsultan: 'CV. TATA SAKA CONSULTANT',
+                                normalizedPekerjaanList: normalizedPekerjaanList,
+                                cuacaKejadianList: cuacaKejadianList.map((e) => Map<String, dynamic>.from(e is Map ? e : {})).toList(),
+                              ),
+                            ),
+                          ),
+                        );
                       },
-                      icon: const Icon(Icons.edit, size: 14),
-                      label: const Text('Edit', style: TextStyle(fontSize: 12)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryBlue,
-                        side: const BorderSide(color: AppColors.primaryBlue),
+                      icon: Icon(Icons.picture_as_pdf, size: 14, color: cs.onPrimary),
+                      label: Text('PDF', style: TextStyle(fontSize: 12, color: cs.onPrimary)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: cs.primary,
+                        foregroundColor: cs.onPrimary,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       ),
                     ),
-                    const SizedBox(width: 8),
                   ],
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PdfViewerScreen(
-                            title: 'Buku Harian Standar - ${report['tanggalFormatted'] ?? report['tanggal'] ?? ''}',
-                            fileName: 'Buku_Harian_${(report['tanggalFormatted'] ?? report['tanggal'] ?? 'Laporan').toString().replaceAll(' ', '_')}.pdf',
-                            pageFormat: PdfPageFormat.a4,
-                            buildPdf: () => PdfReportService.generateLaporanHarianPdf(
-                              report: report,
-                              namaKegiatan: namaKegiatan,
-                              lokasi: lokasi,
-                              dana: dana,
-                              kontraktor: kontraktor,
-                              konsultan: 'CV. TATA SAKA CONSULTANT',
-                              normalizedPekerjaanList: normalizedPekerjaanList,
-                              cuacaKejadianList: cuacaKejadianList.map((e) => Map<String, dynamic>.from(e is Map ? e : {})).toList(),
+                ),
+              ),
+              Divider(height: 1, color: cs.outline),
+
+              // LEMBAR FISIK DOKUMEN (Scrollable Sheet)
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.all(12),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 800),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // LEMBAR 1: BUKU HARIAN STANDAR
+                          Container(
+                            decoration: BoxDecoration(
+                              color: cs.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: cs.outline, width: 1.0),
+                              boxShadow: isDark
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: sem.documentInk.withValues(alpha: 0.08),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                            ),
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                          // KOP DOKUMEN
+                          Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'BUKU HARIAN STANDAR',
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: cs.onSurface, decoration: TextDecoration.underline, letterSpacing: 0.5),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Catatan Harian',
+                                  style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: sem.textSecondary),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.picture_as_pdf, size: 14, color: Colors.white),
-                    label: const Text('PDF', style: TextStyle(fontSize: 12, color: Colors.white)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-
-            // LEMBAR FISIK DOKUMEN (Scrollable Sheet)
-            Expanded(
-              child: SingleChildScrollView(
-                controller: scrollController,
-                padding: const EdgeInsets.all(12),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 800),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // LEMBAR 1: BUKU HARIAN STANDAR
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: Colors.black45, width: 1.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                        // KOP DOKUMEN
-                        const Center(
-                          child: Column(
-                            children: [
-                              Text(
-                                'BUKU HARIAN STANDAR',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black, decoration: TextDecoration.underline, letterSpacing: 0.5),
-                              ),
-                              SizedBox(height: 3),
-                              Text(
-                                'Catatan Harian',
-                                style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.black87),
-                              ),
-                            ],
-                          ),
-                        ),
                         const SizedBox(height: 16),
 
                         // INFORMASI IDENTITAS PROYEK
@@ -773,13 +802,13 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
                         // Footer Lembar 1
                         const SizedBox(height: 16),
-                        const Divider(height: 1, color: Colors.black26),
+                        Divider(height: 1, color: cs.outline),
                         const SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('BUKU HARIAN STANDAR â€¢ CATATAN HARIAN', style: TextStyle(fontSize: 9, color: Colors.black54)),
-                            Text('Halaman 1 dari $totalPages', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.black87)),
+                            Text('BUKU HARIAN STANDAR â€¢ CATATAN HARIAN', style: TextStyle(fontSize: 9, color: sem.textSecondary)),
+                            Text('Halaman 1 dari $totalPages', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: cs.onSurface)),
                           ],
                         ),
                             ],
@@ -794,32 +823,35 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: Colors.black45, width: 1.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            color: cs.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: cs.outline, width: 1.0),
+                            boxShadow: isDark
+                                ? const []
+                                : [
+                                    BoxShadow(
+                                      color: sem.documentInk.withValues(alpha: 0.08),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
                           ),
                           padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               // KOP DOKUMEN LEMBAR 2
-                              const Center(
+                              Center(
                                 child: Column(
                                   children: [
                                     Text(
                                       'BUKU HARIAN STANDAR',
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black, decoration: TextDecoration.underline, letterSpacing: 0.5),
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: cs.onSurface, decoration: TextDecoration.underline, letterSpacing: 0.5),
                                     ),
-                                    SizedBox(height: 3),
+                                    const SizedBox(height: 3),
                                     Text(
                                       'Rincian Operasional Item Pekerjaan',
-                                      style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.black87),
+                                      style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: sem.textSecondary),
                                     ),
                                   ],
                                 ),
@@ -837,21 +869,21 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
+                                  color: sem.surfaceVariant,
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: Colors.black26, width: 0.8),
+                                  border: Border.all(color: cs.outline, width: 0.8),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   children: [
-                                    Icon(Icons.view_agenda_outlined, size: 14, color: Colors.black87),
-                                    SizedBox(width: 8),
+                                    Icon(Icons.view_agenda_outlined, size: 14, color: cs.onSurface),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         'RINCIAN OPERASIONAL PER ITEM PEKERJAAN',
                                         style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.black,
+                                          color: cs.onSurface,
                                           letterSpacing: 0.4,
                                         ),
                                       ),
@@ -1003,7 +1035,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         }).toList(),
 
                         const SizedBox(height: 4),
-                        const Divider(height: 18, thickness: 1.5, color: Colors.black45),
+                        Divider(height: 18, thickness: 1.5, color: cs.outline),
                         const SizedBox(height: 8),
 
                         // E. CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN
@@ -1077,13 +1109,13 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
                         // Footer Halaman 2
                         const SizedBox(height: 16),
-                        const Divider(height: 1, color: Colors.black26),
+                        Divider(height: 1, color: cs.outline),
                         const SizedBox(height: 6),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('BUKU HARIAN STANDAR â€¢ RINCIAN OPERASIONAL', style: TextStyle(fontSize: 9, color: Colors.black54)),
-                            Text('Halaman 2 dari $totalPages', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.black87)),
+                            Text('BUKU HARIAN STANDAR â€¢ RINCIAN OPERASIONAL', style: TextStyle(fontSize: 9, color: sem.textSecondary)),
+                            Text('Halaman 2 dari $totalPages', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: cs.onSurface)),
                           ],
                         ),
                             ],
@@ -1160,7 +1192,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             ),
           ],
         ),
-      ),
+      );
+      },
     );
   }
 
@@ -1170,19 +1203,24 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     String? volume,
     String? lokasi,
   }) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
     return Container(
       margin: EdgeInsets.only(top: index == 1 ? 4 : 14, bottom: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B), // Dark slate navy
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Colors.black, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.06),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       child: Row(
@@ -1190,15 +1228,15 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(3),
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               'PEKERJAAN #$index',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 10.5,
-                color: Color(0xFF1E293B),
+                color: cs.onPrimary,
                 letterSpacing: 0.5,
               ),
             ),
@@ -1207,10 +1245,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           Expanded(
             child: Text(
               title.isNotEmpty ? title.toUpperCase() : 'PEKERJAAN KE-$index',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
-                color: Colors.white,
+                color: cs.onSurface,
                 letterSpacing: 0.3,
               ),
               maxLines: 1,
@@ -1221,15 +1259,16 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.18),
-                borderRadius: BorderRadius.circular(3),
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: cs.outline),
               ),
               child: Text(
                 'Vol: $volume',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: cs.onSurface,
                 ),
               ),
             ),
@@ -1239,22 +1278,23 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(3),
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: cs.outline),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.location_on, size: 10, color: Colors.white70),
+                  Icon(Icons.location_on, size: 10, color: sem.textSecondary),
                   const SizedBox(width: 3),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 120),
                     child: Text(
                       lokasi,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                        color: cs.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1270,6 +1310,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildDocMetaRow(String label, String value) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Row(
@@ -1277,10 +1319,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black)),
+            child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: cs.onSurface)),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 11, color: Colors.black87)),
+            child: Text(value, style: TextStyle(fontSize: 11, color: sem.textSecondary)),
           ),
         ],
       ),
@@ -1544,9 +1586,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildDocSectionLabel(String title) {
+    final cs = context.colorScheme;
     return Text(
       title,
-      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black),
+      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: cs.onSurface),
     );
   }
 
@@ -1555,44 +1598,55 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     required List<String> headers,
     required List<List<String>> rows,
   }) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     return Table(
       columnWidths: colWidths,
-      border: TableBorder.all(color: Colors.black, width: 0.8),
+      border: TableBorder.all(color: cs.outline, width: 0.8),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         // Header Row
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
+          decoration: BoxDecoration(color: sem.tableHeader),
           children: headers.map((h) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
             child: Text(
               h,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.black),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: cs.onSurface),
               textAlign: TextAlign.center,
             ),
           )).toList(),
         ),
         // Data Rows
-        ...rows.map((row) => TableRow(
-          children: row.asMap().entries.map((entry) {
-            final colIdx = entry.key;
-            final text = entry.value;
-            final isCenter = colIdx == 0 || colIdx == 2;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Text(
-                text,
-                style: const TextStyle(fontSize: 10, color: Colors.black),
-                textAlign: isCenter ? TextAlign.center : TextAlign.left,
-              ),
-            );
-          }).toList(),
-        )),
+        ...rows.asMap().entries.map((rowEntry) {
+          final isStriped = rowEntry.key.isOdd;
+          final row = rowEntry.value;
+          return TableRow(
+            decoration: BoxDecoration(
+              color: isStriped ? sem.tableStripe : cs.surface,
+            ),
+            children: row.asMap().entries.map((entry) {
+              final colIdx = entry.key;
+              final text = entry.value;
+              final isCenter = colIdx == 0 || colIdx == 2;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Text(
+                  text,
+                  style: TextStyle(fontSize: 10, color: cs.onSurface),
+                  textAlign: isCenter ? TextAlign.center : TextAlign.left,
+                ),
+              );
+            }).toList(),
+          );
+        }),
       ],
     );
   }
 
   Widget _buildDocTableSectionF(Map<String, dynamic> report, [String? _]) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     final instruksiKonsultan = report['instruksiKonsultan']?.toString() ??
         report['instruksi']?.toString() ??
         (report['instruksiSaran'] is Map ? report['instruksiSaran']['konsultanUraian']?.toString() : '') ?? '';
@@ -1635,34 +1689,34 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
         1: FlexColumnWidth(5.8),
         2: FlexColumnWidth(3.2),
       },
-      border: TableBorder.all(color: Colors.black, width: 0.8),
+      border: TableBorder.all(color: cs.outline, width: 0.8),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         // Header: Kolom kiri kosong (Pihak/Petugas dihapus), tengah Uraian dan Saran - Saran, kanan ttd
-        const TableRow(
-          decoration: BoxDecoration(color: Color(0xFFE2E8F0)),
+        TableRow(
+          decoration: BoxDecoration(color: sem.tableHeader),
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
               child: Text(
                 '',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.black),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: cs.onSurface),
                 textAlign: TextAlign.center,
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
               child: Text(
                 'Uraian dan Saran - Saran',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.black),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: cs.onSurface),
                 textAlign: TextAlign.center,
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
               child: Text(
                 'ttd',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.black),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: cs.onSurface),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -1670,21 +1724,22 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
         ),
         // Satu-satunya Baris Konten: Konsultan Supervisi CV. TATA SAKA CONSULTANT
         TableRow(
+          decoration: BoxDecoration(color: cs.surface),
           children: [
             // Kolom paling kiri: Konsultan Supervisi & CV. TATA SAKA CONSULTANT
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'Konsultan Supervisi',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9.5, color: Colors.black),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 9.5, color: cs.onSurface),
                   ),
-                  SizedBox(height: 3),
+                  const SizedBox(height: 3),
                   Text(
                     'CV. TATA SAKA CONSULTANT',
-                    style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w600, color: Colors.black),
+                    style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w600, color: sem.textSecondary),
                   ),
                 ],
               ),
@@ -1694,7 +1749,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Text(
                 instruksiKonsultan.isNotEmpty ? instruksiKonsultan : '-',
-                style: const TextStyle(fontSize: 9.5, color: Colors.black),
+                style: TextStyle(fontSize: 9.5, color: cs.onSurface),
               ),
             ),
             // Kolom paling kanan: TTD Konsultan (Mendukung Multi-Penandatangan)
@@ -1712,12 +1767,19 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     children: [
                       if (idx > 0) ...[
                         const SizedBox(height: 8),
-                        const Divider(height: 1, thickness: 0.5, color: Color(0xFF9CA3AF)),
+                        Divider(height: 1, thickness: 0.5, color: cs.outline),
                         const SizedBox(height: 6),
                       ],
                       if (ttdSig != null && ttdSig.isNotEmpty)
-                        SizedBox(
-                          height: 38,
+                        Container(
+                          height: 44,
+                          margin: const EdgeInsets.only(bottom: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: sem.documentPaper,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: cs.outline, width: 0.8),
+                          ),
                           child: _buildSignatureImagePreview(ttdSig),
                         )
                       else
@@ -1726,10 +1788,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         Text(
                           ttdNama,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 9,
-                            color: Colors.black,
+                            color: cs.onSurface,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -1737,7 +1799,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         Text(
                           ttdJabatan,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 8.5, color: Colors.black),
+                          style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
                         ),
                     ],
                   );
@@ -1773,6 +1835,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildDocPhotoItem(int idx, String foto) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     final isBase64 = foto.startsWith('data:image') || (!foto.startsWith('Foto ') && foto.length > 50);
 
     return InkWell(
@@ -1781,8 +1845,9 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
         width: 140,
         height: 110,
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
-          border: Border.all(color: Colors.black45),
+          color: sem.surfaceVariant,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: cs.outline),
         ),
         clipBehavior: Clip.antiAlias,
         child: isBase64
@@ -1795,11 +1860,11 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     left: 0,
                     right: 0,
                     child: Container(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: sem.documentInk.withValues(alpha: 0.72),
                       padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
                       child: Text(
                         'Foto #${idx + 1}',
-                        style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: sem.documentPaper, fontSize: 8.5, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -1809,13 +1874,13 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.image, size: 36, color: AppColors.primaryBlue),
+                  Icon(Icons.image, size: 36, color: cs.primary),
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
                       foto,
-                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.onSurface),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1832,12 +1897,13 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     BoxFit fit = BoxFit.cover,
     int? cacheWidth,
   }) {
+    final sem = context.semantic;
     return buildCachedImageWidget(
       b64,
       fit: fit,
       cacheWidth: cacheWidth,
-      errorWidget: const Center(
-        child: Icon(Icons.broken_image, size: 28, color: Colors.grey),
+      errorWidget: Center(
+        child: Icon(Icons.broken_image, size: 28, color: sem.textSecondary),
       ),
     );
   }
@@ -1847,90 +1913,107 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1F2937),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Foto Dokumentasi Lapangan #${idx + 1}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                    onPressed: () => Navigator.pop(ctx),
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.75,
-                maxWidth: 650,
-              ),
-              child: isBase64
-                  ? _buildPhotoWidget(foto, fit: BoxFit.contain, cacheWidth: 1200)
-                  : Padding(
-                      padding: const EdgeInsets.all(40),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.image, size: 60, color: Colors.blueGrey),
-                          const SizedBox(height: 12),
-                          Text(foto, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        return Dialog(
+          backgroundColor: cs.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: cs.outline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: sem.surfaceVariant,
+                  border: Border(bottom: BorderSide(color: cs.outline)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Foto Dokumentasi Lapangan #${idx + 1}',
+                      style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
-            ),
-          ],
-        ),
-      ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: cs.onSurface, size: 18),
+                      onPressed: () => Navigator.pop(ctx),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.75,
+                  maxWidth: 650,
+                ),
+                child: isBase64
+                    ? _buildPhotoWidget(foto, fit: BoxFit.contain, cacheWidth: 1200)
+                    : Padding(
+                        padding: const EdgeInsets.all(40),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.image, size: 60, color: sem.textSecondary),
+                            const SizedBox(height: 12),
+                            Text(foto, style: TextStyle(fontWeight: FontWeight.bold, color: cs.onSurface)),
+                          ],
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   // --- SEPARATOR ANTAR HALAMAN FISIK ---
   Widget _buildPageSeparator(String title, int page, int totalPages) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
       child: Row(
         children: [
-          const Expanded(child: Divider(color: Colors.black26, thickness: 1)),
+          Expanded(child: Divider(color: cs.outline, thickness: 1)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: cs.surface,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: cs.outline),
+                boxShadow: isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: sem.documentInk.withValues(alpha: 0.08),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.description, size: 14, color: Color(0xFFF59E0B)),
+                  Icon(Icons.description, size: 14, color: sem.warning),
                   const SizedBox(width: 6),
                   Text(
                     'LEMBAR $page DARI $totalPages : $title',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: cs.onSurface,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -1938,7 +2021,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
               ),
             ),
           ),
-          const Expanded(child: Divider(color: Colors.black26, thickness: 1)),
+          Expanded(child: Divider(color: cs.outline, thickness: 1)),
         ],
       ),
     );
@@ -1951,51 +2034,60 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     required List<String> subLetters,
     required List<List<String>> rows,
   }) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     return Table(
       columnWidths: colWidths,
-      border: TableBorder.all(color: Colors.black, width: 0.8),
+      border: TableBorder.all(color: cs.outline, width: 0.8),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         // Main Headers (Baris 1)
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+          decoration: BoxDecoration(color: sem.surfaceVariant),
           children: headers.map((h) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
             child: Text(
               h,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: Colors.black),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: cs.onSurface),
               textAlign: TextAlign.center,
             ),
           )).toList(),
         ),
         // Sub-letter Row (Baris 2: a, b, c, d...)
         TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
+          decoration: BoxDecoration(color: sem.tableHeader),
           children: subLetters.map((l) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             child: Text(
               l,
-              style: const TextStyle(fontSize: 8, fontStyle: FontStyle.italic, color: Colors.black87),
+              style: TextStyle(fontSize: 8, fontStyle: FontStyle.italic, color: sem.textSecondary),
               textAlign: TextAlign.center,
             ),
           )).toList(),
         ),
         // Data Rows
-        ...rows.map((row) => TableRow(
-          children: row.asMap().entries.map((entry) {
-            final colIdx = entry.key;
-            final text = entry.value;
-            final isCenter = colIdx == 0 || colIdx >= 2;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-              child: Text(
-                text,
-                style: const TextStyle(fontSize: 9.5, color: Colors.black),
-                textAlign: isCenter ? TextAlign.center : TextAlign.left,
-              ),
-            );
-          }).toList(),
-        )),
+        ...rows.asMap().entries.map((rowEntry) {
+          final isStriped = rowEntry.key.isOdd;
+          final row = rowEntry.value;
+          return TableRow(
+            decoration: BoxDecoration(
+              color: isStriped ? sem.tableStripe : cs.surface,
+            ),
+            children: row.asMap().entries.map((entry) {
+              final colIdx = entry.key;
+              final text = entry.value;
+              final isCenter = colIdx == 0 || colIdx >= 2;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                child: Text(
+                  text,
+                  style: TextStyle(fontSize: 9.5, color: cs.onSurface),
+                  textAlign: isCenter ? TextAlign.center : TextAlign.left,
+                ),
+              );
+            }).toList(),
+          );
+        }),
       ],
     );
   }
@@ -2063,30 +2155,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             ['1', '-', '-', '-', '-', '-', '-', '-', '-'],
           ];
 
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black45, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Judul
-          const Center(
+          Center(
             child: Text(
               'REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: Colors.black,
+                color: cs.onSurface,
                 decoration: TextDecoration.underline,
                 letterSpacing: 0.5,
               ),
@@ -2111,18 +2210,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Footer Lembar Rekapitulasi
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Colors.black26),
+          Divider(height: 1, color: cs.outline),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN',
-                style: TextStyle(fontSize: 8.5, color: Colors.black54),
+                style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
               ),
               Text(
                 'Halaman $page dari $totalPages',
-                style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: cs.onSurface),
               ),
             ],
           ),
@@ -2171,30 +2270,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             ['1', '-', '-', '-', '-'],
           ];
 
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black45, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Judul
-          const Center(
+          Center(
             child: Text(
               'REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: Colors.black,
+                color: cs.onSurface,
                 decoration: TextDecoration.underline,
                 letterSpacing: 0.5,
               ),
@@ -2219,18 +2325,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Footer Lembar Rekapitulasi
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Colors.black26),
+          Divider(height: 1, color: cs.outline),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP',
-                style: TextStyle(fontSize: 8.5, color: Colors.black54),
+                style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
               ),
               Text(
                 'Halaman $page dari $totalPages',
-                style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: cs.onSurface),
               ),
             ],
           ),
@@ -2276,30 +2382,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             ['1', '-', '-', '-'],
           ];
 
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black45, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Judul
-          const Center(
+          Center(
             child: Text(
               'REKAPITULASI TONASE ASPAL',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: Colors.black,
+                color: cs.onSurface,
                 decoration: TextDecoration.underline,
                 letterSpacing: 0.5,
               ),
@@ -2324,18 +2437,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Footer Lembar Rekapitulasi
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Colors.black26),
+          Divider(height: 1, color: cs.outline),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'REKAPITULASI TONASE ASPAL',
-                style: TextStyle(fontSize: 8.5, color: Colors.black54),
+                style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
               ),
               Text(
                 'Halaman $page dari $totalPages',
-                style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: cs.onSurface),
               ),
             ],
           ),
@@ -2418,30 +2531,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             ['1', '-', '-', '-', '-', '-', '-', '-', '-'],
           ];
 
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black45, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Judul
-          const Center(
+          Center(
             child: Text(
               'REKAPITULASI PENGIRIMAN & PENGECORAN BETON READY MIX',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: Colors.black,
+                color: cs.onSurface,
                 decoration: TextDecoration.underline,
                 letterSpacing: 0.5,
               ),
@@ -2467,25 +2587,25 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Ringkasan Total Volume Kubikasi
           Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8FAFC),
+            decoration: BoxDecoration(
+              color: sem.tableStripe,
               border: Border(
-                left: BorderSide(color: Colors.black, width: 0.8),
-                right: BorderSide(color: Colors.black, width: 0.8),
-                bottom: BorderSide(color: Colors.black, width: 0.8),
+                left: BorderSide(color: cs.outline, width: 0.8),
+                right: BorderSide(color: cs.outline, width: 0.8),
+                bottom: BorderSide(color: cs.outline, width: 0.8),
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'TOTAL VOLUME PENGECORAN BETON',
-                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: cs.onSurface),
                 ),
                 Text(
                   '$formattedTotal mÂ³',
-                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: cs.onSurface),
                 ),
               ],
             ),
@@ -2493,18 +2613,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Footer Lembar Rekapitulasi
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Colors.black26),
+          Divider(height: 1, color: cs.outline),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'REKAPITULASI PENGECORAN BETON READY MIX',
-                style: TextStyle(fontSize: 8.5, color: Colors.black54),
+                style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
               ),
               Text(
                 'Halaman $page dari $totalPages',
-                style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: cs.onSurface),
               ),
             ],
           ),
@@ -2659,30 +2779,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             List.filled(21, '-'),
           ];
 
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black45, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Judul
-          const Center(
+          Center(
             child: Text(
               'DATA PERJALANAN DT (AMP - LAPANGAN - AMP)',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: Colors.black,
+                color: cs.onSurface,
                 decoration: TextDecoration.underline,
                 letterSpacing: 0.5,
               ),
@@ -2729,58 +2856,65 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
               constraints: const BoxConstraints(minWidth: 1176),
               child: Table(
                 columnWidths: colWidths,
-                border: TableBorder.all(color: Colors.black, width: 0.8),
+                border: TableBorder.all(color: cs.outline, width: 0.8),
                 defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children: [
                   // Baris Header 1: Nama Kolom
                   TableRow(
-                    decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+                    decoration: BoxDecoration(color: sem.surfaceVariant),
                     children: headers.map((h) => Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
                       child: Text(
                         h,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 8.2, color: Colors.black),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8.2, color: cs.onSurface),
                         textAlign: TextAlign.center,
                       ),
                     )).toList(),
                   ),
                   // Baris Header 2: Sub-letter (a s/d u)
                   TableRow(
-                    decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
+                    decoration: BoxDecoration(color: sem.tableHeader),
                     children: subLetters.map((l) => Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                       child: Text(
                         l,
-                        style: const TextStyle(fontSize: 8, fontStyle: FontStyle.italic, color: Colors.black87),
+                        style: TextStyle(fontSize: 8, fontStyle: FontStyle.italic, color: sem.textSecondary),
                         textAlign: TextAlign.center,
                       ),
                     )).toList(),
                   ),
                   // Data Rows
-                  ...tableRows.map((row) => TableRow(
-                    children: row.asMap().entries.map((entry) {
-                      final text = entry.value;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                        child: Text(
-                          text,
-                          style: const TextStyle(fontSize: 8.5, color: Colors.black),
-                          textAlign: TextAlign.center,
-                        ),
-                      );
-                    }).toList(),
-                  )),
+                  ...tableRows.asMap().entries.map((rowEntry) {
+                    final isStriped = rowEntry.key.isOdd;
+                    final row = rowEntry.value;
+                    return TableRow(
+                      decoration: BoxDecoration(
+                        color: isStriped ? sem.tableStripe : cs.surface,
+                      ),
+                      children: row.asMap().entries.map((entry) {
+                        final text = entry.value;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                          child: Text(
+                            text,
+                            style: TextStyle(fontSize: 8.5, color: cs.onSurface),
+                            textAlign: TextAlign.center,
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  }),
                   // Summary Total Row
                   TableRow(
-                    decoration: const BoxDecoration(color: Color(0xFFE2E8F0)),
+                    decoration: BoxDecoration(color: sem.tableHeader),
                     children: [
                       ...List.generate(20, (cIdx) {
                         if (cIdx == 0) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
                             child: Text(
                               'JUMLAH',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: Colors.black),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: cs.onSurface),
                               textAlign: TextAlign.center,
                             ),
                           );
@@ -2791,7 +2925,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
                         child: Text(
                           PlatNomorUtil.formatDecimal(totalTonase, fractionDigits: 2),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: Colors.black),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8.5, color: cs.onSurface),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -2804,18 +2938,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Footer Lembar Rekapitulasi
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Colors.black26),
+          Divider(height: 1, color: cs.outline),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'DATA PERJALANAN DT (AMP - LAPANGAN - AMP)',
-                style: TextStyle(fontSize: 8.5, color: Colors.black54),
+                style: TextStyle(fontSize: 8.5, color: sem.textSecondary),
               ),
               Text(
                 'Halaman $page dari $totalPages',
-                style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: cs.onSurface),
               ),
             ],
           ),
@@ -2826,6 +2960,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     ContractProvider? contractProvider;
     try {
       contractProvider = Provider.of<ContractProvider>(context);
@@ -2865,22 +3001,27 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
       if (liveContract.kegiatans.length > 1)
         PopupMenuButton<int>(
           tooltip: 'Ganti Kegiatan',
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          color: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           icon: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: isDesktop ? AppColors.slateDark : AppColors.slateLighter,
+              color: colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.swap_horiz, color: isDesktop ? Colors.white : AppColors.primaryBlue, size: 18),
+                Icon(Icons.swap_horiz, color: colorScheme.primary, size: 18),
                 const SizedBox(width: 4),
                 Text(
                   'Kegiatan',
                   style: TextStyle(
-                    color: isDesktop ? Colors.white : AppColors.primaryBlue,
+                    color: colorScheme.primary,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -2893,30 +3034,35 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
               _currentKegiatanIndex = idx;
             });
           },
-          itemBuilder: (ctx) => liveContract.kegiatans.asMap().entries.map((e) {
-            return PopupMenuItem<int>(
-              value: e.key,
-              child: Row(
-                children: [
-                  Icon(
-                    e.key == _currentKegiatanIndex ? Icons.check_circle : Icons.circle_outlined,
-                    color: e.key == _currentKegiatanIndex ? AppColors.primaryBlue : AppColors.textLight,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      e.value['namaKegiatan'] ?? 'Kegiatan ${e.key + 1}',
-                      style: TextStyle(
-                        fontWeight: e.key == _currentKegiatanIndex ? FontWeight.bold : FontWeight.normal,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+          itemBuilder: (ctx) {
+            final menuCs = ctx.colorScheme;
+            final menuSem = ctx.semantic;
+            return liveContract.kegiatans.asMap().entries.map((e) {
+              return PopupMenuItem<int>(
+                value: e.key,
+                child: Row(
+                  children: [
+                    Icon(
+                      e.key == _currentKegiatanIndex ? Icons.check_circle : Icons.circle_outlined,
+                      color: e.key == _currentKegiatanIndex ? menuCs.primary : menuSem.textSecondary,
+                      size: 18,
                     ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        e.value['namaKegiatan'] ?? 'Kegiatan ${e.key + 1}',
+                        style: TextStyle(
+                          fontWeight: e.key == _currentKegiatanIndex ? FontWeight.bold : FontWeight.normal,
+                          color: menuCs.onSurface,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList();
+          },
         ),
       const SizedBox(width: 8),
     ];
@@ -2926,7 +3072,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
         children: [
           // Header Card (Kegiatan & Kontrak Info)
           Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border(bottom: BorderSide(color: colorScheme.outline)),
+            ),
             padding: const EdgeInsets.all(20),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2935,10 +3084,11 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: AppColors.slateLighter,
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colorScheme.outline),
                   ),
-                  child: const Icon(Icons.work_outline, color: AppColors.primaryBlue, size: 28),
+                  child: Icon(Icons.work_outline, color: colorScheme.primary, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -2947,10 +3097,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     children: [
                       Text(
                         namaKegiatan,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -2958,12 +3108,12 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.description_outlined, size: 14, color: AppColors.textLight),
+                          Icon(Icons.description_outlined, size: 14, color: semantic.textSecondary),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               liveContract.namaKontrak,
-                              style: const TextStyle(color: AppColors.textLight, fontSize: 13),
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 13),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -2977,18 +3127,18 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F4EA),
+                              color: semantic.successContainer,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.circle, size: 7, color: AppColors.successGreen),
+                                Icon(Icons.circle, size: 7, color: semantic.success),
                                 const SizedBox(width: 4),
                                 Text(
                                   liveContract.status == 'Selesai' ? 'Selesai' : 'Progres',
-                                  style: const TextStyle(
-                                    color: AppColors.successGreen,
+                                  style: TextStyle(
+                                    color: semantic.success,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -2999,19 +3149,19 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: semantic.accentContainer,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                              border: Border.all(color: semantic.accent.withValues(alpha: 0.35)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.trending_up, size: 12, color: AppColors.primaryBlue),
+                                Icon(Icons.trending_up, size: 12, color: semantic.accent),
                                 const SizedBox(width: 4),
                                 Text(
                                   'Progres: ${kegProgress.toStringAsFixed(2)}%',
-                                  style: const TextStyle(
-                                    color: AppColors.primaryBlue,
+                                  style: TextStyle(
+                                    color: semantic.accent,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -3023,19 +3173,19 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: AppColors.inputBackground,
+                                color: semantic.surfaceVariant,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.location_on_outlined, size: 12, color: AppColors.textLight),
+                                  Icon(Icons.location_on_outlined, size: 12, color: semantic.textSecondary),
                                   const SizedBox(width: 4),
                                   ConstrainedBox(
                                     constraints: const BoxConstraints(maxWidth: 140),
                                     child: Text(
                                       lokasi,
-                                      style: const TextStyle(color: AppColors.textLight, fontSize: 11),
+                                      style: TextStyle(color: semantic.textSecondary, fontSize: 11),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -3047,19 +3197,19 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: AppColors.inputBackground,
+                                color: semantic.surfaceVariant,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.person_outline, size: 12, color: AppColors.textLight),
+                                  Icon(Icons.person_outline, size: 12, color: semantic.textSecondary),
                                   const SizedBox(width: 4),
                                   ConstrainedBox(
                                     constraints: const BoxConstraints(maxWidth: 140),
                                     child: Text(
                                       kontraktor,
-                                      style: const TextStyle(color: AppColors.textLight, fontSize: 11),
+                                      style: TextStyle(color: semantic.textSecondary, fontSize: 11),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -3078,7 +3228,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
           // Calendar Section with Week navigation & Green Dots for reports
           Container(
-              color: Colors.white,
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border(bottom: BorderSide(color: colorScheme.outline)),
+              ),
               padding: const EdgeInsets.only(top: 16, bottom: 16),
               child: GestureDetector(
                 onHorizontalDragEnd: (details) {
@@ -3099,7 +3252,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.chevron_left, color: AppColors.textDark, size: 28),
+                            icon: Icon(Icons.chevron_left, color: colorScheme.onSurface, size: 28),
                             splashRadius: 22,
                             tooltip: 'Minggu Sebelumnya',
                             onPressed: _goToPreviousWeek,
@@ -3130,14 +3283,14 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                                     children: [
                                       Text(
                                         '${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: AppColors.textDark,
+                                          color: colorScheme.onSurface,
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Icon(Icons.arrow_drop_down, color: AppColors.primaryBlue),
+                                      Icon(Icons.arrow_drop_down, color: colorScheme.primary),
                                     ],
                                   ),
                                 ),
@@ -3145,7 +3298,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.chevron_right, color: AppColors.textDark, size: 28),
+                            icon: Icon(Icons.chevron_right, color: colorScheme.onSurface, size: 28),
                             splashRadius: 22,
                             tooltip: 'Minggu Selanjutnya',
                             onPressed: _goToNextWeek,
@@ -3180,10 +3333,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                   Expanded(
                     child: Text(
                       '${_namaHariPanjang[_selectedDate.weekday - 1]}, ${_selectedDate.day.toString().padLeft(2, '0')} ${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textDark,
+                        color: colorScheme.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -3193,10 +3346,10 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     const SizedBox(width: 8),
                     Text(
                       '${reportsOnSelectedDate.length} Laporan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
+                        color: colorScheme.primary,
                       ),
                     ),
                   ],
@@ -3225,13 +3378,13 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                             Icon(
                               Icons.calendar_today_outlined,
                               size: 56,
-                              color: AppColors.textLight.withValues(alpha: 0.5),
+                              color: semantic.textSecondary.withValues(alpha: 0.5),
                             ),
                             const SizedBox(height: 14),
-                            const Text(
+                            Text(
                               'Tidak ada laporan pada hari ini',
                               style: TextStyle(
-                                color: AppColors.textLight,
+                                color: semantic.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -3256,8 +3409,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                                 icon: const Icon(Icons.add, size: 18),
                                 label: const Text('Buat Laporan untuk Hari Ini'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryBlue,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: colorScheme.primary,
+                                  foregroundColor: colorScheme.onPrimary,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                                 ),
@@ -3283,18 +3436,19 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/laporan/data'),
         ),
-        title: const Text(
+        title: Text(
           'Laporan Harian',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -3307,6 +3461,9 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildDayItem(String dayName, DateTime date) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
     final bool isSelected = _isSameDay(date, _selectedDate);
     final bool hasReport = _hasReportOnDate(date);
 
@@ -3323,7 +3480,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             dayName,
             style: TextStyle(
               fontSize: 12,
-              color: isSelected ? AppColors.primaryBlue : AppColors.textLight,
+              color: isSelected ? cs.primary : sem.textSecondary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
           ),
@@ -3332,7 +3489,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primaryBlue : Colors.transparent,
+              color: isSelected ? cs.primary : Colors.transparent,
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -3341,7 +3498,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : AppColors.textDark,
+                  color: isSelected ? cs.onPrimary : cs.onSurface,
                 ),
               ),
             ),
@@ -3352,17 +3509,17 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             width: 7,
             height: 7,
             decoration: BoxDecoration(
-              color: hasReport ? const Color(0xFF10B981) : Colors.transparent,
+              color: hasReport ? sem.success : Colors.transparent,
               shape: BoxShape.circle,
-              boxShadow: hasReport
+              boxShadow: (hasReport && !isDark)
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF10B981).withOpacity(0.5),
+                        color: sem.success.withValues(alpha: 0.5),
                         blurRadius: 4,
                         offset: const Offset(0, 1),
                       ),
                     ]
-                  : null,
+                  : const [],
             ),
           ),
         ],
@@ -3371,19 +3528,24 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildReportItem(Map<String, dynamic> report, int index, {bool isKonsultan = true}) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    final isDark = context.isDarkMode;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: cs.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: sem.documentInk.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3392,19 +3554,20 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.blueLight.withOpacity(0.2),
+              color: sem.surfaceVariant,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+              border: Border(bottom: BorderSide(color: cs.outline)),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cs.surface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.primaryBlue.withOpacity(0.2)),
+                    border: Border.all(color: cs.outline),
                   ),
-                  child: const Icon(Icons.description, color: AppColors.primaryBlue, size: 24),
+                  child: Icon(Icons.description, color: cs.primary, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -3413,31 +3576,31 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Laporan Pengawasan Harian',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
-                                color: AppColors.textDark,
+                                color: cs.onSurface,
                               ),
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F4EA),
+                              color: sem.successContainer,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.check_circle, size: 10, color: AppColors.successGreen),
+                                Icon(Icons.check_circle, size: 10, color: sem.success),
                                 const SizedBox(width: 4),
                                 Text(
                                   report['status'] ?? 'Terverifikasi',
-                                  style: const TextStyle(
-                                    color: AppColors.successGreen,
+                                  style: TextStyle(
+                                    color: sem.success,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -3450,7 +3613,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '${report['tanggalFormatted'] ?? report['tanggal']} â€¢ ${report['auditor'] ?? 'CV. Tata Saka'}',
-                        style: const TextStyle(color: AppColors.textLight, fontSize: 12),
+                        style: TextStyle(color: sem.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
@@ -3483,25 +3646,25 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text('Temuan Lapangan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textDark)),
+                Text('Temuan Lapangan:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: cs.onSurface)),
                 const SizedBox(height: 4),
                 Text(
                   report['temuan'] ?? '-',
-                  style: const TextStyle(color: AppColors.textDark, fontSize: 13, height: 1.4),
+                  style: TextStyle(color: cs.onSurface, fontSize: 13, height: 1.4),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 10),
-                const Text('Instruksi kepada Kontraktor:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textDark)),
+                Text('Instruksi kepada Kontraktor:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: cs.onSurface)),
                 const SizedBox(height: 4),
                 Text(
                   report['instruksi'] ?? '-',
-                  style: const TextStyle(color: AppColors.textDark, fontSize: 13, height: 1.4),
+                  style: TextStyle(color: cs.onSurface, fontSize: 13, height: 1.4),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 16),
-                const Divider(height: 1),
+                Divider(height: 1, color: cs.outline),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -3511,8 +3674,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                         icon: const Icon(Icons.remove_red_eye_outlined, size: 16),
                         label: const Text('Buka & Lihat Dokumen Laporan'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryBlue,
-                          side: const BorderSide(color: AppColors.primaryBlue),
+                          foregroundColor: cs.primary,
+                          side: BorderSide(color: cs.primary),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -3521,12 +3684,12 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     if (isKonsultan) ...[
                       const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue, size: 20),
+                        icon: Icon(Icons.edit_outlined, color: cs.primary, size: 20),
                         tooltip: 'Edit Laporan',
                         onPressed: () => _editReport(report),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                        icon: Icon(Icons.delete_outline, color: sem.danger, size: 20),
                         tooltip: 'Hapus Laporan',
                         onPressed: () => _confirmDeleteReport(report['id']),
                       ),
@@ -3542,22 +3705,24 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   }
 
   Widget _buildReportChip(IconData icon, String label) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.inputBackground,
+        color: sem.surfaceVariant,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.primaryBlue),
+          Icon(icon, size: 13, color: cs.primary),
           const SizedBox(width: 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
             child: Text(
               label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textDark),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

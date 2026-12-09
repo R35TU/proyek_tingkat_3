@@ -19,7 +19,7 @@ import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/services/storage_service.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'package:tata_saka_app/utils/plat_nomor_util.dart';
@@ -713,21 +713,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     required Color textColor,
     bool isBold = false,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+        border: Border.all(color: colorScheme.outline, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 9.5,
-              color: Color(0xFF64748B),
+              color: semantic.textSecondary,
               fontWeight: FontWeight.w500,
             ),
             maxLines: 1,
@@ -1186,18 +1188,6 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       firstDate: firstDate,
       lastDate: lastDate,
       locale: const Locale('id', 'ID'),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.navySlate,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textDark,
-            ),
-          ),
-          child: child ?? const SizedBox(),
-        );
-      },
     );
     if (picked != null) {
       setState(() {
@@ -1288,36 +1278,50 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       final curStr = WeeklyReportModel.formatIndonesianDate(_selectedDate);
       showDialog(
         context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Row(
-            children: const [
-              Icon(Icons.block, color: Color(0xFFDC2626), size: 28),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Tanggal di Luar Periode',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        builder: (ctx) {
+          final cs = ctx.colorScheme;
+          final sem = ctx.semantic;
+          return AlertDialog(
+            backgroundColor: cs.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: cs.outline),
+            ),
+            title: Row(
+              children: [
+                Icon(Icons.block, color: sem.danger, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Tanggal di Luar Periode',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              'Tanggal laporan ($curStr) tidak boleh lebih awal dari tanggal mulai pelaksanaan kegiatan ($startStr).\n\nSilakan sesuaikan tanggal laporan dalam rentang periode kontrak kegiatan.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: sem.textSecondary,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  'Tutup',
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
-          ),
-          content: Text(
-            'Tanggal laporan ($curStr) tidak boleh lebih awal dari tanggal mulai pelaksanaan kegiatan ($startStr).\n\nSilakan sesuaikan tanggal laporan dalam rentang periode kontrak kegiatan.',
-            style: const TextStyle(fontSize: 13, height: 1.5),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text(
-                'Tutup',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       );
       return;
     }
@@ -1328,36 +1332,50 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       final curStr = WeeklyReportModel.formatIndonesianDate(_selectedDate);
       showDialog(
         context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Row(
-            children: const [
-              Icon(Icons.block, color: Color(0xFFDC2626), size: 28),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Tanggal di Luar Periode',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        builder: (ctx) {
+          final cs = ctx.colorScheme;
+          final sem = ctx.semantic;
+          return AlertDialog(
+            backgroundColor: cs.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: cs.outline),
+            ),
+            title: Row(
+              children: [
+                Icon(Icons.block, color: sem.danger, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Tanggal di Luar Periode',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              'Tanggal laporan ($curStr) tidak boleh melewati tanggal akhir pelaksanaan kegiatan ($endStr).\n\nSilakan sesuaikan tanggal laporan dalam rentang periode kontrak kegiatan.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: sem.textSecondary,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  'Tutup',
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
-          ),
-          content: Text(
-            'Tanggal laporan ($curStr) tidak boleh melewati tanggal akhir pelaksanaan kegiatan ($endStr).\n\nSilakan sesuaikan tanggal laporan dalam rentang periode kontrak kegiatan.',
-            style: const TextStyle(fontSize: 13, height: 1.5),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text(
-                'Tutup',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       );
       return;
     }
@@ -1412,103 +1430,113 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           final lebih = akumulasi - targetVol;
           showDialog(
             context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              title: Row(
-                children: const [
-                  Icon(Icons.block, color: Color(0xFFDC2626), size: 28),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Penyimpanan Dikunci',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+            builder: (ctx) {
+              final cs = ctx.colorScheme;
+              final sem = ctx.semantic;
+              return AlertDialog(
+                backgroundColor: cs.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: cs.outline),
+                ),
+                title: Row(
+                  children: [
+                    Icon(Icons.block, color: sem.danger, size: 28),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Penyimpanan Dikunci',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: cs.onSurface,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Volume pekerjaan "$jenisPek" melebihi batas kuantitas kontrak/CCO.',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF1F2937),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF2F2),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFFCA5A5)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '• Target Kontrak/CCO: ${_formatNumber(targetVol)} $satuan',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '• Realisasi Sebelumnya: ${_formatNumber(sudahDikerjakan)} $satuan',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        Text(
-                          '• Sisa Kontrak: ${_formatNumber(sisa > 0 ? sisa : 0)} $satuan',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF047857),
-                          ),
-                        ),
-                        Text(
-                          '• Input Hari Ini: ${_formatNumber(inputVol)} $satuan',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        const Divider(height: 16),
-                        Text(
-                          '• Akumulasi: ${_formatNumber(akumulasi)} $satuan (Lebih +${_formatNumber(lebih)} $satuan)',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFDC2626),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Sesuai ketentuan, penambahan volume harus melalui Addendum CCO terlebih dahulu.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF4B5563),
-                    ),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
-                    'Tutup & Perbaiki Volume',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Volume pekerjaan "$jenisPek" melebihi batas kuantitas kontrak/CCO.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: sem.dangerContainer,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: sem.danger.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '• Target Kontrak/CCO: ${_formatNumber(targetVol)} $satuan',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '• Realisasi Sebelumnya: ${_formatNumber(sudahDikerjakan)} $satuan',
+                            style: TextStyle(fontSize: 12, color: cs.onSurface),
+                          ),
+                          Text(
+                            '• Sisa Kontrak: ${_formatNumber(sisa > 0 ? sisa : 0)} $satuan',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: sem.success,
+                            ),
+                          ),
+                          Text(
+                            '• Input Hari Ini: ${_formatNumber(inputVol)} $satuan',
+                            style: TextStyle(fontSize: 12, color: cs.onSurface),
+                          ),
+                          Divider(height: 16, color: cs.outline),
+                          Text(
+                            '• Akumulasi: ${_formatNumber(akumulasi)} $satuan (Lebih +${_formatNumber(lebih)} $satuan)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: sem.danger,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Sesuai ketentuan, penambahan volume harus melalui Addendum CCO terlebih dahulu.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                        color: sem.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text(
+                      'Tutup & Perbaiki Volume',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              );
+            },
           );
           return;
         }
@@ -1990,14 +2018,16 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       );
     } catch (_) {}
 
+    final sem = context.semantic;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           isEdit
               ? 'Buku Harian Standar ($dateFormatted) berhasil diperbarui!'
               : 'Buku Harian Standar ($dateFormatted) berhasil disimpan!',
+          style: TextStyle(color: sem.onSuccess),
         ),
-        backgroundColor: AppColors.successGreen,
+        backgroundColor: sem.success,
       ),
     );
 
@@ -2010,6 +2040,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     // Role Dinas: hanya pemantau (null-safe — provider bisa tak tersedia di test).
     bool _isDinasHere = false;
     try {
@@ -2019,12 +2051,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     }
     if (_isDinasHere) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: colorScheme.surface,
           elevation: 0,
+          surfaceTintColor: Colors.transparent,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
             onPressed: () => Navigator.pop(context),
           ),
         ),
@@ -2032,24 +2065,24 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.visibility_outlined,
-                  color: AppColors.textLight, size: 56),
+              Icon(Icons.visibility_outlined,
+                  color: semantic.textSecondary, size: 56),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Akses Dibatasi',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textDark),
+                    color: colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
                   'Role Dinas bersifat pemantau. Pembuatan dan pengeditan '
                   'laporan hanya dapat dilakukan oleh Konsultan.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.5, color: AppColors.textLight),
+                  style: TextStyle(fontSize: 13.5, color: semantic.textSecondary),
                 ),
               ),
               const SizedBox(height: 20),
@@ -2058,8 +2091,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Kembali'),
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white),
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary),
               ),
             ],
           ),
@@ -2111,7 +2144,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       child: TextButton(
         onPressed: _simpanLaporan,
         style: TextButton.styleFrom(
-          backgroundColor: isDesktop ? AppColors.primaryBlue : const Color(0xFF1F2937),
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
           padding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 8,
@@ -2120,11 +2154,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             borderRadius: BorderRadius.circular(8),
           ),
         ),
-        child: const Text(
+        child: Text(
           'Simpan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: colorScheme.onPrimary,
             fontSize: 13,
           ),
         ),
@@ -2187,7 +2221,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               child: ElevatedButton(
                 onPressed: _simpanLaporan,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1F2937),
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -2197,10 +2232,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   widget.editReport != null
                       ? 'Perbarui Buku Harian Standar'
                       : 'Simpan Buku Harian Standar',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: colorScheme.onPrimary,
                   ),
                 ),
               ),
@@ -2225,19 +2260,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/laporan'),
         ),
         title: Text(
           pageTitle,
-          style: const TextStyle(
-            color: Color(0xFF111827),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -2254,6 +2289,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     String lokasi,
     String sumberDana,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'Hari / Tanggal Pengawasan',
       children: [
@@ -2263,21 +2300,21 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Tanggal Pelaksanaan',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF6B7280),
+                      color: semantic.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     dateFormatted,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -2286,7 +2323,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             OutlinedButton(
               onPressed: _pickDate,
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFD1D5DB)),
+                side: BorderSide(color: colorScheme.outline),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -2294,12 +2331,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   horizontal: 14,
                   vertical: 8,
                 ),
-                backgroundColor: const Color(0xFFF9FAFB),
+                backgroundColor: semantic.surfaceVariant,
               ),
-              child: const Text(
+              child: Text(
                 'Ubah Tanggal',
                 style: TextStyle(
-                  color: Color(0xFF374151),
+                  color: colorScheme.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -2312,24 +2349,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFEFF6FF),
+              color: semantic.accentContainer,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFBFDBFE)),
+              border: Border.all(
+                color: semantic.accent.withValues(alpha: 0.35),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline,
                   size: 14,
-                  color: Color(0xFF1D4ED8),
+                  color: semantic.accent,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Periode Pelaksanaan Kegiatan: ${_kegiatanStartDate != null ? WeeklyReportModel.formatIndonesianDate(_kegiatanStartDate!) : '-'} s/d ${_kegiatanEndDate != null ? WeeklyReportModel.formatIndonesianDate(_kegiatanEndDate!) : '-'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF1E40AF),
+                      color: semantic.accent,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2348,16 +2387,18 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     String lokasi,
     String sumberDana,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'Pilih Kontrak & Kegiatan',
       children: [
         // Dropdown Kontrak
-        const Text(
+        Text(
           'Kontrak *',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: colorScheme.onSurface,
             letterSpacing: 0.3,
           ),
         ),
@@ -2367,6 +2408,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               ? _selectedContract
               : null,
           isExpanded: true,
+          dropdownColor: colorScheme.surface,
+          iconEnabledColor: semantic.textSecondary,
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
           decoration: _cleanInputDec('Pilih Kontrak'),
           items: contracts
               .map(
@@ -2375,7 +2419,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   child: Text(
                     c.namaKontrak,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
                   ),
                 ),
               )
@@ -2393,12 +2437,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         const SizedBox(height: 14),
 
         // Dropdown Kegiatan
-        const Text(
+        Text(
           'Kegiatan *',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: colorScheme.onSurface,
             letterSpacing: 0.3,
           ),
         ),
@@ -2408,13 +2452,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
-            child: const Text(
+            child: Text(
               'Belum ada kegiatan pada kontrak ini.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 12, color: semantic.textSecondary),
             ),
           )
         else
@@ -2426,6 +2470,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 ? _selectedKegiatanIndex
                 : 0,
             isExpanded: true,
+            dropdownColor: colorScheme.surface,
+            iconEnabledColor: semantic.textSecondary,
+            style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
             decoration: _cleanInputDec('Pilih Kegiatan'),
             items: _selectedContract!.kegiatans.asMap().entries.map((entry) {
               final k = entry.value;
@@ -2434,7 +2481,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 child: Text(
                   k['namaKegiatan'] ?? 'Kegiatan ${entry.key + 1}',
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
+                  style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
                 ),
               );
             }).toList(),
@@ -2452,9 +2499,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: semantic.surfaceVariant,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            border: Border.all(color: colorScheme.outline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2520,6 +2567,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 3. A - D. PEKERJAAN & SUMBER DAYA (MATERIAL, ALAT, PERSONIL) ───
   Widget _buildSectionA_Pekerjaan() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final rkkFlatItems = _getRkkFlatItems();
 
     return _buildCard(
@@ -2541,9 +2590,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           return Container(
             margin: const EdgeInsets.only(bottom: 18),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE5E7EB), width: 1.2),
+              border: Border.all(color: colorScheme.outline, width: 1.2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2554,10 +2603,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     horizontal: 14,
                     vertical: 10,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.vertical(
+                  decoration: BoxDecoration(
+                    color: semantic.tableStripe,
+                    borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(11),
+                    ),
+                    border: Border(
+                      bottom: BorderSide(color: colorScheme.outline),
                     ),
                   ),
                   child: Row(
@@ -2568,13 +2620,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1F2937),
+                          color: colorScheme.primary,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           'Pekerjaan #${pIdx + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: colorScheme.onPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -2583,9 +2635,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                       const Spacer(),
                       if (_pekerjaanList.length > 1)
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline,
-                            color: Color(0xFFDC2626),
+                            color: semantic.danger,
                             size: 20,
                           ),
                           tooltip: 'Hapus Pekerjaan #${pIdx + 1}',
@@ -2606,12 +2658,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Sub-Header A. PEKERJAAN
-                      const Text(
+                      Text(
                         'A. PEKERJAAN',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F2937),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -2620,12 +2672,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                       if (rkkFlatItems.isNotEmpty) ...[
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               'Pilih dari RKK Kontrak *',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primaryBlue,
+                                color: colorScheme.primary,
                               ),
                             ),
                             const Spacer(),
@@ -2637,19 +2689,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.slateLighter,
+                                  color: colorScheme.primaryContainer,
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                    color: AppColors.border,
+                                    color: colorScheme.outline,
                                     width: 0.6,
                                   ),
                                 ),
                                 child: Text(
                                   'Satuan: ${p['satuan']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.navySlate,
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                               ),
@@ -2682,6 +2734,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           ? jenisPekCtrl.text
                                           : null)),
                           isExpanded: true,
+                          dropdownColor: colorScheme.surface,
+                          iconEnabledColor: semantic.textSecondary,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: colorScheme.onSurface,
+                          ),
                           decoration: _cleanInputDec(
                             'Pilih item pekerjaan dari daftar RKK',
                           ),
@@ -2692,9 +2751,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                 child: Text(
                                   item['uraian'] as String,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                               );
@@ -2711,9 +2771,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                 child: Text(
                                   jenisPekCtrl.text,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                               ),
@@ -2767,19 +2828,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
+                                    color: colorScheme.surface,
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                      color: const Color(0xFFCBD5E1),
+                                      color: colorScheme.outline,
                                       width: 0.8,
                                     ),
                                   ),
                                   child: Text(
                                     'Mata Pembayaran: ${p['noMataPembayaran']}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF475569),
+                                      color: semantic.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -2791,19 +2852,20 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEFF6FF),
+                                    color: semantic.accentContainer,
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                      color: const Color(0xFFBFDBFE),
+                                      color: semantic.accent
+                                          .withValues(alpha: 0.35),
                                       width: 0.8,
                                     ),
                                   ),
                                   child: Text(
                                     'Satuan: ${p['satuan']}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1D4ED8),
+                                      color: semantic.accent,
                                     ),
                                   ),
                                 ),
@@ -2903,13 +2965,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: isOver
-                                    ? const Color(0xFFFEF2F2)
-                                    : const Color(0xFFF8FAFC),
+                                    ? semantic.dangerContainer
+                                    : semantic.tableStripe,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isOver
-                                      ? const Color(0xFFF87171)
-                                      : const Color(0xFFE2E8F0),
+                                      ? semantic.danger
+                                      : colorScheme.outline,
                                   width: isOver ? 1.2 : 1.0,
                                 ),
                               ),
@@ -2926,8 +2988,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
                                           color: isOver
-                                              ? const Color(0xFFB91C1C)
-                                              : const Color(0xFF334155),
+                                              ? semantic.danger
+                                              : colorScheme.onSurface,
                                         ),
                                       ),
                                       Text(
@@ -2936,8 +2998,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           fontSize: 12,
                                           fontWeight: FontWeight.w800,
                                           color: isOver
-                                              ? const Color(0xFFDC2626)
-                                              : const Color(0xFF0F766E),
+                                              ? semantic.danger
+                                              : semantic.success,
                                         ),
                                       ),
                                     ],
@@ -2952,11 +3014,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                               1.0,
                                             )
                                           : 0.0,
-                                      backgroundColor: const Color(0xFFE2E8F0),
+                                      backgroundColor: semantic.surfaceVariant,
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         isOver
-                                            ? const Color(0xFFDC2626)
-                                            : const Color(0xFF10B981),
+                                            ? semantic.danger
+                                            : semantic.success,
                                       ),
                                       minHeight: 6,
                                     ),
@@ -2969,7 +3031,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           label: 'Target Kontrak',
                                           value:
                                               '${_formatNumber(targetVol)} $satuan',
-                                          textColor: const Color(0xFF1E293B),
+                                          textColor: colorScheme.onSurface,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -2978,7 +3040,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           label: 'Sudah Dikerjakan',
                                           value:
                                               '${_formatNumber(sudahDikerjakan)} $satuan',
-                                          textColor: const Color(0xFF475569),
+                                          textColor: semantic.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -2991,7 +3053,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           label: 'Sisa Target',
                                           value:
                                               '${_formatNumber(sisaSebelumHariIni > 0 ? sisaSebelumHariIni : 0)} $satuan',
-                                          textColor: const Color(0xFF0D9488),
+                                          textColor: semantic.success,
                                           isBold: true,
                                         ),
                                       ),
@@ -3002,8 +3064,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                           value:
                                               '${_formatNumber(akumulasiTotal)} $satuan',
                                           textColor: isOver
-                                              ? const Color(0xFFDC2626)
-                                              : const Color(0xFF1E293B),
+                                              ? semantic.danger
+                                              : colorScheme.onSurface,
                                           isBold: true,
                                         ),
                                       ),
@@ -3017,17 +3079,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                         vertical: 8,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFEE2E2),
+                                        color: semantic.danger
+                                            .withValues(alpha: 0.14),
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: const Color(0xFFFCA5A5),
+                                          color: semantic.danger
+                                              .withValues(alpha: 0.5),
                                         ),
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.error_outline,
-                                            color: Color(0xFFDC2626),
+                                            color: semantic.danger,
                                             size: 16,
                                           ),
                                           const SizedBox(width: 8),
@@ -3035,10 +3099,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                             child: Text(
                                               '⛔ Melebihi target kontrak sebesar +${_formatNumber(akumulasiTotal - targetVol)} $satuan. '
                                               'Penyimpanan dikunci sebelum Addendum CCO diterbitkan.',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
-                                                color: Color(0xFF991B1B),
+                                                color: semantic.danger,
                                                 height: 1.2,
                                               ),
                                             ),
@@ -3074,27 +3138,27 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                      Divider(height: 1, color: colorScheme.outline),
                       const SizedBox(height: 14),
 
                       // Sub-Header B. MATERIAL DIGUNAKAN
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'B. MATERIAL DIGUNAKAN',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Text(
                             '${materials.length} Bahan',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                             ),
                           ),
                         ],
@@ -3105,15 +3169,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: colorScheme.surface,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Tidak ada material digunakan untuk pekerjaan ini (opsional).',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -3165,27 +3229,27 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         () => _addMaterialToPekerjaan(pIdx),
                       ),
                       const SizedBox(height: 16),
-                      const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                      Divider(height: 1, color: colorScheme.outline),
                       const SizedBox(height: 14),
 
                       // Sub-Header C. JENIS PERALATAN YANG DIGUNAKAN
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'C. JENIS PERALATAN YANG DIGUNAKAN',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Text(
                             '${peralatans.length} Alat',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                             ),
                           ),
                         ],
@@ -3196,15 +3260,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: colorScheme.surface,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Tidak ada peralatan khusus yang digunakan (opsional).',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -3261,27 +3325,27 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         () => _addPeralatanToPekerjaan(pIdx),
                       ),
                       const SizedBox(height: 16),
-                      const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                      Divider(height: 1, color: colorScheme.outline),
                       const SizedBox(height: 14),
 
                       // Sub-Header D. PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'D. PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Text(
                             '${personils.length} Personil',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                             ),
                           ),
                         ],
@@ -3292,15 +3356,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: colorScheme.surface,
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Tidak ada personil spesifik (opsional).',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF6B7280),
+                              color: semantic.textSecondary,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -3380,30 +3444,30 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                                 vertical: 2.5,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFFEF3C7),
+                                                color: semantic.warningContainer,
                                                 borderRadius:
                                                     BorderRadius.circular(4),
                                                 border: Border.all(
-                                                  color:
-                                                      const Color(0xFFFDE68A),
+                                                  color: semantic.warning
+                                                      .withValues(alpha: 0.45),
                                                   width: 0.8,
                                                 ),
                                               ),
-                                              child: const Text(
+                                              child: Text(
                                                 'Khusus',
                                                 style: TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFFB45309),
+                                                  color: semantic.warning,
                                                 ),
                                               ),
                                             ),
                                             if (hasPekLokasi) ...[
                                               const SizedBox(width: 4),
-                                              const Icon(
+                                              Icon(
                                                 Icons.sync_rounded,
                                                 size: 15,
-                                                color: Color(0xFFB45309),
+                                                color: semantic.warning,
                                               ),
                                             ],
                                           ],
@@ -3430,30 +3494,30 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                                               vertical: 2.5,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFECFDF5),
+                                              color: semantic.successContainer,
                                               borderRadius:
                                                   BorderRadius.circular(4),
                                               border: Border.all(
-                                                color:
-                                                    const Color(0xFFA7F3D0),
+                                                color: semantic.success
+                                                    .withValues(alpha: 0.45),
                                                 width: 0.8,
                                               ),
                                             ),
-                                            child: const Row(
+                                            child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 Icon(
                                                   Icons.link_rounded,
                                                   size: 12,
-                                                  color: Color(0xFF059669),
+                                                  color: semantic.success,
                                                 ),
-                                                SizedBox(width: 3),
+                                                const SizedBox(width: 3),
                                                 Text(
                                                   'Auto',
                                                   style: TextStyle(
                                                     fontSize: 10,
                                                     fontWeight: FontWeight.w600,
-                                                    color: Color(0xFF059669),
+                                                    color: semantic.success,
                                                   ),
                                                 ),
                                               ],
@@ -3508,22 +3572,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   Widget _buildSubAddButton(String label, VoidCallback onPressed) {
+    final colorScheme = context.colorScheme;
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: const Icon(Icons.add, size: 14, color: Color(0xFF374151)),
+        icon: Icon(Icons.add, size: 14, color: colorScheme.onSurface),
         label: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: colorScheme.onSurface,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFD1D5DB)),
+          backgroundColor: colorScheme.surface,
+          side: BorderSide(color: colorScheme.outline),
           padding: const EdgeInsets.symmetric(vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
@@ -3536,13 +3601,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     required VoidCallback onDelete,
     required List<Widget> children,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3553,18 +3620,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF4B5563),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
               InkWell(
                 onTap: onDelete,
-                child: const Padding(
-                  padding: EdgeInsets.all(2),
-                  child: Icon(Icons.close, size: 14, color: Color(0xFF9CA3AF)),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Icon(
+                    Icons.close,
+                    size: 14,
+                    color: semantic.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -3578,6 +3649,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 7. E. CUACA / BENCANA / KEJADIAN PENGHAMBAT PEKERJAAN ───
   Widget _buildSectionE_Cuaca() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'E. CUACA / BENCANA / KEJADIAN PENGHAMBAT PEKERJAAN',
       badge: '${_cuacaKejadianList.length} Baris',
@@ -3587,14 +3660,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Tidak ada catatan kejadian / cuaca penghambat.',
-                style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                style: TextStyle(color: semantic.textSecondary, fontSize: 12),
               ),
             ),
           )
@@ -3646,12 +3719,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tanggung Jawab Kontraktor?',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF374151),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -3662,6 +3735,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           ? m['tanggungJawab']
                           : 'Tidak',
                       isExpanded: true,
+                      dropdownColor: colorScheme.surface,
+                      iconEnabledColor: semantic.textSecondary,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurface,
+                      ),
                       decoration: InputDecoration(
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
@@ -3670,39 +3749,45 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD1D5DB),
+                          borderSide: BorderSide(
+                            color: colorScheme.outline,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD1D5DB),
+                          borderSide: BorderSide(
+                            color: colorScheme.outline,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF1F2937),
+                          borderSide: BorderSide(
+                            color: colorScheme.primary,
                             width: 1.5,
                           ),
                         ),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: semantic.surfaceVariant,
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'Tidak',
                           child: Text(
                             'Tidak (Force Majeure / Alami)',
-                            style: TextStyle(fontSize: 12),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
                         ),
                         DropdownMenuItem(
                           value: 'Ya',
                           child: Text(
                             'Ya (Tanggung Jawab Kontraktor)',
-                            style: TextStyle(fontSize: 12),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
                         ),
                       ],
@@ -3741,16 +3826,17 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 8. F. INSTRUKSI DAN SARAN-SARAN (KONSULTAN SUPERVISI AUTO) ───
   Widget _buildSectionFInstruksi() {
+    final colorScheme = context.colorScheme;
     return _buildCard(
       title: 'F. INSTRUKSI DAN SARAN-SARAN',
       badge: 'Konsultan Supervisi',
       children: [
-        const Text(
+        Text(
           'Instruksi dan Saran - Saran',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF374151),
+            color: colorScheme.onSurface,
             letterSpacing: 0.3,
           ),
         ),
@@ -3759,7 +3845,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           controller: _instruksiKonsultanController,
           maxLines: 4,
           hintText: 'Tuliskan instruksi atau saran teknis untuk kontraktor pelaksana di lapangan...',
-          style: const TextStyle(fontSize: 13, color: Color(0xFF111827)),
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
         ),
       ],
     );
@@ -3767,6 +3853,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 9. G. TANDA TANGAN (TTD) PENGAWAS ───
   Widget _buildSectionG_TandaTangan() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     return _buildCard(
       title: 'G. TANDA TANGAN PENGAWAS (TTD)',
       badge: '${_ttdPengawasList.length} Pengawas',
@@ -3779,16 +3868,18 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             key: ValueKey(item.id),
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.02),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colorScheme.outline),
+              boxShadow: isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: semantic.documentInk.withValues(alpha: 0.03),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -3798,13 +3889,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     horizontal: 14,
                     vertical: 8,
                   ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(9),
+                  decoration: BoxDecoration(
+                    color: semantic.surfaceVariant,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(15),
                     ),
                     border: Border(
-                      bottom: BorderSide(color: Color(0xFFE5E7EB)),
+                      bottom: BorderSide(color: colorScheme.outline),
                     ),
                   ),
                   child: Row(
@@ -3815,24 +3906,24 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.navySlate,
+                          color: colorScheme.primary,
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
                           'Pengawas #${idx + 1}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colorScheme.onPrimary,
                           ),
                         ),
                       ),
                       const Spacer(),
                       if (_ttdPengawasList.length > 1)
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline,
-                            color: Color(0xFFDC2626),
+                            color: semantic.danger,
                             size: 20,
                           ),
                           tooltip: 'Hapus Penandatangan #${idx + 1}',
@@ -3863,18 +3954,18 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: () => _addTtdPengawasRow(nama: '', jabatan: ''),
-            icon: const Icon(Icons.add, size: 16, color: AppColors.navySlate),
-            label: const Text(
+            icon: Icon(Icons.add, size: 16, color: colorScheme.primary),
+            label: Text(
               'Tambah Penandatangan Pengawas',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: AppColors.navySlate,
+                color: colorScheme.primary,
               ),
             ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              side: const BorderSide(color: AppColors.navySlate, width: 1.2),
+              side: BorderSide(color: colorScheme.primary, width: 1.2),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -3887,6 +3978,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 10. H. DOKUMENTASI FOTO LAPANGAN (KAMERA, FILE, DRAG & DROP) ───
   Widget _buildSectionFoto() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'H. DOKUMENTASI FOTO LAPANGAN',
       badge: '${_fotoList.length} Foto',
@@ -3900,13 +3993,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: _isDraggingPhoto
-                  ? const Color(0xFFEFF6FF)
-                  : const Color(0xFFF9FAFB),
+                  ? semantic.accentContainer
+                  : semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: _isDraggingPhoto
-                    ? const Color(0xFF2563EB)
-                    : const Color(0xFFD1D5DB),
+                    ? semantic.accent
+                    : colorScheme.outline,
                 width: _isDraggingPhoto ? 2 : 1,
               ),
             ),
@@ -3918,8 +4011,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                       : Icons.cloud_upload_outlined,
                   size: 36,
                   color: _isDraggingPhoto
-                      ? const Color(0xFF2563EB)
-                      : const Color(0xFF6B7280),
+                      ? semantic.accent
+                      : semantic.textSecondary,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -3930,14 +4023,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: _isDraggingPhoto
-                        ? const Color(0xFF1D4ED8)
-                        : const Color(0xFF374151),
+                        ? semantic.accent
+                        : colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Format JPG, PNG, WEBP langsung dari perangkat',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                  style: TextStyle(fontSize: 11, color: semantic.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -3947,21 +4040,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   children: [
                     ElevatedButton.icon(
                       onPressed: _ambilFotoKamera,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.camera_alt_outlined,
                         size: 16,
-                        color: Colors.white,
+                        color: colorScheme.onPrimary,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Ambil Kamera',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: colorScheme.onPrimary,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1F2937),
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 8,
@@ -3974,21 +4068,21 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     ),
                     OutlinedButton.icon(
                       onPressed: _pilihFotoDariGaleri,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.photo_library_outlined,
                         size: 16,
-                        color: Color(0xFF1F2937),
+                        color: colorScheme.onSurface,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Pilih File / Galeri',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2937),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        side: BorderSide(color: colorScheme.outline),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 8,
@@ -4007,12 +4101,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         const SizedBox(height: 14),
 
         if (_fotoList.isEmpty)
-          const Center(
+          Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'Belum ada foto dokumentasi yang diunggah.',
-                style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 12),
+                style: TextStyle(color: semantic.textSecondary, fontSize: 12),
               ),
             ),
           )
@@ -4047,10 +4141,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final sem = context.semantic;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal mengambil foto kamera: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              'Gagal mengambil foto kamera: $e',
+              style: TextStyle(color: sem.onDanger),
+            ),
+            backgroundColor: sem.danger,
           ),
         );
       }
@@ -4076,10 +4174,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final sem = context.semantic;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal memilih foto: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              'Gagal memilih foto: $e',
+              style: TextStyle(color: sem.onDanger),
+            ),
+            backgroundColor: sem.danger,
           ),
         );
       }
@@ -4115,6 +4217,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   Widget _buildPhotoThumbnail(int idx, String fotoStr) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final bool isBase64 =
         fotoStr.startsWith('data:image') ||
         (!fotoStr.startsWith('Foto ') && fotoStr.length > 50);
@@ -4127,9 +4231,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             width: 105,
             height: 95,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFCBD5E1)),
+              border: Border.all(color: colorScheme.outline),
             ),
             clipBehavior: Clip.antiAlias,
             child: isBase64
@@ -4137,9 +4241,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.image_outlined,
-                        color: Color(0xFF4B5563),
+                        color: semantic.textSecondary,
                         size: 28,
                       ),
                       const SizedBox(height: 4),
@@ -4147,10 +4251,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Text(
                           fotoStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F2937),
+                            color: colorScheme.onSurface,
                           ),
                           textAlign: TextAlign.center,
                           maxLines: 2,
@@ -4167,13 +4271,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.65),
+              color: semantic.documentInk.withValues(alpha: 0.72),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               '#${idx + 1}',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: semantic.documentPaper,
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
               ),
@@ -4191,11 +4295,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             },
             child: Container(
               padding: const EdgeInsets.all(3),
-              decoration: const BoxDecoration(
-                color: Color(0xFFEF4444),
+              decoration: BoxDecoration(
+                color: semantic.danger,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close, color: Colors.white, size: 12),
+              child: Icon(Icons.close, color: semantic.onDanger, size: 12),
             ),
           ),
         ),
@@ -4210,14 +4314,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     double? height,
     int? cacheWidth,
   }) {
+    final semantic = context.semantic;
     return buildCachedImageWidget(
       b64,
       fit: fit,
       width: width,
       height: height,
       cacheWidth: cacheWidth,
-      errorWidget: const Center(
-        child: Icon(Icons.broken_image, size: 24, color: Colors.grey),
+      errorWidget: Center(
+        child: Icon(
+          Icons.broken_image,
+          size: 24,
+          color: semantic.textSecondary,
+        ),
       ),
     );
   }
@@ -4229,73 +4338,90 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: const Color(0xFF1F2937),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Foto Dokumentasi Lapangan #${idx + 1}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    onPressed: () => Navigator.pop(ctx),
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.7,
-                maxWidth: 600,
-              ),
-              child: isBase64
-                  ? _buildImageFromBase64(
-                      fotoStr,
-                      fit: BoxFit.contain,
-                      cacheWidth: 1200,
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.all(40),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.image,
-                            size: 60,
-                            color: Colors.blueGrey,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            fotoStr,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ],
+      builder: (ctx) {
+        final cs = ctx.colorScheme;
+        final sem = ctx.semantic;
+        return Dialog(
+          backgroundColor: cs.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: cs.outline),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: sem.surfaceVariant,
+                  border: Border(bottom: BorderSide(color: cs.outline)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Foto Dokumentasi Lapangan #${idx + 1}',
+                      style: TextStyle(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
                       ),
                     ),
-            ),
-          ],
-        ),
-      ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.close,
+                        color: cs.onSurface,
+                        size: 18,
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.7,
+                  maxWidth: 600,
+                ),
+                child: isBase64
+                    ? _buildImageFromBase64(
+                        fotoStr,
+                        fit: BoxFit.contain,
+                        cacheWidth: 1200,
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(40),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.image,
+                              size: 60,
+                              color: sem.textSecondary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              fotoStr,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -4325,6 +4451,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 10. DOKUMEN REKAPITULASI & DATA PERJALANAN ASPAL ───
   Widget _buildSectionRekapitulasiOpsional() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'DOKUMEN REKAPITULASI & PERJALANAN ASPAL',
       badge: _enableRekapitulasiAspal ? 'Aktif' : 'Nonaktif',
@@ -4334,19 +4462,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'Aktifkan Dokumen Pengawasan Aspal',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
-                      color: Color(0xFF111827),
+                      color: colorScheme.onSurface,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Mengaktifkan form Suhu Lapangan, Suhu AMP, Tonase, dan Lembar Data Perjalanan DT',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                    style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
                   ),
                 ],
               ),
@@ -4363,7 +4491,6 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   }
                 });
               },
-              activeThumbColor: const Color(0xFF1F2937),
             ),
           ],
         ),
@@ -4373,19 +4500,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Informasi Header Pengaspalan',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F2937),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -4431,24 +4558,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   Widget _buildSubSectionBadge(String title, IconData icon) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: semantic.surfaceVariant,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: AppColors.primaryBlue),
+          Icon(icon, size: 14, color: colorScheme.primary),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+                color: colorScheme.onSurface,
                 letterSpacing: 0.2,
               ),
             ),
@@ -4464,11 +4593,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     required String badge,
     required Widget body,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4483,18 +4614,18 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: Color(0xFF111827),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF6B7280),
+                          color: semantic.textSecondary,
                         ),
                       ),
                     ],
@@ -4506,23 +4637,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Text(
                     badge,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4B5563),
+                      color: semantic.textSecondary,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          Divider(height: 1, color: colorScheme.outline),
           Padding(padding: const EdgeInsets.all(12), child: body),
         ],
       ),
@@ -4679,6 +4810,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 4. DOKUMEN DATA PERJALANAN DT (OTOMATIS) ───
   Widget _buildDataPerjalananDtSection() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final rows = _computeDataPerjalananRows();
     final double totalTonase = rows.fold(
       0.0,
@@ -4687,9 +4820,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF1F2937), width: 1.2),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outline, width: 1.2),
       ),
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -4700,19 +4833,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       '4. Dokumen Data Perjalanan DT (AMP - Lapangan - AMP)',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
-                        color: Color(0xFF111827),
+                        color: colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Hasil pengawinan otomatis dari data Lapangan, AMP, dan Tonase',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: semantic.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -4720,23 +4856,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
+                  color: semantic.surfaceVariant,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: colorScheme.outline),
                 ),
                 child: Text(
                   '${rows.length} Rit Terhitung',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          Divider(height: 1, color: colorScheme.outline),
           const SizedBox(height: 12),
 
           // Ringkasan Statistik Singkat
@@ -4746,26 +4882,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
-                      const Text(
+                      Text(
                         'Total Rit',
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF6B7280),
+                          color: semantic.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${rows.length} Rit',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -4777,26 +4913,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
-                      const Text(
+                      Text(
                         'Total Berat AC',
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF6B7280),
+                          color: semantic.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${PlatNomorUtil.formatDecimal(totalTonase, fractionDigits: 2)} Ton',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -4812,14 +4948,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
+                color: semantic.surfaceVariant,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: colorScheme.outline),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Belum ada data perjalanan dump truck.\nMasukkan plat nomor dan jam pada tabel 1, 2, atau 3 di atas.',
-                  style: TextStyle(color: Color(0xFF6B7280), fontSize: 11.5),
+                  style: TextStyle(color: semantic.textSecondary, fontSize: 11.5),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -4833,9 +4969,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
+                  color: semantic.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: colorScheme.outline),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -4845,10 +4981,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         Expanded(
                           child: Text(
                             '#${idx + 1}  ${r['plate']} (Rit ${r['rit']})',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111827),
+                              color: colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -4857,10 +4993,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                         const SizedBox(width: 8),
                         Text(
                           '${PlatNomorUtil.formatDecimal(r['beratAc'] as double, fractionDigits: 2)} Ton',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF4B5563),
+                            color: semantic.textSecondary,
                           ),
                         ),
                       ],
@@ -4868,17 +5004,17 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     const SizedBox(height: 6),
                     Text(
                       'AMP ${r['jamDariAmp']} ➔ Lap. ${r['jamTibaLokasi']} (${PlatNomorUtil.formatDecimal(r['waktuBerangkatJam'] as double, fractionDigits: 2)} Jam • ${PlatNomorUtil.formatDecimal(r['kecepatanBerangkat'] as double, fractionDigits: 1)} km/jam)',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF374151),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Suhu: ${PlatNomorUtil.formatDecimal(r['suhuAmp'] as double, fractionDigits: 0)}°C ➔ ${PlatNomorUtil.formatDecimal(r['suhuLokasi'] as double, fractionDigits: 0)}°C (Turun: ${PlatNomorUtil.formatDecimal(r['selisihSuhu'] as double, fractionDigits: 0)}°C)',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF4B5563),
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ],
@@ -4955,6 +5091,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 11. DOKUMEN REKAPITULASI PENGECORAN BETON READY MIX (OPSIONAL) ───
   Widget _buildSectionRekapitulasiBetonOpsional() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final double totalKubikasi = _rekapPengecoranBetonList.fold(
       0.0,
       (sum, r) =>
@@ -4979,19 +5117,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'Aktifkan Dokumen Pengawasan Beton',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
-                      color: Color(0xFF111827),
+                      color: colorScheme.onSurface,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Mengaktifkan form rekapitulasi pengiriman ready mix, slump test, dan volume kubikasi',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: semantic.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -5013,7 +5154,6 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   }
                 });
               },
-              activeThumbColor: const Color(0xFF1F2937),
             ),
           ],
         ),
@@ -5023,19 +5163,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Informasi Header Pengecoran Beton',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F2937),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -5068,10 +5208,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             children: [
               Text(
                 'Data Pengiriman Truck Mixer (${_rekapPengecoranBetonList.length} Unit)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: Color(0xFF1F2937),
+                  color: colorScheme.onSurface,
                 ),
               ),
               if (totalKubikasi > 0)
@@ -5081,16 +5221,16 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.slateLighter,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Text(
                     'Total: $formattedTotal m³',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.navySlate,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ),
@@ -5195,6 +5335,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   // ─── 12. FIELD TAMBAHAN / KUSTOM ───
   Widget _buildSectionCustomFields() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return _buildCard(
       title: 'FIELD TAMBAHAN / KUSTOM',
       badge: '${_customFields.length} Field',
@@ -5204,14 +5346,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              border: Border.all(color: colorScheme.outline),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Belum ada field tambahan.',
-                style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                style: TextStyle(color: semantic.textSecondary, fontSize: 12),
               ),
             ),
           )
@@ -5256,18 +5398,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     String? badge,
     required List<Widget> children,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: semantic.documentInk.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -5278,10 +5425,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: colorScheme.onSurface,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -5293,23 +5440,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Text(
                     badge,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF4B5563),
+                      color: semantic.textSecondary,
                     ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFF3F4F6)),
+          Divider(height: 1, color: colorScheme.outline),
           const SizedBox(height: 14),
           ...children,
         ],
@@ -5322,13 +5469,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     required VoidCallback onDelete,
     required List<Widget> children,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        color: semantic.surfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5338,10 +5487,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F2937),
+                    color: colorScheme.onSurface,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -5349,9 +5498,13 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               InkWell(
                 onTap: onDelete,
                 borderRadius: BorderRadius.circular(4),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close, size: 16, color: Color(0xFF9CA3AF)),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(
+                    Icons.close,
+                    size: 16,
+                    color: semantic.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -5375,6 +5528,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     String? suffixText,
     Widget? suffixIcon,
   }) {
+    final semantic = context.semantic;
     return CleanTextFormField(
       controller: controller,
       label: label,
@@ -5391,10 +5545,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   child: Text(
                     suffixText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.slate,
+                      color: semantic.textSecondary,
                     ),
                   ),
                 )
@@ -5409,6 +5563,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     required String label,
     String hintText = 'Pilih jam (HH:mm:ss)',
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return CleanTextFormField(
       controller: controller,
       label: label,
@@ -5424,7 +5580,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         children: [
           if (controller.text.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.close, size: 16, color: Color(0xFF9CA3AF)),
+              icon: Icon(Icons.close, size: 16, color: semantic.textSecondary),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Hapus Jam',
@@ -5436,10 +5592,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             ),
           const SizedBox(width: 4),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.access_time_rounded,
               size: 20,
-              color: Color(0xFF1E3A8A),
+              color: colorScheme.primary,
             ),
             padding: const EdgeInsets.only(right: 8),
             constraints: const BoxConstraints(),
@@ -5480,14 +5636,19 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     }
 
     Duration selectedDuration = initialDuration;
+    final parentColorScheme = context.colorScheme;
 
     await showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      backgroundColor: parentColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        side: BorderSide(color: parentColorScheme.outline),
       ),
       builder: (BuildContext sheetContext) {
+        final cs = sheetContext.colorScheme;
+        final sem = sheetContext.semantic;
+        final isDark = sheetContext.isDarkMode;
         return SafeArea(
           child: SizedBox(
             height: 310,
@@ -5504,10 +5665,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(sheetContext),
-                        child: const Text(
+                        child: Text(
                           'Batal',
                           style: TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: sem.textSecondary,
                             fontSize: 14,
                           ),
                         ),
@@ -5518,10 +5679,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: Color(0xFF111827),
+                            color: cs.onSurface,
                           ),
                         ),
                       ),
@@ -5541,28 +5702,28 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                           setState(() {});
                           Navigator.pop(sheetContext);
                         },
-                        child: const Text(
+                        child: Text(
                           'Selesai',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: Color(0xFF1E3A8A),
+                            color: cs.primary,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                Divider(height: 1, color: cs.outline),
 
                 // Wheel Scroll Picker (CupertinoTimerPicker 24 jam dengan Detik: HH:mm:ss)
                 Expanded(
                   child: CupertinoTheme(
-                    data: const CupertinoThemeData(
-                      brightness: Brightness.light,
+                    data: CupertinoThemeData(
+                      brightness: isDark ? Brightness.dark : Brightness.light,
                       textTheme: CupertinoTextThemeData(
                         pickerTextStyle: TextStyle(
-                          color: Color(0xFF111827),
+                          color: cs.onSurface,
                           fontSize: 21,
                           fontWeight: FontWeight.w600,
                         ),
@@ -5580,22 +5741,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
                 // Tombol Kosongkan jika ingin menghapus nilai jam
                 if (controller.text.isNotEmpty) ...[
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                  Divider(height: 1, color: cs.outline),
                   TextButton.icon(
                     onPressed: () {
                       controller.clear();
                       setState(() {});
                       Navigator.pop(sheetContext);
                     },
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.clear,
                       size: 16,
-                      color: Color(0xFFEF4444),
+                      color: sem.danger,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Kosongkan Waktu',
                       style: TextStyle(
-                        color: Color(0xFFEF4444),
+                        color: sem.danger,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -5612,6 +5773,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   Widget _buildDocMetaRow(String label, String value) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -5621,20 +5784,20 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             width: 110,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 12, color: semantic.textSecondary),
             ),
           ),
-          const Text(
+          Text(
             ': ',
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 12, color: semantic.textSecondary),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF111827),
+                color: colorScheme.onSurface,
               ),
             ),
           ),
@@ -5644,6 +5807,8 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   Widget _buildAddButton(String label, VoidCallback onTap) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -5651,15 +5816,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: semantic.surfaceVariant,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFD1D5DB)),
+          border: Border.all(color: colorScheme.outline),
         ),
         child: Center(
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF1F2937),
+            style: TextStyle(
+              color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
               fontSize: 12.5,
             ),
@@ -5670,21 +5835,23 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   InputDecoration _cleanInputDec(String hint) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF)),
+      hintStyle: TextStyle(fontSize: 12, color: semantic.textSecondary),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+        borderSide: BorderSide(color: colorScheme.outline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Color(0xFF1F2937), width: 1.5),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
       ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: semantic.surfaceVariant,
     );
   }
 }

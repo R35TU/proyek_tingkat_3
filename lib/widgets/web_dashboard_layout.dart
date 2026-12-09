@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 /// Deskripsi satu item menu navigasi yang digunakan bersama oleh Sidebar Web
@@ -354,46 +354,49 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     if (isDrawer) Navigator.pop(context);
     showDialog(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: const Text(
-          'Konfirmasi Keluar',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        content: const Text(
-          'Apakah Anda yakin ingin keluar dari akun ini?',
-          style: TextStyle(fontSize: 13.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Batal'),
+      builder: (dialogCtx) {
+        final semantic = dialogCtx.semantic;
+        return AlertDialog(
+          title: const Text(
+            'Konfirmasi Keluar',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
+          content: const Text(
+            'Apakah Anda yakin ingin keluar dari akun ini?',
+            style: TextStyle(fontSize: 13.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: const Text('Batal'),
             ),
-            onPressed: () async {
-              Navigator.pop(dialogCtx);
-              try {
-                final userProf = context.read<UserProfileProvider>();
-                await userProf.logout();
-              } catch (_) {}
-              if (!context.mounted) return;
-              try {
-                Router.neglect(context, () => context.go('/login'));
-              } catch (_) {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/login',
-                  (route) => false,
-                );
-              }
-            },
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+              ),
+              onPressed: () async {
+                Navigator.pop(dialogCtx);
+                try {
+                  final userProf = context.read<UserProfileProvider>();
+                  await userProf.logout();
+                } catch (_) {}
+                if (!context.mounted) return;
+                try {
+                  Router.neglect(context, () => context.go('/login'));
+                } catch (_) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/login',
+                    (route) => false,
+                  );
+                }
+              },
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -405,6 +408,8 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     if (!isDesktop) {
       return widget.child;
     }
+
+    final colorScheme = context.colorScheme;
 
     // Jika sudah berada di dalam ShellRoute WebDashboardLayout, hindari double sidebar!
     if (WebShellScope.isInside(context)) {
@@ -424,10 +429,10 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                   horizontal: 20,
                   vertical: 8,
                 ),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
                   border: Border(
-                    bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                    bottom: BorderSide(color: colorScheme.outline, width: 1),
                   ),
                 ),
                 child: Row(
@@ -437,15 +442,15 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                         widget.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF0F172A),
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                     IconTheme(
-                      data: const IconThemeData(color: Color(0xFF0F172A)),
+                      data: IconThemeData(color: colorScheme.onSurface),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: widget.actions!,
@@ -473,7 +478,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
       valueListenable: WebDashboardLayout.isSidebarOpen,
       builder: (context, isOpen, _) {
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: colorScheme.surfaceContainerLowest,
           appBar: _buildWebHeading(context, userProf, isOpen),
           floatingActionButton: widget.floatingActionButton,
           body: Row(
@@ -501,14 +506,14 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                   ),
                 ),
               ),
-              const VerticalDivider(
+              VerticalDivider(
                 width: 1,
                 thickness: 1,
-                color: Color(0xFFE2E8F0),
+                color: colorScheme.outline,
               ),
               Expanded(
                 child: Container(
-                  color: AppColors.background,
+                  color: colorScheme.surfaceContainerLowest,
                   child: Column(
                     children: [
                       Expanded(
@@ -517,7 +522,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           child: widget.child,
                         ),
                       ),
-                      _buildWebFooter(),
+                      _buildWebFooter(context),
                     ],
                   ),
                 ),
@@ -529,14 +534,16 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     );
   }
 
-  Widget _buildWebFooter() {
+  Widget _buildWebFooter(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border(top: BorderSide(color: colorScheme.outline, width: 1)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
@@ -545,19 +552,19 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Color(0xFF64748B),
+                color: semantic.textSecondary,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Text(
             'Sistem Informasi Pengawasan Jalan',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Color(0xFF94A3B8),
+              color: semantic.textSecondary.withValues(alpha: 0.8),
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
             ),
@@ -572,25 +579,27 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     UserProfileProvider userProf,
     bool isSidebarOpen,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: colorScheme.outline),
       ),
       titleSpacing: 16,
       title: Row(
         children: [
           // 1. Tombol Minimize / Expand Sidebar di Header (sebelah kiri)
           Material(
-            color: const Color(0xFFF8FAFC),
+            color: semantic.surfaceVariant,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
-              hoverColor: const Color(0xFFE2E8F0),
+              hoverColor: colorScheme.outline.withValues(alpha: 0.5),
               onTap: () {
                 WebDashboardLayout.isSidebarOpen.value =
                     !WebDashboardLayout.isSidebarOpen.value;
@@ -603,14 +612,14 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: const Color(0xFFE2E8F0),
+                      color: colorScheme.outline,
                       width: 1,
                     ),
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     isSidebarOpen ? Icons.menu_open : Icons.menu,
-                    color: const Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                     size: 20,
                   ),
                 ),
@@ -622,11 +631,11 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
           if (widget.showBackButton) ...[
             const SizedBox(width: 8),
             Material(
-              color: const Color(0xFFF8FAFC),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
-                hoverColor: const Color(0xFFE2E8F0),
+                hoverColor: colorScheme.outline.withValues(alpha: 0.5),
                 onTap:
                     widget.onBack ??
                     () {
@@ -651,14 +660,14 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFE2E8F0),
+                        color: colorScheme.outline,
                         width: 1,
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_back,
-                      color: Color(0xFF0F172A),
+                      color: colorScheme.onSurface,
                       size: 20,
                     ),
                   ),
@@ -674,8 +683,8 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
               widget.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+              style: TextStyle(
+                color: colorScheme.onSurface,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
@@ -688,32 +697,37 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
         if (widget.actions != null) ...widget.actions!,
         // NOTE: Tombol notifikasi dihapus dari header per ketentuan user!
         const SizedBox(width: 12),
-        _buildUserProfileHeaderPill(userProf),
+        _buildUserProfileHeaderPill(context, userProf),
         const SizedBox(width: 16),
       ],
     );
   }
 
-  Widget _buildUserProfileHeaderPill(UserProfileProvider userProf) {
+  Widget _buildUserProfileHeaderPill(
+    BuildContext context,
+    UserProfileProvider userProf,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: semantic.surfaceVariant,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+        border: Border.all(color: colorScheme.outline, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           CircleAvatar(
             radius: 13,
-            backgroundColor: const Color(0xFFE0F2FE),
+            backgroundColor: semantic.accentContainer,
             child: Text(
               userProf.namaLengkap.isNotEmpty
                   ? userProf.namaLengkap[0].toUpperCase()
                   : 'U',
-              style: const TextStyle(
-                color: Color(0xFF0284C7),
+              style: TextStyle(
+                color: semantic.accent,
                 fontWeight: FontWeight.w800,
                 fontSize: 11.5,
               ),
@@ -732,8 +746,8 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                       : userProf.username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF0F172A),
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -744,8 +758,8 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                     ? (userProf.role[0].toUpperCase() +
                           userProf.role.substring(1).toLowerCase())
                     : 'User',
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
+                style: TextStyle(
+                  color: semantic.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                 ),
@@ -765,9 +779,11 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     bool isCollapsed = false,
     bool isDrawer = false,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final double sidebarWidth = isDrawer ? 300 : (isCollapsed ? 76 : 260);
-    const sidebarBackground = Colors.white;
-    const headerDividerColor = Color(0xFFE2E8F0);
+    final sidebarBackground = colorScheme.surface;
+    final headerDividerColor = colorScheme.outline;
 
     return Container(
       width: sidebarWidth,
@@ -782,7 +798,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                 horizontal: isCollapsed ? 12 : 16,
                 vertical: 16,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: headerDividerColor, width: 1),
                 ),
@@ -794,27 +810,20 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                         height: 42,
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: semantic.documentPaper,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFFE2E8F0),
+                            color: colorScheme.outline,
                             width: 1,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.04),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                         ),
                         child: Image.asset(
                           'assets/images/logoRev.png',
                           fit: BoxFit.contain,
                           cacheWidth: 144,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, __, ___) => Icon(
                             Icons.business,
-                            color: Color(0xFF1E293B),
+                            color: semantic.documentInk,
                             size: 24,
                           ),
                         ),
@@ -827,50 +836,43 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           height: 44,
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: semantic.documentPaper,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: const Color(0xFFE2E8F0),
+                              color: colorScheme.outline,
                               width: 1,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
                           ),
                           child: Image.asset(
                             'assets/images/logoRev.png',
                             fit: BoxFit.contain,
                             cacheWidth: 144,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, __, ___) => Icon(
                               Icons.business,
-                              color: Color(0xFF1E293B),
+                              color: semantic.documentInk,
                               size: 24,
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'CV. TATA SAKA CONSULTANT',
                                 style: TextStyle(
-                                  color: Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 0.5,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 'KONSULTAN TEKNIS',
                                 style: TextStyle(
-                                  color: Color(0xFF64748B),
+                                  color: semantic.textSecondary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.3,
@@ -895,6 +897,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                     userProf,
                   )) ...[
                     _buildSidebarCategory(
+                      context,
                       section.title,
                       isCollapsed,
                       isDrawer,
@@ -925,9 +928,9 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
             // ─── Footer: Keluar Akun & Tombol Minimize Sidebar ───
             Container(
               padding: EdgeInsets.all(isCollapsed ? 8 : 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                  top: BorderSide(color: colorScheme.outline, width: 1),
                 ),
               ),
               child: Column(
@@ -946,12 +949,16 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           width: 42,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withOpacity(0.08),
+                            color: semantic.dangerContainer,
                             borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: semantic.danger.withValues(alpha: 0.35),
+                              width: 1,
+                            ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.logout_rounded,
-                            color: Color(0xFFEF4444),
+                            color: semantic.danger,
                             size: 20,
                           ),
                         ),
@@ -966,19 +973,19 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                           horizontal: 12,
                           vertical: 10,
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Icon(
                               Icons.logout_rounded,
-                              color: Color(0xFFEF4444),
+                              color: semantic.danger,
                               size: 19,
                             ),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 'Keluar Akun',
                                 style: TextStyle(
-                                  color: Color(0xFFEF4444),
+                                  color: semantic.danger,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1006,12 +1013,16 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                             width: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: semantic.surfaceVariant,
                               borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: colorScheme.outline,
+                                width: 1,
+                              ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.chevron_right,
-                              color: Color(0xFF64748B),
+                              color: semantic.textSecondary,
                               size: 22,
                             ),
                           ),
@@ -1028,19 +1039,19 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                             horizontal: 10,
                             vertical: 8,
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.chevron_left,
-                                color: Color(0xFF64748B),
+                                color: semantic.textSecondary,
                                 size: 18,
                               ),
-                              SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Ciutkan Menu',
                                   style: TextStyle(
-                                    color: Color(0xFF64748B),
+                                    color: semantic.textSecondary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1060,19 +1071,26 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     );
   }
 
-  Widget _buildSidebarCategory(String title, bool isCollapsed, bool isDrawer) {
+  Widget _buildSidebarCategory(
+    BuildContext context,
+    String title,
+    bool isCollapsed,
+    bool isDrawer,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     if (isCollapsed) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 6),
-        child: Divider(color: Color(0xFFE2E8F0), height: 1),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Divider(color: colorScheme.outline, height: 1),
       );
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFF94A3B8),
+        style: TextStyle(
+          color: semantic.textSecondary,
           fontSize: 10.5,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.0,
@@ -1162,6 +1180,9 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final bool isItemActive = widget.isActive;
     // Efek hover hanya berlaku jika item BUKAN menu yang sedang aktif
     final bool isItemHovered = !isItemActive && _isHovered;
@@ -1169,23 +1190,38 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
     final Color bgColor;
     final Color iconColor;
     final Color textColor;
+    final Color dotColor;
     final Border? border;
 
     if (isItemActive) {
-      bgColor = const Color(0xFF1E293B);
-      iconColor = Colors.white;
-      textColor = Colors.white;
-      border = null;
+      if (isDark) {
+        bgColor = colorScheme.primaryContainer;
+        iconColor = colorScheme.primary;
+        textColor = colorScheme.primary;
+        dotColor = colorScheme.primary;
+        border = Border.all(
+          color: colorScheme.primary.withValues(alpha: 0.35),
+          width: 1,
+        );
+      } else {
+        bgColor = colorScheme.primary;
+        iconColor = colorScheme.onPrimary;
+        textColor = colorScheme.onPrimary;
+        dotColor = colorScheme.onPrimary;
+        border = null;
+      }
     } else if (isItemHovered) {
-      bgColor = const Color(0xFFF0F9FF);
-      iconColor = const Color(0xFF0284C7);
-      textColor = const Color(0xFF0369A1);
-      border = Border.all(color: const Color(0xFFBAE6FD), width: 0.8);
+      bgColor = semantic.surfaceVariant;
+      iconColor = colorScheme.primary;
+      textColor = colorScheme.primary;
+      dotColor = colorScheme.primary;
+      border = Border.all(color: colorScheme.outline, width: 1);
     } else {
       bgColor = Colors.transparent;
-      iconColor = const Color(0xFF64748B);
-      textColor = const Color(0xFF334155);
-      border = Border.all(color: Colors.transparent, width: 0.8);
+      iconColor = semantic.textSecondary;
+      textColor = colorScheme.onSurface;
+      dotColor = colorScheme.primary;
+      border = Border.all(color: Colors.transparent, width: 1);
     }
 
     if (widget.isCollapsed) {
@@ -1225,15 +1261,6 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
                   color: bgColor,
                   borderRadius: BorderRadius.circular(10),
                   border: border,
-                  boxShadow: isItemActive
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF1E293B).withOpacity(0.18),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
                 ),
                 child: _buildIcon(iconColor, 21),
               ),
@@ -1275,15 +1302,6 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
               color: bgColor,
               borderRadius: BorderRadius.circular(10),
               border: border,
-              boxShadow: isItemActive
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF1E293B).withOpacity(0.18),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                  : null,
             ),
             child: ClipRect(
               child: Row(
@@ -1312,8 +1330,8 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
                       width: 6,
                       height: 6,
                       margin: const EdgeInsets.only(left: 6),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: dotColor,
                         shape: BoxShape.circle,
                       ),
                     ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -37,6 +37,8 @@ class PdfViewerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     final downloadButton = IconButton(
       tooltip: 'Simpan / Buka File PDF',
@@ -51,8 +53,11 @@ class PdfViewerScreen extends StatelessWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Gagal menyimpan PDF: $e'),
-                backgroundColor: Colors.red,
+                content: Text(
+                  'Gagal menyimpan PDF: $e',
+                  style: TextStyle(color: semantic.onDanger),
+                ),
+                backgroundColor: semantic.danger,
               ),
             );
           }
@@ -68,31 +73,48 @@ class PdfViewerScreen extends StatelessWidget {
       canChangeOrientation: false,
       canDebug: false,
       maxPageWidth: 700,
-      loadingWidget: const Center(
+      scrollViewDecoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLowest,
+      ),
+      pdfPreviewPageDecoration: BoxDecoration(
+        color: semantic.documentPaper,
+        border: Border.all(color: colorScheme.outline),
+      ),
+      actionBarTheme: PdfActionBarTheme(
+        backgroundColor: colorScheme.surface,
+        iconColor: colorScheme.onSurface,
+        textStyle: TextStyle(color: colorScheme.onSurface),
+        elevation: 0,
+      ),
+      loadingWidget: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 12),
+            CircularProgressIndicator(color: colorScheme.primary),
+            const SizedBox(height: 12),
             Text(
               'Menyiapkan Pratinjau Dokumen PDF...',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
+              style: TextStyle(fontSize: 13, color: semantic.textSecondary),
             ),
           ],
         ),
       ),
-      onError: (context, error) => Center(
+      onError: (errContext, error) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Colors.red, size: 48),
+              Icon(
+                Icons.error_outline,
+                color: errContext.semantic.danger,
+                size: 48,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Gagal memuat pratinjau PDF: $error',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
+                style: TextStyle(color: errContext.semantic.danger),
               ),
             ],
           ),
@@ -101,18 +123,21 @@ class PdfViewerScreen extends StatelessWidget {
       actions: [
         PdfPreviewAction(
           icon: const Icon(Icons.download_rounded),
-          onPressed: (context, buildPdfCallback, previewPageFormat) async {
+          onPressed: (actionContext, buildPdfCallback, previewPageFormat) async {
             try {
               final bytes = await buildPdfCallback(previewPageFormat);
-              if (context.mounted) {
-                await _handleDownload(context, bytes);
+              if (actionContext.mounted) {
+                await _handleDownload(actionContext, bytes);
               }
             } catch (e) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+              if (actionContext.mounted) {
+                ScaffoldMessenger.of(actionContext).showSnackBar(
                   SnackBar(
-                    content: Text('Gagal mengunduh PDF: $e'),
-                    backgroundColor: Colors.red,
+                    content: Text(
+                      'Gagal mengunduh PDF: $e',
+                      style: TextStyle(color: actionContext.semantic.onDanger),
+                    ),
+                    backgroundColor: actionContext.semantic.danger,
                   ),
                 );
               }
@@ -133,14 +158,24 @@ class PdfViewerScreen extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
           title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
         ),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: colorScheme.outline),
+        ),
         actions: [downloadButton],
       ),
       body: mainBody,

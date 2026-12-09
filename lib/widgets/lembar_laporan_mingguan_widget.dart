@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'package:tata_saka_app/widgets/horizontal_drag_scroll_area.dart';
@@ -15,13 +16,9 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     this.onDownloadPdf,
   });
 
-  // Colors matching the original physical document photo
-  static const Color headerBgColor = Color(0xFFDCE6EE); // Cool grey/blue tone for headers
-  static const Color yellowHighlight = Color(0xFFFFDE59); // Authentic vibrant yellow highlight
-  static const Color borderColor = Color(0xFF4B5563); // Clean crisp border
-
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
     return HorizontalDragScrollArea(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -29,15 +26,8 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
         child: Container(
           width: 600,
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black, width: 1.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: colorScheme.surface,
+            border: Border.all(color: colorScheme.outline, width: 1.0),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           child: Column(
@@ -48,20 +38,27 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     onPressed: onDownloadPdf,
-                    icon: const Icon(Icons.picture_as_pdf, size: 14, color: Color(0xFF1E3A8A)),
-                    label: const Text('Export PDF Ringkasan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A))),
+                    icon: Icon(Icons.picture_as_pdf, size: 14, color: colorScheme.primary),
+                    label: Text(
+                      'Export PDF Ringkasan',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
               ],
               // 1. JUDUL DOKUMEN RESMI
-              const Center(
+              Center(
                 child: Text(
                   'RINGKASAN KEGIATAN MINGGUAN',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    color: Colors.black,
+                    color: colorScheme.onSurface,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -69,95 +66,106 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               const SizedBox(height: 14),
 
               // 2. KOTAK INFORMASI KONTRAK & PROYEK
-              _buildInfoTable(),
+              _buildInfoTable(context),
               const SizedBox(height: 14),
 
               // 3. TABEL BOBOT S/D MINGGU INI (TABEL BAWAH)
-              _buildWeeklyProgressTable(),
+              _buildWeeklyProgressTable(context),
               const SizedBox(height: 14),
 
               // 4. TANDA TANGAN MULTI-PIHAK DIGITAL
-              _buildSignaturesPreview(),
+              _buildSignaturesPreview(context),
               const SizedBox(height: 14),
             ],
           ),
         ),
       ),
     );
-}
+  }
 
   // TABLE BAGIAN ATAS (KOP & RINGKASAN PROGRESS MINGGU INI)
-  Widget _buildInfoTable() {
+  Widget _buildInfoTable(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: borderColor, width: 1.0),
+        border: Border.all(color: colorScheme.outline, width: 1.0),
       ),
       child: Column(
         children: [
           // Row: PEKERJAAN
           _buildInfoRow(
+            context,
             label: 'PEKERJAAN',
             value: report.pekerjaan.toUpperCase(),
             isBold: true,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: LOKASI PROYEK
           _buildInfoRow(
+            context,
             label: 'LOKASI PROYEK',
             value: report.lokasiProyek.toUpperCase(),
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: KONTRAKTOR PELAKSANA
           _buildInfoRow(
+            context,
             label: 'KONTRAKTOR PELAKSANA',
             value: report.kontraktor.toUpperCase(),
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: JANGKA WAKTU KONTRAK
           _buildInfoRowWithSuffix(
+            context,
             label: 'JANGKA WAKTU KONTRAK',
             value: '${report.jangkaWaktu}',
             suffix: 'Hari Kalender',
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: NOMOR KONTRAK
           _buildInfoRow(
+            context,
             label: 'NOMOR KONTRAK',
             value: report.nomorKontrak,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: TANGGAL KONTRAK
           _buildInfoRow(
+            context,
             label: 'TANGGAL KONTRAK',
             value: report.tanggalKontrak,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: NILAI KONTRAK
           _buildInfoRow(
+            context,
             label: 'NILAI KONTRAK',
             value: report.nilaiKontrak.startsWith('Rp')
                 ? report.nilaiKontrak
                 : 'Rp ${report.nilaiKontrak}',
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // Row: TANGGAL SPMK
           _buildInfoRow(
+            context,
             label: 'TANGGAL SPMK',
             value: report.tanggalSpmk,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
-          // SECTION LAPORAN MINGGU KE - (Cool grey/blue header background)
+          // SECTION LAPORAN MINGGU KE -
           Container(
-            color: headerBgColor,
+            color: semantic.tableHeader,
             child: _buildInfoRowTwoCols(
+              context,
               label: 'LAPORAN MINGGU KE -',
               col1: '${report.mingguKe}',
               col1Prefix: '',
@@ -166,12 +174,13 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               isBoldVal: true,
             ),
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // PERIODE
           Container(
-            color: Colors.white,
+            color: colorScheme.surface,
             child: _buildInfoRowTwoCols(
+              context,
               label: 'PERIODE',
               col1: report.periodeAwal,
               col1Prefix: '',
@@ -180,54 +189,60 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               isBoldVal: false,
             ),
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // RENCANA FISIK S/D MINGGU INI
           _buildProgressSummaryRow(
+            context,
             label: 'RENCANA FISIK S/D MINGGU INI',
             percentStr: '${WeeklyReportModel.formatPercent(report.rencanaPersen, decimalDigits: 2, appendUnit: false)} %',
             nominalStr: WeeklyReportModel.formatRupiah(report.rencanaNominal, withRp: false),
-            bgColor: Colors.white,
+            bgColor: colorScheme.surface,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // REALISASI FISIK S/D MINGGU INI
           _buildProgressSummaryRow(
+            context,
             label: 'REALISASI FISIK S/D MINGGU INI',
             percentStr: '${WeeklyReportModel.formatPercent(report.realisasiPersen, decimalDigits: 2, appendUnit: false)} %',
             nominalStr: WeeklyReportModel.formatRupiah(report.realisasiNominal, withRp: false),
-            bgColor: Colors.white,
+            bgColor: colorScheme.surface,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
-          // DEVIASI (+/-) - HIGHLIGHT KUNING MENCOLOK SESUAI DOKUMEN FISIK
+          // DEVIASI (+/-) - HIGHLIGHT WARNING CONTAINER ADAPTIF
           _buildProgressSummaryRow(
+            context,
             label: 'DEVIASI (+/-)',
             percentStr: '${WeeklyReportModel.formatPercent(report.deviasiPersen, decimalDigits: 2, showSign: false, appendUnit: false)} %',
             nominalStr: WeeklyReportModel.formatRupiah(report.deviasiNominal, withRp: false),
-            bgColor: yellowHighlight,
+            bgColor: semantic.warningContainer,
             isBold: true,
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // WAKTU TERPAKAI
           _buildInfoRowWithSuffix(
+            context,
             label: 'WAKTU TERPAKAI',
             value: '${report.waktuTerpakai}',
             suffix: 'Hari Kalender',
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // SISA WAKTU
           _buildInfoRowWithSuffix(
+            context,
             label: 'SISA WAKTU',
             value: '${report.sisaWaktu}',
             suffix: 'Hari Kalender',
           ),
-          _buildDivider(),
+          _buildDivider(context),
 
           // AKHIR MASA KONTRAK
           _buildInfoRow(
+            context,
             label: 'AKHIR MASA KONTRAK',
             value: report.akhirMasaKontrak,
           ),
@@ -236,18 +251,20 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(BuildContext context) {
     return Container(
       height: 1.0,
-      color: borderColor,
+      color: context.colorScheme.outline,
     );
   }
 
-  Widget _buildInfoRow({
+  Widget _buildInfoRow(
+    BuildContext context, {
     required String label,
     required String value,
     bool isBold = false,
   }) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       child: Row(
@@ -257,16 +274,20 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
             width: 175,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-          const Text(
+          Text(
             ': ',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
           ),
           Expanded(
             child: Text(
@@ -274,7 +295,7 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                color: Colors.black,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
@@ -283,11 +304,13 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRowWithSuffix({
+  Widget _buildInfoRowWithSuffix(
+    BuildContext context, {
     required String label,
     required String value,
     required String suffix,
   }) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       child: Row(
@@ -296,26 +319,30 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
             width: 175,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-          const Text(
+          Text(
             ': ',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
           ),
           SizedBox(
             width: 60,
             child: Center(
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -323,10 +350,10 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
           const SizedBox(width: 30),
           Text(
             suffix,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w500,
-              color: Colors.black,
+              color: colorScheme.onSurface,
             ),
           ),
         ],
@@ -334,7 +361,8 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRowTwoCols({
+  Widget _buildInfoRowTwoCols(
+    BuildContext context, {
     required String label,
     required String col1,
     required String col1Prefix,
@@ -342,6 +370,8 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     required String col2Prefix,
     bool isBoldVal = false,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       child: Row(
@@ -350,19 +380,23 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
             width: 175,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-          const Text(
+          Text(
             ': ',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
           ),
           if (col1Prefix.isNotEmpty) ...[
-            Text(col1Prefix, style: const TextStyle(fontSize: 10, color: Colors.black)),
+            Text(col1Prefix, style: TextStyle(fontSize: 10, color: colorScheme.onSurface)),
             const SizedBox(width: 4),
           ],
           SizedBox(
@@ -373,7 +407,7 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: isBoldVal ? FontWeight.bold : FontWeight.w600,
-                  color: Colors.black,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -384,7 +418,11 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
             child: Center(
               child: Text(
                 col2Prefix,
-                style: const TextStyle(fontSize: 10, color: Colors.black87, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: semantic.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -395,7 +433,7 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: isBoldVal ? FontWeight.bold : FontWeight.w600,
-                color: Colors.black,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
@@ -404,13 +442,15 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressSummaryRow({
+  Widget _buildProgressSummaryRow(
+    BuildContext context, {
     required String label,
     required String percentStr,
     required String nominalStr,
     required Color bgColor,
     bool isBold = false,
   }) {
+    final colorScheme = context.colorScheme;
     return Container(
       color: bgColor,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
@@ -423,13 +463,17 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-          const Text(
+          Text(
             ': ',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.black),
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
           ),
           SizedBox(
             width: 110,
@@ -440,7 +484,7 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                  color: Colors.black,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -456,7 +500,7 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                    color: Colors.black,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -468,10 +512,12 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
   }
 
   // TABEL BAWAH: BOBOT S/D MINGGU INI
-  Widget _buildWeeklyProgressTable() {
+  Widget _buildWeeklyProgressTable(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: borderColor, width: 1.0),
+        border: Border.all(color: colorScheme.outline, width: 1.0),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -480,9 +526,9 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: constraints.maxWidth),
               child: Table(
-                border: const TableBorder(
-                  horizontalInside: BorderSide(color: borderColor, width: 0.8),
-                  verticalInside: BorderSide(color: borderColor, width: 0.8),
+                border: TableBorder(
+                  horizontalInside: BorderSide(color: colorScheme.outline, width: 0.8),
+                  verticalInside: BorderSide(color: colorScheme.outline, width: 0.8),
                 ),
                 columnWidths: const {
                   0: FixedColumnWidth(68),  // STATUS KONTRAK/ADDENDUM
@@ -495,22 +541,24 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                 children: [
                   // HEADER BARIS 1: MERGED COLUMNS
                   TableRow(
-                    decoration: const BoxDecoration(color: headerBgColor),
+                    decoration: BoxDecoration(color: semantic.tableHeader),
                     children: [
-                      _buildHeaderCell('STATUS\nKONTRAK/\nADDENDUM', height: 42),
-                      _buildHeaderCell('MINGGU\nKE -', height: 42),
-                      _buildHeaderCell('PERIODE', height: 42),
+                      _buildHeaderCell(context, 'STATUS\nKONTRAK/\nADDENDUM', height: 42),
+                      _buildHeaderCell(context, 'MINGGU\nKE -', height: 42),
+                      _buildHeaderCell(context, 'PERIODE', height: 42),
                       // Span 3 columns logically for BOBOT
-                      _buildHeaderCell('BOBOT S/D MINGGU INI\nRENCANA\n(%)', height: 42),
-                      _buildHeaderCell('BOBOT S/D MINGGU INI\nREALISASI\n(%)', height: 42),
-                      _buildHeaderCell('BOBOT S/D MINGGU INI\nDEVIASI\n(%)', height: 42),
+                      _buildHeaderCell(context, 'BOBOT S/D MINGGU INI\nRENCANA\n(%)', height: 42),
+                      _buildHeaderCell(context, 'BOBOT S/D MINGGU INI\nREALISASI\n(%)', height: 42),
+                      _buildHeaderCell(context, 'BOBOT S/D MINGGU INI\nDEVIASI\n(%)', height: 42),
                     ],
                   ),
 
                   // DATA ROWS DARI tabelMingguan
                   ...report.tabelMingguan.map((row) {
                     final bool isCurrentWeek = row.mingguKe == report.mingguKe;
-                    final Color rowColor = isCurrentWeek ? yellowHighlight : Colors.white;
+                    final Color rowColor = isCurrentWeek
+                        ? semantic.warningContainer
+                        : colorScheme.surface;
                     final FontWeight weight = isCurrentWeek ? FontWeight.bold : FontWeight.normal;
 
                     final rencanaText = row.rencana != null
@@ -526,16 +574,17 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                     return TableRow(
                       decoration: BoxDecoration(color: rowColor),
                       children: [
-                        _buildDataCell(row.status, align: TextAlign.left, fontWeight: weight),
-                        _buildDataCell('${row.mingguKe}', align: TextAlign.center, fontWeight: weight),
+                        _buildDataCell(context, row.status, align: TextAlign.left, fontWeight: weight),
+                        _buildDataCell(context, '${row.mingguKe}', align: TextAlign.center, fontWeight: weight),
                         _buildDataCell(
+                          context,
                           '${row.tglMulai}    -    ${row.tglSelesai}',
                           align: TextAlign.center,
                           fontWeight: weight,
                         ),
-                        _buildDataCell(rencanaText, align: TextAlign.right, fontWeight: weight),
-                        _buildDataCell(realisasiText, align: TextAlign.right, fontWeight: weight),
-                        _buildDataCell(deviasiText, align: TextAlign.right, fontWeight: weight),
+                        _buildDataCell(context, rencanaText, align: TextAlign.right, fontWeight: weight),
+                        _buildDataCell(context, realisasiText, align: TextAlign.right, fontWeight: weight),
+                        _buildDataCell(context, deviasiText, align: TextAlign.right, fontWeight: weight),
                       ],
                     );
                   }),
@@ -543,14 +592,14 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                   // KOSONGKAN BEBERAPA BARIS CADANGAN DI BAWAH (SESUAI DOKUMEN CETAK ASLI)
                   ...List.generate(3, (idx) {
                     return TableRow(
-                      decoration: const BoxDecoration(color: Colors.white),
+                      decoration: BoxDecoration(color: colorScheme.surface),
                       children: [
-                        _buildDataCell(''),
-                        _buildDataCell(''),
-                        _buildDataCell(''),
-                        _buildDataCell(''),
-                        _buildDataCell(''),
-                        _buildDataCell(''),
+                        _buildDataCell(context, ''),
+                        _buildDataCell(context, ''),
+                        _buildDataCell(context, ''),
+                        _buildDataCell(context, ''),
+                        _buildDataCell(context, ''),
+                        _buildDataCell(context, ''),
                       ],
                     );
                   }),
@@ -563,7 +612,8 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderCell(String text, {double height = 36}) {
+  Widget _buildHeaderCell(BuildContext context, String text, {double height = 36}) {
+    final colorScheme = context.colorScheme;
     return Container(
       height: height,
       alignment: Alignment.center,
@@ -571,10 +621,10 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 8.5,
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: colorScheme.onSurface,
           height: 1.15,
         ),
       ),
@@ -582,10 +632,12 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
   }
 
   Widget _buildDataCell(
+    BuildContext context,
     String text, {
     TextAlign align = TextAlign.center,
     FontWeight fontWeight = FontWeight.normal,
   }) {
+    final colorScheme = context.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3.2),
       alignment: align == TextAlign.left
@@ -599,13 +651,15 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
         style: TextStyle(
           fontSize: 9.5,
           fontWeight: fontWeight,
-          color: Colors.black,
+          color: colorScheme.onSurface,
         ),
       ),
     );
   }
 
-  Widget _buildSignaturesPreview() {
+  Widget _buildSignaturesPreview(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final rawSigners = report.ttdList ?? [];
     final List<Map<String, dynamic>> signers = [];
     if (rawSigners.isNotEmpty) {
@@ -659,12 +713,21 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
           if (sigStr != null &&
               sigStr.isNotEmpty &&
               (sigStr.startsWith('data:image') || sigStr.startsWith('http'))) {
-            sigWidget = buildCachedImageWidget(
-              sigStr,
-              height: 36,
-              cacheHeight: 108,
-              fit: BoxFit.contain,
-              errorWidget: const SizedBox(height: 36),
+            sigWidget = Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: semantic.documentPaper,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: colorScheme.outline, width: 0.6),
+              ),
+              child: buildCachedImageWidget(
+                sigStr,
+                height: 36,
+                cacheHeight: 108,
+                fit: BoxFit.contain,
+                errorWidget: const SizedBox(height: 36),
+              ),
             );
           }
 
@@ -677,22 +740,22 @@ class LembarLaporanMingguanWidget extends StatelessWidget {
                   Text(
                     headerLines.isNotEmpty ? headerLines.join('\n') : 'Penandatangan',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 8.5, color: Colors.black),
+                    style: TextStyle(fontSize: 8.5, color: semantic.textSecondary),
                   ),
                   const SizedBox(height: 4),
                   sigWidget ?? const SizedBox(height: 36),
-                  const Text(
+                  Text(
                     '_______________________',
-                    style: TextStyle(fontSize: 8.5, color: Colors.black),
+                    style: TextStyle(fontSize: 8.5, color: semantic.textSecondary),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     nama.isNotEmpty ? nama : '( .................................... )',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 8.5,
-                      color: Colors.black,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],

@@ -15,7 +15,7 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/services/storage_service.dart';
 import 'package:tata_saka_app/services/file_downloader.dart';
 import 'package:tata_saka_app/screens/detail_data_laporan_screen.dart';
@@ -203,12 +203,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _addFolder() {
+    final sheetColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
+      ),
       builder: (context) {
+        final colorScheme = context.colorScheme;
+        final semantic = context.semantic;
         String newName = '';
         return Padding(
           padding: EdgeInsets.only(
@@ -225,18 +231,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 child: Container(
                   width: 40,
                   height: 4,
-                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(10)),
                 ),
               ),
               const SizedBox(height: 24),
-              const Text('Tambah Folder Kegiatan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+              Text('Tambah Folder Kegiatan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
               const SizedBox(height: 16),
               TextField(
                 onChanged: (val) => newName = val,
+                style: TextStyle(color: colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Nama Folder',
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue)),
+                  filled: true,
+                  fillColor: semantic.surfaceVariant,
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -254,10 +263,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     Navigator.pop(context);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Simpan Folder', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: const Text('Simpan Folder', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -269,12 +279,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _editFolder(int index) {
+    final sheetColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
+      ),
       builder: (context) {
+        final colorScheme = context.colorScheme;
+        final semantic = context.semantic;
         String newName = _folders[index].name;
         return Padding(
           padding: EdgeInsets.only(
@@ -288,18 +304,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10))),
+                child: Container(width: 40, height: 4, decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(10))),
               ),
               const SizedBox(height: 24),
-              const Text('Ubah Nama Folder', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+              Text('Ubah Nama Folder', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
               const SizedBox(height: 16),
               TextFormField(
                 initialValue: newName,
                 onChanged: (val) => newName = val,
+                style: TextStyle(color: colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Nama Folder',
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue)),
+                  filled: true,
+                  fillColor: semantic.surfaceVariant,
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -317,10 +336,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     Navigator.pop(context);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Simpan Perubahan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: const Text('Simpan Perubahan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -334,9 +354,16 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   void _deleteFolder(int index) {
     if (index < 0 || index >= _folders.length) return;
     final folder = _folders[index];
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Folder?', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
           'Apakah Anda yakin ingin menghapus folder "${folder.name}" beserta ${folder.documents.length} dokumen di dalamnya? Tindakan ini tidak dapat dibatalkan.',
@@ -345,10 +372,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -386,8 +416,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               if (!mounted) return;
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Folder "$deletedName" berhasil dihapus.'),
-                  backgroundColor: AppColors.primaryRed,
+                  content: Text(
+                    'Folder "$deletedName" berhasil dihapus.',
+                    style: TextStyle(color: semantic.onDanger),
+                  ),
+                  backgroundColor: semantic.danger,
                 ),
               );
             },
@@ -414,11 +447,15 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     Uint8List? pickedFileBytesData;
     String detectedType = 'PDF';
 
+    final sheetColorScheme = context.colorScheme;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
+      ),
       builder: (ctx) {
         final nameController = TextEditingController();
         bool isUploading = false;
@@ -426,6 +463,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
@@ -442,45 +481,49 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.cloud_upload_outlined, color: AppColors.primaryBlue, size: 24),
-                        SizedBox(width: 10),
+                        Icon(Icons.cloud_upload_outlined, color: colorScheme.primary, size: 24),
+                        const SizedBox(width: 10),
                         Text(
                           'Upload Dokumen Nyata',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Pilih dokumen dari memori perangkat untuk disimpan secara offline.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textLight),
+                      style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                     ),
                     const SizedBox(height: 18),
 
                     // Target Folder Dropdown
-                    const Text('Folder Tujuan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Folder Tujuan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: colorScheme.outline),
                         borderRadius: BorderRadius.circular(12),
-                        color: AppColors.inputBackground,
+                        color: semantic.surfaceVariant,
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: selectedFolderIdx,
+                          dropdownColor: colorScheme.surface,
                           isExpanded: true,
                           items: _folders.asMap().entries.map((e) {
                             return DropdownMenuItem<int>(
                               value: e.key,
-                              child: Text(e.value.name, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                              child: Text(
+                                e.value.name,
+                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: colorScheme.onSurface),
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
@@ -492,7 +535,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     const SizedBox(height: 16),
 
                     // File Picker Button / Action
-                    const Text('Pilih Berkas Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Pilih Berkas Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 8),
 
                     if (pickedFilePath == null) ...[
@@ -531,11 +574,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                               },
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                side: const BorderSide(color: AppColors.primaryBlue),
+                                side: BorderSide(color: colorScheme.primary),
+                                foregroundColor: colorScheme.primary,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              icon: const Icon(Icons.attach_file, color: AppColors.primaryBlue, size: 20),
-                              label: const Text('File Dokumen', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold)),
+                              icon: Icon(Icons.attach_file, color: colorScheme.primary, size: 20),
+                              label: Text('File Dokumen', style: TextStyle(color: colorScheme.primary, fontWeight: FontWeight.bold)),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -593,11 +637,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                               },
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                side: const BorderSide(color: Color(0xFF0284C7)),
+                                side: BorderSide(color: semantic.accent),
+                                foregroundColor: semantic.accent,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              icon: const Icon(Icons.image_outlined, color: Color(0xFF0284C7), size: 20),
-                              label: const Text('Foto / Galeri', style: TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.bold)),
+                              icon: Icon(Icons.image_outlined, color: semantic.accent, size: 20),
+                              label: Text('Foto / Galeri', style: TextStyle(color: semantic.accent, fontWeight: FontWeight.bold)),
                             ),
                           ),
                         ],
@@ -607,8 +652,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          border: Border.all(color: const Color(0xFF86EFAC)),
+                          color: semantic.successContainer,
+                          border: Border.all(color: semantic.success.withValues(alpha: 0.45)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -616,10 +661,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFDCFCE7),
+                                color: semantic.success.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.check_circle_outline, color: Color(0xFF16A34A), size: 24),
+                              child: Icon(Icons.check_circle_outline, color: semantic.success, size: 24),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -630,18 +675,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                     pickedFileName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textDark),
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     '$detectedType • ${_formatFileSize(pickedFileBytes)}',
-                                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF15803D), fontWeight: FontWeight.w600),
+                                    style: TextStyle(fontSize: 11.5, color: semantic.success, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                              icon: Icon(Icons.close, color: semantic.textSecondary, size: 20),
                               onPressed: () {
                                 setModalState(() {
                                   pickedFilePath = null;
@@ -658,19 +703,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
                     if (uploadError != null) ...[
                       const SizedBox(height: 10),
-                      Text(uploadError!, style: const TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text(uploadError!, style: TextStyle(color: semantic.danger, fontSize: 12, fontWeight: FontWeight.bold)),
                     ],
 
                     const SizedBox(height: 16),
-                    const Text('Nama / Judul Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Nama / Judul Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: nameController,
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Contoh: Surat Perintah Kerja (SPK) Final',
+                        filled: true,
+                        fillColor: semantic.surfaceVariant,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary, width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -783,12 +832,17 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                       SnackBar(
                                         content: Row(
                                           children: [
-                                            const Icon(Icons.check_circle, color: Colors.white, size: 20),
+                                            Icon(Icons.check_circle, color: semantic.onSuccess, size: 20),
                                             const SizedBox(width: 8),
-                                            Expanded(child: Text('Dokumen "$docTitle" berhasil diunggah ke "${targetFolder.name}".')),
+                                            Expanded(
+                                              child: Text(
+                                                'Dokumen "$docTitle" berhasil diunggah ke "${targetFolder.name}".',
+                                                style: TextStyle(color: semantic.onSuccess),
+                                              ),
+                                            ),
                                           ],
                                         ),
-                                        backgroundColor: AppColors.successGreen,
+                                        backgroundColor: semantic.success,
                                       ),
                                     );
                                   }
@@ -800,12 +854,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                 }
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: isUploading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: colorScheme.onPrimary, strokeWidth: 2))
                             : const Text('Mulai Upload & Simpan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       ),
                     ),
@@ -820,15 +874,28 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _showNeedFolderDialog() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Folder Belum Tersedia', style: TextStyle(fontWeight: FontWeight.bold)),
         content: const Text('Silakan buat folder administrasi terlebih dahulu sebelum mengunggah dokumen.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+            ),
             onPressed: () {
               Navigator.pop(ctx);
               _addFolder();
@@ -841,18 +908,31 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _deleteDocument(_FolderData folder, _DocData doc) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Dokumen?', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
           'Apakah Anda yakin ingin menghapus dokumen "${doc.name}"? File akan dihapus permanen dari penyimpanan perangkat.',
           style: const TextStyle(fontSize: 14),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -887,8 +967,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               if (!mounted) return;
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Dokumen "${doc.name}" berhasil dihapus.'),
-                  backgroundColor: AppColors.primaryRed,
+                  content: Text(
+                    'Dokumen "${doc.name}" berhasil dihapus.',
+                    style: TextStyle(color: semantic.onDanger),
+                  ),
+                  backgroundColor: semantic.danger,
                 ),
               );
             },
@@ -900,10 +983,15 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _previewOrOpenDocument(_DocData doc, _FolderData folder, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
+      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -916,12 +1004,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withOpacity(0.1),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       doc.type == 'IMG' ? Icons.image : Icons.description,
-                      color: AppColors.primaryBlue,
+                      color: colorScheme.primary,
                       size: 26,
                     ),
                   ),
@@ -930,11 +1018,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(doc.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                        Text(doc.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: colorScheme.onSurface)),
                         const SizedBox(height: 2),
                         Text(
                           '${doc.type} • ${doc.sizeFormatted.isNotEmpty ? doc.sizeFormatted : "1.2 MB"} • Folder ${folder.name}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textLight),
+                          style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                         ),
                       ],
                     ),
@@ -944,17 +1032,17 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               const Divider(height: 28),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_outlined, size: 20, color: AppColors.textLight),
-                title: const Text('Waktu Unggah', style: TextStyle(fontSize: 13, color: AppColors.textLight)),
+                leading: Icon(Icons.calendar_today_outlined, size: 20, color: semantic.textSecondary),
+                title: Text('Waktu Unggah', style: TextStyle(fontSize: 13, color: semantic.textSecondary)),
                 trailing: Text(
                   DateFormat('dd MMMM yyyy, HH:mm', 'id_ID').format(doc.uploadDate),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                 ),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.storage_outlined, size: 20, color: AppColors.textLight),
-                title: const Text('Status File Fisik', style: TextStyle(fontSize: 13, color: AppColors.textLight)),
+                leading: Icon(Icons.storage_outlined, size: 20, color: semantic.textSecondary),
+                title: Text('Status File Fisik', style: TextStyle(fontSize: 13, color: semantic.textSecondary)),
                 trailing: Text(
                   !kIsWeb && doc.localPath != null && File(doc.localPath!).existsSync()
                       ? 'Tersimpan Offline'
@@ -965,10 +1053,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: !kIsWeb && doc.localPath != null && File(doc.localPath!).existsSync()
-                        ? Colors.green
+                        ? semantic.success
                         : ((doc.remoteUrl ?? '').isNotEmpty
-                            ? Colors.orange
-                            : Colors.red),
+                            ? semantic.warning
+                            : semantic.danger),
                   ),
                 ),
               ),
@@ -999,25 +1087,31 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         if (doc.type == 'IMG' && doc.localPath != null && File(doc.localPath!).existsSync()) {
                           showDialog(
                             context: context,
-                            builder: (dCtx) => Dialog(
-                              backgroundColor: Colors.transparent,
-                              insetPadding: const EdgeInsets.all(12),
-                              child: Stack(
-                                alignment: Alignment.topRight,
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: InteractiveViewer(
-                                      child: Image.file(File(doc.localPath!), fit: BoxFit.contain),
+                            builder: (dCtx) {
+                              final dColorScheme = dCtx.colorScheme;
+                              return Dialog(
+                                backgroundColor: Colors.transparent,
+                                insetPadding: const EdgeInsets.all(12),
+                                child: Stack(
+                                  alignment: Alignment.topRight,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(16),
+                                      child: InteractiveViewer(
+                                        child: Image.file(File(doc.localPath!), fit: BoxFit.contain),
+                                      ),
                                     ),
-                                  ),
-                                  IconButton(
-                                    icon: const CircleAvatar(backgroundColor: Colors.black54, child: Icon(Icons.close, color: Colors.white, size: 20)),
-                                    onPressed: () => Navigator.pop(dCtx),
-                                  ),
-                                ],
-                              ),
-                            ),
+                                    IconButton(
+                                      icon: CircleAvatar(
+                                        backgroundColor: dColorScheme.surface,
+                                        child: Icon(Icons.close, color: dColorScheme.onSurface, size: 20),
+                                      ),
+                                      onPressed: () => Navigator.pop(dCtx),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           );
                         } else if (doc.localPath != null && File(doc.localPath!).existsSync()) {
                           OpenFilex.open(doc.localPath!);
@@ -1042,8 +1136,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -1059,8 +1153,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         _deleteDocument(folder, doc);
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.red),
-                        foregroundColor: Colors.red,
+                        side: BorderSide(color: semantic.danger),
+                        foregroundColor: semantic.danger,
                         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -1130,19 +1224,28 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   void _confirmDeleteKegiatanSelf() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Kegiatan', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text('Apakah Anda yakin ingin menghapus kegiatan "$_namaKegiatan"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () {
               final deletedName = _namaKegiatan;
               final deletedKontraktor = _kegiatan.kontraktor;
@@ -1176,7 +1279,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 const SnackBar(content: Text('Kegiatan berhasil dihapus')),
               );
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -1186,6 +1289,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   @override
   Widget build(BuildContext context) {
     final live = _resolveLiveContract(listen: true);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     _actorName = UserProfileProvider.actorNameOf(context);
     _actorRole = UserProfileProvider.actorRoleOf(context);
     if (!identical(live, _syncedContractRef)) {
@@ -1220,8 +1325,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     final headerActions = [
       if (isKonsultan)
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert, color: isDesktop ? Colors.white : AppColors.textDark),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          icon: Icon(Icons.more_vert, color: colorScheme.onSurface),
+          color: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           onSelected: (value) {
             if (value == 'edit') {
               _editKegiatanSelf();
@@ -1230,23 +1339,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             }
           },
           itemBuilder: (context) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit_outlined, size: 20, color: AppColors.primaryBlue),
-                  SizedBox(width: 12),
-                  Text('Edit Kegiatan', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Icon(Icons.edit_outlined, size: 20, color: colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Text('Edit Kegiatan', style: TextStyle(fontWeight: FontWeight.w600, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                  SizedBox(width: 12),
-                  Text('Hapus Kegiatan', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.red)),
+                  Icon(Icons.delete_outline, size: 20, color: semantic.danger),
+                  const SizedBox(width: 12),
+                  Text('Hapus Kegiatan', style: TextStyle(fontWeight: FontWeight.w600, color: semantic.danger)),
                 ],
               ),
             ),
@@ -1273,27 +1382,27 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Folder Administrasi',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${displayFolders.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF64748B),
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ),
@@ -1302,7 +1411,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               if (isKonsultan)
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.08),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Material(
@@ -1312,16 +1421,16 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: _addFolder,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         child: Row(
                           children: [
-                            Icon(Icons.add, size: 16, color: AppColors.primaryBlue),
-                            SizedBox(width: 4),
+                            Icon(Icons.add, size: 16, color: colorScheme.primary),
+                            const SizedBox(width: 4),
                             Text(
                               'Tambah',
                               style: TextStyle(
-                                color: AppColors.primaryBlue,
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -1341,30 +1450,30 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               padding: const EdgeInsets.all(28.0),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colorScheme.outline),
               ),
               child: Column(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.folder_open_outlined, size: 36, color: Color(0xFF94A3B8)),
+                    child: Icon(Icons.folder_open_outlined, size: 36, color: semantic.textSecondary),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Belum Ada Folder Dokumen',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A)),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: colorScheme.onSurface),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Folder administrasi bersih tanpa default. Buat folder baru untuk mengelola berkas.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                    style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                   ),
                   if (isKonsultan) ...[
                     const SizedBox(height: 16),
@@ -1373,8 +1482,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       icon: const Icon(Icons.create_new_folder_outlined, size: 18),
                       label: const Text('Buat Folder Baru'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
@@ -1402,18 +1511,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, _kegiatanParentRoute(context)),
         ),
-        title: const Text(
+        title: Text(
           'Detail Kegiatan',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -1426,6 +1536,9 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _buildFolderItem(_FolderData folder, int index, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -1436,41 +1549,45 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
       onLongPressStart: isKonsultan ? (details) {
         showMenu(
           context: context,
+          color: colorScheme.surface,
           position: RelativeRect.fromLTRB(
             details.globalPosition.dx,
             details.globalPosition.dy,
             details.globalPosition.dx,
             details.globalPosition.dy,
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           items: [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'upload',
               child: Row(
                 children: [
-                  Icon(Icons.upload_file, color: AppColors.primaryBlue, size: 20),
-                  SizedBox(width: 12),
-                  Text('Upload Dokumen', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Icon(Icons.upload_file, color: colorScheme.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Upload Dokumen', style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit, color: AppColors.textDark, size: 20),
-                  SizedBox(width: 12),
-                  Text('Ubah Nama', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Icon(Icons.edit, color: colorScheme.onSurface, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Ubah Nama', style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                  SizedBox(width: 12),
-                  Text('Hapus Folder', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                  Icon(Icons.delete_outline, color: semantic.danger, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Hapus Folder', style: TextStyle(fontWeight: FontWeight.bold, color: semantic.danger)),
                 ],
               ),
             ),
@@ -1488,12 +1605,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: folder.isExpanded ? AppColors.primaryBlue : AppColors.border, width: folder.isExpanded ? 1.5 : 1),
-          boxShadow: folder.isExpanded 
-            ? [BoxShadow(color: AppColors.primaryBlue.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))] 
-            : null,
+          border: Border.all(color: folder.isExpanded ? colorScheme.primary : colorScheme.outline, width: folder.isExpanded ? 1.5 : 1),
+          boxShadow: (!isDark && folder.isExpanded)
+            ? [BoxShadow(color: colorScheme.primary.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 4))]
+            : const [],
         ),
         child: Column(
           children: [
@@ -1501,14 +1618,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: folder.isExpanded ? AppColors.blueLight.withOpacity(0.3) : AppColors.inputBackground,
+                color: folder.isExpanded ? colorScheme.primaryContainer : semantic.surfaceVariant,
                 borderRadius: folder.isExpanded 
                   ? const BorderRadius.vertical(top: Radius.circular(15))
                   : BorderRadius.circular(15),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.folder, color: Colors.amber, size: 32),
+                  Icon(Icons.folder, color: semantic.warning, size: 32),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -1519,14 +1636,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: folder.isExpanded ? AppColors.primaryBlue : AppColors.textDark,
+                            color: folder.isExpanded ? colorScheme.primary : colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${folder.documents.length} File',
                           style: TextStyle(
-                            color: folder.isExpanded ? AppColors.primaryBlue.withOpacity(0.7) : AppColors.textLight,
+                            color: folder.isExpanded ? colorScheme.primary.withValues(alpha: 0.8) : semantic.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -1535,13 +1652,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   ),
                   if (isKonsultan)
                     IconButton(
-                      icon: const Icon(Icons.add_circle_outline, color: AppColors.primaryBlue, size: 22),
+                      icon: Icon(Icons.add_circle_outline, color: colorScheme.primary, size: 22),
                       tooltip: 'Upload Dokumen',
                       onPressed: () => _uploadDocument(index),
                     ),
                   Icon(
                     folder.isExpanded ? Icons.keyboard_arrow_down : Icons.chevron_right, 
-                    color: folder.isExpanded ? AppColors.primaryBlue : AppColors.textLight
+                    color: folder.isExpanded ? colorScheme.primary : semantic.textSecondary
                   ),
                 ],
               ),
@@ -1551,9 +1668,9 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             if (folder.isExpanded)
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1566,8 +1683,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                           icon: const Icon(Icons.upload_file, size: 16),
                           label: const Text('Upload Dokumen ke Folder Ini'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primaryBlue,
-                            side: const BorderSide(color: AppColors.primaryBlue),
+                            foregroundColor: colorScheme.primary,
+                            side: BorderSide(color: colorScheme.primary),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
@@ -1600,8 +1717,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         icon: const Icon(Icons.analytics_outlined, size: 18),
                         label: const Text('Buka Data Ringkasan Mingguan'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD97706),
-                          foregroundColor: Colors.white,
+                          backgroundColor: semantic.warning,
+                          foregroundColor: semantic.onWarning,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -1632,8 +1749,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         icon: const Icon(Icons.calendar_today, size: 16),
                         label: const Text('Buka Data Buku Harian'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -1641,12 +1758,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       const SizedBox(height: 12),
                     ],
                     if (folder.documents.isEmpty)
-                      const Center(
+                      Center(
                         child: Padding(
-                          padding: EdgeInsets.all(12.0),
+                          padding: const EdgeInsets.all(12.0),
                           child: Text(
                             'Belum ada file dokumen yang diunggah ke folder ini',
-                            style: TextStyle(color: AppColors.textLight, fontStyle: FontStyle.italic, fontSize: 12),
+                            style: TextStyle(color: semantic.textSecondary, fontStyle: FontStyle.italic, fontSize: 12),
                           ),
                         ),
                       )
@@ -1662,34 +1779,36 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _buildDocItem(_DocData doc, _FolderData folder, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     IconData iconData;
     Color iconColor;
 
     switch (doc.type.toUpperCase()) {
       case 'PDF':
         iconData = Icons.picture_as_pdf;
-        iconColor = Colors.red;
+        iconColor = semantic.danger;
         break;
       case 'IMG':
       case 'JPG':
       case 'JPEG':
       case 'PNG':
         iconData = Icons.image;
-        iconColor = Colors.blue;
+        iconColor = semantic.accent;
         break;
       case 'DOC':
       case 'DOCX':
         iconData = Icons.description;
-        iconColor = const Color(0xFF2563EB);
+        iconColor = colorScheme.primary;
         break;
       case 'XLS':
       case 'XLSX':
         iconData = Icons.table_chart;
-        iconColor = Colors.green;
+        iconColor = semantic.success;
         break;
       default:
         iconData = Icons.insert_drive_file;
-        iconColor = const Color(0xFF64748B);
+        iconColor = semantic.textSecondary;
     }
 
     final dateStr = DateFormat('d MMM yyyy', 'id_ID').format(doc.uploadDate);
@@ -1704,7 +1823,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.12),
+                color: iconColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(iconData, color: iconColor, size: 22),
@@ -1718,24 +1837,24 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     doc.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark, fontSize: 13.5),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 13.5),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${doc.type} • ${doc.sizeFormatted.isNotEmpty ? doc.sizeFormatted : "1.2 MB"} • $dateStr',
-                    style: const TextStyle(color: AppColors.textLight, fontSize: 11.5),
+                    style: TextStyle(color: semantic.textSecondary, fontSize: 11.5),
                   ),
                 ],
               ),
             ),
             if (isKonsultan)
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                icon: Icon(Icons.delete_outline, color: semantic.danger, size: 20),
                 tooltip: 'Hapus Dokumen',
                 onPressed: () => _deleteDocument(folder, doc),
               ),
             IconButton(
-              icon: const Icon(Icons.open_in_new, color: AppColors.primaryBlue, size: 19),
+              icon: Icon(Icons.open_in_new, color: colorScheme.primary, size: 19),
               tooltip: 'Buka Dokumen',
               onPressed: () => _previewOrOpenDocument(doc, folder, isKonsultan: isKonsultan),
             ),
@@ -1749,16 +1868,20 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     required String role,
     required String name,
     required IconData icon,
-    Color iconColor = const Color(0xFF64748B),
-    Color iconBg = const Color(0xFFF1F5F9),
+    Color? iconColor,
+    Color? iconBg,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final resolvedIconColor = iconColor ?? semantic.textSecondary;
+    final resolvedIconBg = iconBg ?? semantic.surfaceVariant;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1766,10 +1889,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: iconBg,
+              color: resolvedIconBg,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 16, color: iconColor),
+            child: Icon(icon, size: 16, color: resolvedIconColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1779,20 +1902,20 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               children: [
                 Text(
                   role,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: semantic.textSecondary,
                     letterSpacing: 0.2,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   name.isNotEmpty ? name : '-',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                     height: 1.25,
                   ),
                 ),
@@ -1805,34 +1928,46 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _buildExecutiveGeneralInfo({bool isKonsultan = true}) {
-    const Color borderColor = Color(0xFFE2E8F0);
-    const Color labelColor = Color(0xFF64748B);
-    const Color valueColor = Color(0xFF0F172A);
-    const Color headerBg = Color(0xFF0F172A);
-    const Color sectionBg = Color(0xFFF8FAFC);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+    final Color borderColor = colorScheme.outline;
+    final Color labelColor = semantic.textSecondary;
+    final Color valueColor = colorScheme.onSurface;
+    final Color headerBg = isDark ? semantic.surfaceVariant : colorScheme.primary;
+    final Color headerFg = isDark ? colorScheme.onSurface : colorScheme.onPrimary;
+    final Color headerIconFg = isDark
+        ? semantic.textSecondary
+        : colorScheme.onPrimary.withValues(alpha: 0.72);
+    final Color sectionBg = semantic.tableStripe;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header — clean, modern, dark slate
+          // Header — clean, modern, corporate slate / dark surfaceVariant
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            color: headerBg,
+            decoration: BoxDecoration(
+              color: headerBg,
+              border: Border(bottom: BorderSide(color: borderColor)),
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -1840,8 +1975,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     _namaKegiatan,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: headerFg,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       height: 1.4,
@@ -1853,13 +1988,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   InkWell(
                     borderRadius: BorderRadius.circular(6),
                     onTap: _editKegiatanSelf,
-                    child: const Tooltip(
+                    child: Tooltip(
                       message: 'Edit Kegiatan',
                       child: Padding(
-                        padding: EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(4),
                         child: Icon(
                           Icons.edit_outlined,
-                          color: Colors.white70,
+                          color: headerIconFg,
                           size: 18,
                         ),
                       ),
@@ -1875,7 +2010,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   },
                   child: Icon(
                     _isExecutiveInfoExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: Colors.white70,
+                    color: headerIconFg,
                     size: 22,
                   ),
                 ),
@@ -1887,24 +2022,24 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF9FAFB),
+            decoration: BoxDecoration(
+              color: sectionBg,
               border: Border(bottom: BorderSide(color: borderColor)),
             ),
             child: Text.rich(
               TextSpan(
-                style: const TextStyle(fontSize: 11.5, color: labelColor, height: 1.5),
+                style: TextStyle(fontSize: 11.5, color: labelColor, height: 1.5),
                 children: [
                   const TextSpan(text: 'Lokasi: ', style: TextStyle(fontWeight: FontWeight.w500)),
                   TextSpan(
                     text: _lokasi.isNotEmpty ? _lokasi : '-',
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: valueColor),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: valueColor),
                   ),
                   const TextSpan(text: '   •   '),
                   const TextSpan(text: 'Sumber Dana: ', style: TextStyle(fontWeight: FontWeight.w500)),
                   TextSpan(
                     text: _kegiatan.sumberDana.isNotEmpty ? _kegiatan.sumberDana : '-',
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: valueColor),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: valueColor),
                   ),
                 ],
               ),
@@ -1916,7 +2051,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: sectionBg,
                 border: Border(bottom: BorderSide(color: borderColor)),
               ),
@@ -1928,19 +2063,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: semantic.accentContainer,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.remove_red_eye_outlined, size: 16, color: Color(0xFF2563EB)),
+                        child: Icon(Icons.remove_red_eye_outlined, size: 16, color: semantic.accent),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'KONSULTAN PENGAWAS',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: valueColor,
                             letterSpacing: 0.5,
                           ),
                           maxLines: 1,
@@ -1954,7 +2089,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     _kegiatan.konsultanPengawas.isNotEmpty
                         ? _kegiatan.konsultanPengawas
                         : 'CV. TATA SAKA CONSULTANT',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: valueColor,
@@ -1974,7 +2109,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: sectionBg,
                 border: Border(bottom: BorderSide(color: borderColor)),
               ),
@@ -1986,19 +2121,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
+                          color: semantic.warningContainer,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.business_center_outlined, size: 16, color: Color(0xFFD97706)),
+                        child: Icon(Icons.business_center_outlined, size: 16, color: semantic.warning),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'PENYEDIA JASA / KONTRAKTOR PELAKSANA',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: valueColor,
                             letterSpacing: 0.5,
                           ),
                           maxLines: 1,
@@ -2010,7 +2145,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   const SizedBox(height: 10),
                   Text(
                     _kegiatan.kontraktor.isNotEmpty ? _kegiatan.kontraktor : '-',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: valueColor,
@@ -2030,8 +2165,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
                 border: Border(bottom: BorderSide(color: borderColor)),
               ),
               child: Row(
@@ -2039,17 +2174,17 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: semantic.surfaceVariant,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.payments_outlined, size: 18, color: Color(0xFF0F172A)),
+                    child: Icon(Icons.payments_outlined, size: 18, color: valueColor),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Nilai Kontrak Kegiatan',
                           style: TextStyle(
                             fontSize: 11,
@@ -2064,7 +2199,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                   ? _kegiatan.nilaiKontrak
                                   : 'Rp ${_kegiatan.nilaiKontrak}')
                               : '-',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: valueColor,
@@ -2082,7 +2217,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: sectionBg,
                 border: Border(bottom: BorderSide(color: borderColor)),
               ),
@@ -2094,19 +2229,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: semantic.accentContainer,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.account_balance_outlined, size: 16, color: Color(0xFF2563EB)),
+                        child: Icon(Icons.account_balance_outlined, size: 16, color: semantic.accent),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'STRUKTUR ORGANISASI KEGIATAN',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: valueColor,
                             letterSpacing: 0.5,
                           ),
                           maxLines: 1,
@@ -2120,15 +2255,15 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     role: 'Pengguna Anggaran / PPK',
                     name: _kegiatan.penggunaAnggaran,
                     icon: Icons.badge_outlined,
-                    iconBg: const Color(0xFFEFF6FF),
-                    iconColor: const Color(0xFF2563EB),
+                    iconBg: semantic.accentContainer,
+                    iconColor: semantic.accent,
                   ),
                   _buildPersonTile(
                     role: _kegiatan.stafTeknisLabel,
                     name: _kegiatan.stafTeknisDisplay,
                     icon: Icons.groups_outlined,
-                    iconBg: const Color(0xFFF1F5F9),
-                    iconColor: const Color(0xFF475569),
+                    iconBg: semantic.surfaceVariant,
+                    iconColor: semantic.textSecondary,
                   ),
                   _buildPersonTile(
                     role: 'Direktur Penyedia Jasa',
@@ -2136,8 +2271,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         ? _kegiatan.direkturPenyedia
                         : _kegiatan.direkturKonsultan,
                     icon: Icons.business_outlined,
-                    iconBg: const Color(0xFFFEF3C7),
-                    iconColor: const Color(0xFFD97706),
+                    iconBg: semantic.warningContainer,
+                    iconColor: semantic.warning,
                   ),
                 ],
               ),
@@ -2147,7 +2282,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: sectionBg,
                 border: Border(bottom: BorderSide(color: borderColor)),
               ),
@@ -2159,19 +2294,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
+                          color: semantic.warningContainer,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.engineering_outlined, size: 16, color: Color(0xFFD97706)),
+                        child: Icon(Icons.engineering_outlined, size: 16, color: semantic.warning),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'STRUKTUR ORGANISASI PENYEDIA JASA',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: valueColor,
                             letterSpacing: 0.5,
                           ),
                           maxLines: 1,
@@ -2187,22 +2322,22 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         ? _kegiatan.direkturPenyedia
                         : _kegiatan.direkturKonsultan,
                     icon: Icons.person_outline,
-                    iconBg: const Color(0xFFFEF3C7),
-                    iconColor: const Color(0xFFD97706),
+                    iconBg: semantic.warningContainer,
+                    iconColor: semantic.warning,
                   ),
                   _buildPersonTile(
                     role: 'Pelaksana Lapangan',
                     name: _kegiatan.pelaksanaLapangan,
                     icon: Icons.construction_outlined,
-                    iconBg: const Color(0xFFEFF6FF),
-                    iconColor: const Color(0xFF2563EB),
+                    iconBg: semantic.accentContainer,
+                    iconColor: semantic.accent,
                   ),
                   _buildPersonTile(
                     role: 'Ahli / Petugas K3',
                     name: _kegiatan.petugasK3,
                     icon: Icons.health_and_safety_outlined,
-                    iconBg: const Color(0xFFE6F4EA),
-                    iconColor: const Color(0xFF059669),
+                    iconBg: semantic.successContainer,
+                    iconColor: semantic.success,
                   ),
                 ],
               ),
@@ -2212,9 +2347,9 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           // Progress Bar — always visible, bottom of card
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2228,23 +2363,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
                             color: _currentProgresFisik > 0
-                                ? const Color(0xFFE6F4EA)
-                                : const Color(0xFFF1F5F9),
+                                ? semantic.successContainer
+                                : semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Icon(
                             Icons.trending_up,
                             size: 15,
                             color: _currentProgresFisik > 0
-                                ? AppColors.successGreen
-                                : const Color(0xFF64748B),
+                                ? semantic.success
+                                : semantic.textSecondary,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Progres Fisik',
                           style: TextStyle(
-                            color: Color(0xFF0F172A),
+                            color: valueColor,
                             fontWeight: FontWeight.bold,
                             fontSize: 12.5,
                           ),
@@ -2255,21 +2390,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
                         color: _currentProgresFisik > 0
-                            ? const Color(0xFFE6F4EA)
-                            : const Color(0xFFF1F5F9),
+                            ? semantic.successContainer
+                            : semantic.surfaceVariant,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: _currentProgresFisik > 0
-                              ? const Color(0xFFA7F3D0)
-                              : const Color(0xFFE2E8F0),
+                              ? semantic.success.withValues(alpha: 0.45)
+                              : borderColor,
                         ),
                       ),
                       child: Text(
                         '${_currentProgresFisik.toStringAsFixed(2)}%',
                         style: TextStyle(
                           color: _currentProgresFisik > 0
-                              ? AppColors.successGreen
-                              : const Color(0xFF64748B),
+                              ? semantic.success
+                              : semantic.textSecondary,
                           fontWeight: FontWeight.w700,
                           fontSize: 11.5,
                         ),
@@ -2283,11 +2418,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   child: LinearProgressIndicator(
                     value: (_currentProgresFisik / 100.0).clamp(0.0, 1.0),
                     minHeight: 7,
-                    backgroundColor: const Color(0xFFF1F5F9),
+                    backgroundColor: semantic.surfaceVariant,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       _currentProgresFisik > 0
-                          ? AppColors.successGreen
-                          : const Color(0xFF94A3B8),
+                          ? semantic.success
+                          : semantic.textSecondary,
                     ),
                   ),
                 ),
@@ -2323,12 +2458,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           .toList();
     }
 
+    final colorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (ctx) => DraggableScrollableSheet(
         initialChildSize: 0.92,
@@ -2342,7 +2479,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               child: Container(
                 width: 38,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(2)),
               ),
             ),
             Padding(
@@ -2350,18 +2487,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Lembar Perhitungan Tambah Kurang (${latestAddendum['nomorAddendum'] ?? '01'})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                  Expanded(
+                    child: Text(
+                      'Lembar Perhitungan Tambah Kurang (${latestAddendum['nomorAddendum'] ?? '01'})',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: colorScheme.onSurface),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: Icon(Icons.close, size: 20, color: colorScheme.onSurface),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            Divider(height: 1, color: colorScheme.outline),
             Expanded(
               child: SingleChildScrollView(
                 controller: scrollController,
@@ -2380,6 +2520,9 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _buildRkkActionCard({bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final rawRkk = _kegiatan.activeRkkDivisiList;
     int totalItems = 0;
     double totalBobot = 0.0;
@@ -2396,16 +2539,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -2416,10 +2561,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: semantic.accentContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.receipt_long_outlined, color: Color(0xFF2563EB), size: 22),
+                child: Icon(Icons.receipt_long_outlined, color: semantic.accent, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -2428,13 +2573,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   children: [
                     Row(
                       children: [
-                        const Flexible(
+                        Flexible(
                           child: Text(
                             'Rincian Kuantitas & Bobot Pekerjaan',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF0F172A),
+                              color: colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -2445,13 +2590,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: semantic.accentContainer,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFF93C5FD)),
+                              border: Border.all(color: semantic.accent.withValues(alpha: 0.45)),
                             ),
                             child: Text(
                               'Addendum ${_kegiatan.latestAddendum?['nomorAddendum'] ?? '01'}',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: semantic.accent),
                             ),
                           ),
                         ],
@@ -2462,7 +2607,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       hasRkk
                           ? '${rawRkk.length} Divisi • $totalItems Item Pekerjaan'
                           : 'Belum diisi • Acuan dropdown laporan harian & BoQ mingguan',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                      style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                     ),
                   ],
                 ),
@@ -2472,10 +2617,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: is100Percent ? const Color(0xFFE6F4EA) : const Color(0xFFFEF3C7),
+                    color: is100Percent ? semantic.successContainer : semantic.warningContainer,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: is100Percent ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                      color: is100Percent
+                          ? semantic.success.withValues(alpha: 0.45)
+                          : semantic.warning.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Text(
@@ -2483,7 +2630,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: is100Percent ? const Color(0xFF059669) : const Color(0xFFB45309),
+                      color: is100Percent ? semantic.success : semantic.warning,
                     ),
                   ),
                 ),
@@ -2491,7 +2638,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(height: 1, color: colorScheme.outline),
           const SizedBox(height: 14),
 
           // Two elegant side-by-side action buttons
@@ -2500,9 +2647,9 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF1D4ED8),
-                    backgroundColor: const Color(0xFFF8FAFC),
-                    side: const BorderSide(color: Color(0xFFBFDBFE)),
+                    foregroundColor: semantic.accent,
+                    backgroundColor: semantic.surfaceVariant,
+                    side: BorderSide(color: semantic.accent.withValues(alpha: 0.45)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
                   ),
@@ -2547,8 +2694,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F172A),
-                      foregroundColor: Colors.white,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
                       elevation: 0,
@@ -2601,8 +2748,8 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
   /// A clean, document-style label : value row.
   Widget _buildDocRow(String label, String value) {
-    const Color labelColor = Color(0xFF64748B);
-    const Color valueColor = Color(0xFF0F172A);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.5),
@@ -2613,23 +2760,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             width: 145,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
-                color: labelColor,
+                color: semantic.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           const SizedBox(width: 4),
-          const Text(':', style: TextStyle(fontSize: 11.5, color: Color(0xFFCBD5E1))),
+          Text(':', style: TextStyle(fontSize: 11.5, color: colorScheme.outline)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               value.isNotEmpty ? value : '-',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: valueColor,
+                color: colorScheme.onSurface,
                 height: 1.35,
               ),
             ),
@@ -2641,8 +2788,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
   // ─── TABEL RINCIAN KUANTITAS KONTRAK (RAB) DIBAWAH NILAI KONTRAK KEGIATAN ───
   Widget _buildRabTableExecutiveSection() {
-    const Color borderColor = Color(0xFFD1D5DB);
-    const Color sectionBg = Color(0xFFFAFAFA);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final Color borderColor = colorScheme.outline;
+    final Color sectionBg = semantic.tableStripe;
 
     final rawRkk = _kegiatan.activeRkkDivisiList;
     int totalItems = 0;
@@ -2668,7 +2817,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: sectionBg,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
@@ -2683,17 +2832,17 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.only(bottom: 8),
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: Color(0xFFD1D5DB), width: 1)),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: borderColor, width: 1)),
                   ),
                   child: Text(
                     _kegiatan.hasAddendum
                         ? 'RINCIAN KUANTITAS KONTRAK (ADDENDUM ${_kegiatan.latestAddendum?['nomorAddendum'] ?? '01'})'
                         : 'RINCIAN KUANTITAS KONTRAK (RAB)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF374151),
+                      color: colorScheme.onSurface,
                       letterSpacing: 0.5,
                     ),
                     maxLines: 1,
@@ -2709,18 +2858,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                      border: Border.all(color: colorScheme.primary.withValues(alpha: 0.35)),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.description_outlined, size: 13, color: AppColors.primaryBlue),
-                        SizedBox(width: 4),
+                        Icon(Icons.description_outlined, size: 13, color: colorScheme.primary),
+                        const SizedBox(width: 4),
                         Text(
                           'Lembar Tambah Kurang',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.primaryBlue, fontWeight: FontWeight.bold),
+                          style: TextStyle(fontSize: 10.5, color: colorScheme.primary, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -2738,18 +2887,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           ),
 
           if (!hasRkk)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'Belum ada rincian kuantitas kontrak (RAB).',
-                style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: Color(0xFF94A3B8)),
+                style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: semantic.textSecondary),
               ),
             )
           else
             Container(
               decoration: BoxDecoration(
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+                border: Border.all(color: borderColor),
               ),
               clipBehavior: Clip.antiAlias,
               child: SingleChildScrollView(
@@ -2758,7 +2908,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 840),
                   child: Table(
-                    border: TableBorder.all(color: const Color(0xFFCBD5E1), width: 0.8),
+                    border: TableBorder.all(color: borderColor, width: 0.8),
                     columnWidths: const {
                       0: FixedColumnWidth(34),   // NO
                       1: FixedColumnWidth(85),   // NO. MATA PEMBAYARAN
@@ -2773,7 +2923,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     children: [
                       // Header Baris
                       TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+                        decoration: BoxDecoration(color: semantic.tableHeader),
                         children: [
                           _rabTh('NO.'),
                           _rabTh('NO. MATA\nPEMBAYARAN'),
@@ -2808,7 +2958,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         return [
                           // Baris Header Divisi
                           TableRow(
-                            decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
+                            decoration: BoxDecoration(color: semantic.tableStripe),
                             children: [
                               _rabTd(romawi, align: TextAlign.center, isBold: true),
                               _rabTd('', isBold: true),
@@ -2837,6 +2987,11 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                                 : ((it['nilaiBobot'] as num?)?.toDouble() ?? 0.0);
 
                             return TableRow(
+                              decoration: BoxDecoration(
+                                color: itemEntry.key.isEven
+                                    ? colorScheme.surface
+                                    : semantic.tableStripe,
+                              ),
                               children: [
                                 _rabTd('$idx', align: TextAlign.center),
                                 _rabTd(noMata, align: TextAlign.center, isBold: true),
@@ -2854,7 +3009,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
                       // Summary Total Row
                       TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF1F5F9)),
+                        decoration: BoxDecoration(color: semantic.tableHeader),
                         children: [
                           _rabTd('', align: TextAlign.center),
                           _rabTd('', align: TextAlign.center),
@@ -2869,7 +3024,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       // Baris Pembulatan Sesuai Format Dokumen Fisik Dinas PU (Floor kelipatan Rp 1.000)
                       if (totalHarga > 0 || _kegiatan.nilaiKontrak.isNotEmpty)
                         TableRow(
-                          decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
+                          decoration: BoxDecoration(color: semantic.tableStripe),
                           children: [
                             _rabTd('', align: TextAlign.center),
                             _rabTd('', align: TextAlign.center),
@@ -2914,10 +3069,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 9.0,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF0F172A),
+          color: context.colorScheme.onSurface,
           height: 1.15,
         ),
       ),
@@ -2925,6 +3080,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _rabTd(String text, {TextAlign align = TextAlign.left, bool isBold = false}) {
+    final colorScheme = context.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
       child: Text(
@@ -2933,7 +3089,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
         style: TextStyle(
           fontSize: 9.0,
           fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-          color: isBold ? const Color(0xFF0F172A) : const Color(0xFF334155),
+          color: isBold ? colorScheme.onSurface : colorScheme.onSurface.withValues(alpha: 0.85),
           height: 1.25,
         ),
       ),
@@ -2944,23 +3100,25 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     required double totalRab,
     required double nilaiKontrak,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     if (nilaiKontrak <= 0) {
       return Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: semantic.surfaceVariant,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: colorScheme.outline),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.info_outline, size: 16, color: Color(0xFF64748B)),
-            SizedBox(width: 8),
+            Icon(Icons.info_outline, size: 16, color: semantic.textSecondary),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Nilai Kontrak Kegiatan belum ditentukan. Lengkapi nilai kontrak pada edit kegiatan agar validasi RAB aktif.',
-                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 11, color: semantic.textSecondary),
               ),
             ),
           ],
@@ -2975,21 +3133,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
     final double bobotAktual = (totalRab / nilaiKontrak) * 100.0;
 
+    final Color accentColor = isSesuai
+        ? semantic.success
+        : (isKurang ? semantic.warning : semantic.danger);
     final Color bgColor = isSesuai
-        ? const Color(0xFFECFDF5)
-        : (isKurang ? const Color(0xFFFFFBEB) : const Color(0xFFFFF1F2));
-    final Color borderColor = isSesuai
-        ? const Color(0xFFA7F3D0)
-        : (isKurang ? const Color(0xFFFDE68A) : const Color(0xFFFECDD3));
-    final Color badgeBg = isSesuai
-        ? const Color(0xFFD1FAE5)
-        : (isKurang ? const Color(0xFFFEF3C7) : const Color(0xFFFFE4E6));
-    final Color badgeTextColor = isSesuai
-        ? const Color(0xFF065F46)
-        : (isKurang ? const Color(0xFF92400E) : const Color(0xFF9F1239));
-    final Color iconColor = isSesuai
-        ? const Color(0xFF059669)
-        : (isKurang ? const Color(0xFFD97706) : const Color(0xFFE11D48));
+        ? semantic.successContainer
+        : (isKurang ? semantic.warningContainer : semantic.dangerContainer);
+    final Color borderColor = accentColor.withValues(alpha: 0.45);
+    final Color badgeBg = accentColor.withValues(alpha: 0.16);
     final IconData icon = isSesuai
         ? Icons.check_circle_outline
         : (isKurang ? Icons.warning_amber_rounded : Icons.error_outline_rounded);
@@ -3016,7 +3167,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: iconColor),
+              Icon(icon, size: 16, color: accentColor),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -3029,7 +3180,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: badgeTextColor,
+                    color: accentColor,
                   ),
                 ),
               ),
@@ -3040,7 +3191,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: badgeTextColor,
+                    color: accentColor,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -3060,13 +3211,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 _buildValidationSubInfo(
                   'Kekurangan',
                   KelolaRkkScreen.formatRupiah(diff.abs()),
-                  textColor: const Color(0xFFB45309),
+                  textColor: semantic.warning,
                 ),
               if (isMelebihi)
                 _buildValidationSubInfo(
                   'Kelebihan',
                   KelolaRkkScreen.formatRupiah(diff.abs()),
-                  textColor: const Color(0xFFBE123C),
+                  textColor: semantic.danger,
                 ),
             ],
           ),
@@ -3076,12 +3227,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
   }
 
   Widget _buildValidationSubInfo(String label, String value, {Color? textColor}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Text.rich(
       TextSpan(
         text: '$label: ',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 10.5,
-          color: Color(0xFF64748B),
+          color: semantic.textSecondary,
           fontWeight: FontWeight.w500,
         ),
         children: [
@@ -3090,7 +3243,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: textColor ?? const Color(0xFF0F172A),
+              color: textColor ?? colorScheme.onSurface,
             ),
           ),
         ],

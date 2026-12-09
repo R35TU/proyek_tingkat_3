@@ -13,7 +13,7 @@ import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/services/storage_service.dart';
 import 'package:tata_saka_app/services/file_downloader.dart';
 import 'package:tata_saka_app/screens/detail_kegiatan_screen.dart';
@@ -239,22 +239,31 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     showDialog(
       context: context,
       builder: (context) {
+        final colorScheme = context.colorScheme;
+        final semantic = context.semantic;
         String newName = '';
         return AlertDialog(
+          backgroundColor: colorScheme.surface,
           title: const Text('Tambah Folder Baru', style: TextStyle(fontWeight: FontWeight.bold)),
           content: TextField(
             onChanged: (val) => newName = val,
+            style: TextStyle(color: colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Nama Folder',
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue)),
+              filled: true,
+              fillColor: semantic.surfaceVariant,
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary)),
             ),
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+              child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -266,8 +275,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 }
                 Navigator.pop(context);
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
-              child: const Text('Simpan', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+              ),
+              child: const Text('Simpan'),
             ),
           ],
         );
@@ -279,23 +291,32 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     showDialog(
       context: context,
       builder: (context) {
+        final colorScheme = context.colorScheme;
+        final semantic = context.semantic;
         String newName = _folders[index].name;
         return AlertDialog(
+          backgroundColor: colorScheme.surface,
           title: const Text('Ubah Nama Folder', style: TextStyle(fontWeight: FontWeight.bold)),
           content: TextFormField(
             initialValue: newName,
             onChanged: (val) => newName = val,
+            style: TextStyle(color: colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Nama Folder',
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue)),
+              filled: true,
+              fillColor: semantic.surfaceVariant,
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary)),
             ),
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+              child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -307,8 +328,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 }
                 Navigator.pop(context);
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
-              child: const Text('Simpan', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+              ),
+              child: const Text('Simpan'),
             ),
           ],
         );
@@ -319,9 +343,16 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   void _deleteFolder(int index) {
     if (index < 0 || index >= _folders.length) return;
     final folder = _folders[index];
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Folder?', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
           'Apakah Anda yakin ingin menghapus folder "${folder.name}" beserta ${folder.documents.length} dokumen di dalamnya? File fisik akan dihapus dari penyimpanan.',
@@ -330,10 +361,13 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -369,8 +403,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               if (!mounted) return;
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Folder "$deletedName" berhasil dihapus.'),
-                  backgroundColor: AppColors.primaryRed,
+                  content: Text(
+                    'Folder "$deletedName" berhasil dihapus.',
+                    style: TextStyle(color: semantic.onDanger),
+                  ),
+                  backgroundColor: semantic.danger,
                 ),
               );
             },
@@ -397,11 +434,15 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     Uint8List? pickedFileBytesData;
     String detectedType = 'PDF';
 
+    final sheetColorScheme = context.colorScheme;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: sheetColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: sheetColorScheme.outline),
+      ),
       builder: (ctx) {
         final nameController = TextEditingController();
         bool isUploading = false;
@@ -409,6 +450,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
@@ -425,45 +468,49 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                       child: Container(
                         width: 40,
                         height: 4,
-                        decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: colorScheme.outline, borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.cloud_upload_outlined, color: AppColors.primaryBlue, size: 24),
-                        SizedBox(width: 10),
+                        Icon(Icons.cloud_upload_outlined, color: colorScheme.primary, size: 24),
+                        const SizedBox(width: 10),
                         Text(
                           'Upload Dokumen Kontrak',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Pilih berkas dari perangkat untuk disimpan secara offline pada kontrak ini.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textLight),
+                      style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                     ),
                     const SizedBox(height: 18),
 
                     // Target Folder Dropdown
-                    const Text('Folder Tujuan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Folder Tujuan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: colorScheme.outline),
                         borderRadius: BorderRadius.circular(12),
-                        color: AppColors.inputBackground,
+                        color: semantic.surfaceVariant,
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: selectedFolderIdx,
+                          dropdownColor: colorScheme.surface,
                           isExpanded: true,
                           items: _folders.asMap().entries.map((e) {
                             return DropdownMenuItem<int>(
                               value: e.key,
-                              child: Text(e.value.name, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                              child: Text(
+                                e.value.name,
+                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: colorScheme.onSurface),
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
@@ -475,7 +522,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     const SizedBox(height: 16),
 
                     // File Picker Button
-                    const Text('Pilih Berkas Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Pilih Berkas Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 8),
 
                     if (pickedFilePath == null) ...[
@@ -514,11 +561,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                               },
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                side: const BorderSide(color: AppColors.primaryBlue),
+                                side: BorderSide(color: colorScheme.primary),
+                                foregroundColor: colorScheme.primary,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              icon: const Icon(Icons.attach_file, color: AppColors.primaryBlue, size: 20),
-                              label: const Text('File Dokumen', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold)),
+                              icon: Icon(Icons.attach_file, color: colorScheme.primary, size: 20),
+                              label: Text('File Dokumen', style: TextStyle(color: colorScheme.primary, fontWeight: FontWeight.bold)),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -576,11 +624,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                               },
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                side: const BorderSide(color: Color(0xFF0284C7)),
+                                side: BorderSide(color: semantic.accent),
+                                foregroundColor: semantic.accent,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              icon: const Icon(Icons.image_outlined, color: Color(0xFF0284C7), size: 20),
-                              label: const Text('Foto / Galeri', style: TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.bold)),
+                              icon: Icon(Icons.image_outlined, color: semantic.accent, size: 20),
+                              label: Text('Foto / Galeri', style: TextStyle(color: semantic.accent, fontWeight: FontWeight.bold)),
                             ),
                           ),
                         ],
@@ -590,8 +639,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          border: Border.all(color: const Color(0xFF86EFAC)),
+                          color: semantic.successContainer,
+                          border: Border.all(color: semantic.success.withValues(alpha: 0.45)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -599,10 +648,10 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFDCFCE7),
+                                color: semantic.success.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.check_circle_outline, color: Color(0xFF16A34A), size: 24),
+                              child: Icon(Icons.check_circle_outline, color: semantic.success, size: 24),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -613,18 +662,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                                     pickedFileName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textDark),
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     '$detectedType • ${_formatFileSize(pickedFileBytes)}',
-                                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF15803D), fontWeight: FontWeight.w600),
+                                    style: TextStyle(fontSize: 11.5, color: semantic.success, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                              icon: Icon(Icons.close, color: semantic.textSecondary, size: 20),
                               onPressed: () {
                                 setModalState(() {
                                   pickedFilePath = null;
@@ -642,19 +691,23 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
                     if (uploadError != null) ...[
                       const SizedBox(height: 10),
-                      Text(uploadError!, style: const TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text(uploadError!, style: TextStyle(color: semantic.danger, fontSize: 12, fontWeight: FontWeight.bold)),
                     ],
 
                     const SizedBox(height: 16),
-                    const Text('Nama / Judul Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textDark)),
+                    Text('Nama / Judul Dokumen', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorScheme.onSurface)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: nameController,
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Contoh: SPK Kontrak Induk Final',
+                        filled: true,
+                        fillColor: semantic.surfaceVariant,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.outline)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorScheme.primary, width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -765,12 +818,17 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                                       SnackBar(
                                         content: Row(
                                           children: [
-                                            const Icon(Icons.check_circle, color: Colors.white, size: 20),
+                                            Icon(Icons.check_circle, color: semantic.onSuccess, size: 20),
                                             const SizedBox(width: 8),
-                                            Expanded(child: Text('Dokumen "$docTitle" berhasil diunggah ke "${targetFolder.name}".')),
+                                            Expanded(
+                                              child: Text(
+                                                'Dokumen "$docTitle" berhasil diunggah ke "${targetFolder.name}".',
+                                                style: TextStyle(color: semantic.onSuccess),
+                                              ),
+                                            ),
                                           ],
                                         ),
-                                        backgroundColor: AppColors.successGreen,
+                                        backgroundColor: semantic.success,
                                       ),
                                     );
                                   }
@@ -782,12 +840,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                                 }
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: isUploading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                            ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: colorScheme.onPrimary, strokeWidth: 2))
                             : const Text('Mulai Upload & Simpan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       ),
                     ),
@@ -802,15 +860,28 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   void _showNeedFolderDialog() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Folder Belum Tersedia', style: TextStyle(fontWeight: FontWeight.bold)),
         content: const Text('Silakan buat folder administrasi terlebih dahulu sebelum mengunggah dokumen.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+            ),
             onPressed: () {
               Navigator.pop(ctx);
               _addFolder();
@@ -823,18 +894,31 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   void _deleteDocument(_FolderData folder, _DocumentData doc) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Dokumen?', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
           'Apakah Anda yakin ingin menghapus dokumen "${doc.name}"? File fisik akan dihapus permanen dari penyimpanan perangkat.',
           style: const TextStyle(fontSize: 14),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () async {
               Navigator.pop(ctx);
               final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -867,8 +951,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               if (!mounted) return;
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Dokumen "${doc.name}" berhasil dihapus.'),
-                  backgroundColor: AppColors.primaryRed,
+                  content: Text(
+                    'Dokumen "${doc.name}" berhasil dihapus.',
+                    style: TextStyle(color: semantic.onDanger),
+                  ),
+                  backgroundColor: semantic.danger,
                 ),
               );
             },
@@ -880,10 +967,15 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   void _previewOrOpenDocument(_DocumentData doc, _FolderData folder, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
+      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -896,12 +988,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withOpacity(0.1),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       doc.type == 'IMG' ? Icons.image : Icons.description,
-                      color: AppColors.primaryBlue,
+                      color: colorScheme.primary,
                       size: 26,
                     ),
                   ),
@@ -910,11 +1002,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(doc.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                        Text(doc.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: colorScheme.onSurface)),
                         const SizedBox(height: 2),
                         Text(
                           '${doc.type} • ${doc.sizeFormatted.isNotEmpty ? doc.sizeFormatted : "1.2 MB"} • Folder ${folder.name}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textLight),
+                          style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                         ),
                       ],
                     ),
@@ -924,17 +1016,17 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               const Divider(height: 28),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_outlined, size: 20, color: AppColors.textLight),
-                title: const Text('Waktu Unggah', style: TextStyle(fontSize: 13, color: AppColors.textLight)),
+                leading: Icon(Icons.calendar_today_outlined, size: 20, color: semantic.textSecondary),
+                title: Text('Waktu Unggah', style: TextStyle(fontSize: 13, color: semantic.textSecondary)),
                 trailing: Text(
                   DateFormat('dd MMMM yyyy, HH:mm', 'id_ID').format(doc.uploadDate),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                 ),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.storage_outlined, size: 20, color: AppColors.textLight),
-                title: const Text('Status File Fisik', style: TextStyle(fontSize: 13, color: AppColors.textLight)),
+                leading: Icon(Icons.storage_outlined, size: 20, color: semantic.textSecondary),
+                title: Text('Status File Fisik', style: TextStyle(fontSize: 13, color: semantic.textSecondary)),
                 trailing: Text(
                   !kIsWeb && doc.localPath != null && File(doc.localPath!).existsSync()
                       ? 'Tersimpan Offline'
@@ -945,10 +1037,10 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: !kIsWeb && doc.localPath != null && File(doc.localPath!).existsSync()
-                        ? Colors.green
+                        ? semantic.success
                         : ((doc.remoteUrl ?? '').isNotEmpty
-                            ? Colors.orange
-                            : Colors.red),
+                            ? semantic.warning
+                            : semantic.danger),
                   ),
                 ),
               ),
@@ -979,25 +1071,31 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         if (doc.type == 'IMG' && doc.localPath != null && File(doc.localPath!).existsSync()) {
                           showDialog(
                             context: context,
-                            builder: (dCtx) => Dialog(
-                              backgroundColor: Colors.transparent,
-                              insetPadding: const EdgeInsets.all(12),
-                              child: Stack(
-                                alignment: Alignment.topRight,
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: InteractiveViewer(
-                                      child: Image.file(File(doc.localPath!), fit: BoxFit.contain),
+                            builder: (dCtx) {
+                              final dColorScheme = dCtx.colorScheme;
+                              return Dialog(
+                                backgroundColor: Colors.transparent,
+                                insetPadding: const EdgeInsets.all(12),
+                                child: Stack(
+                                  alignment: Alignment.topRight,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(16),
+                                      child: InteractiveViewer(
+                                        child: Image.file(File(doc.localPath!), fit: BoxFit.contain),
+                                      ),
                                     ),
-                                  ),
-                                  IconButton(
-                                    icon: const CircleAvatar(backgroundColor: Colors.black54, child: Icon(Icons.close, color: Colors.white, size: 20)),
-                                    onPressed: () => Navigator.pop(dCtx),
-                                  ),
-                                ],
-                              ),
-                            ),
+                                    IconButton(
+                                      icon: CircleAvatar(
+                                        backgroundColor: dColorScheme.surface,
+                                        child: Icon(Icons.close, color: dColorScheme.onSurface, size: 20),
+                                      ),
+                                      onPressed: () => Navigator.pop(dCtx),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           );
                         } else if (doc.localPath != null && File(doc.localPath!).existsSync()) {
                           OpenFilex.open(doc.localPath!);
@@ -1022,8 +1120,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -1039,8 +1137,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         _deleteDocument(folder, doc);
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.red),
-                        foregroundColor: Colors.red,
+                        side: BorderSide(color: semantic.danger),
+                        foregroundColor: semantic.danger,
                         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -1144,19 +1242,28 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   void _confirmDeleteKegiatan(int index) {
     final kegiatanName = _kegiatans[index].name;
     final kontraktor = _kegiatans[index].data['kontraktor']?.toString() ?? '';
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Kegiatan', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text('Apakah Anda yakin ingin menghapus kegiatan "$kegiatanName"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () {
               setState(() {
                 _kegiatans.removeAt(index);
@@ -1185,7 +1292,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 const SnackBar(content: Text('Kegiatan berhasil dihapus')),
               );
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -1194,11 +1301,14 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
   void _showKegiatanOptions(int index) {
     final kegiatan = _kegiatans[index];
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: colorScheme.outline),
       ),
       builder: (modalContext) => SafeArea(
         child: Padding(
@@ -1211,7 +1321,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: colorScheme.outline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1223,26 +1333,32 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     kegiatan.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
               ),
               const Divider(height: 20),
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
-                title: const Text('Edit Kegiatan', style: TextStyle(fontWeight: FontWeight.w600)),
+                leading: Icon(Icons.edit_outlined, color: colorScheme.primary),
+                title: Text(
+                  'Edit Kegiatan',
+                  style: TextStyle(fontWeight: FontWeight.w600, color: colorScheme.onSurface),
+                ),
                 onTap: () {
                   Navigator.pop(modalContext);
                   _editKegiatan(index);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: const Text('Hapus Kegiatan', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.red)),
+                leading: Icon(Icons.delete_outline, color: semantic.danger),
+                title: Text(
+                  'Hapus Kegiatan',
+                  style: TextStyle(fontWeight: FontWeight.w600, color: semantic.danger),
+                ),
                 onTap: () {
                   Navigator.pop(modalContext);
                   _confirmDeleteKegiatan(index);
@@ -1256,19 +1372,28 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   void _confirmDeleteContract() {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outline),
+        ),
         title: const Text('Hapus Kontrak', style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text('Apakah Anda yakin ingin menghapus kontrak "${contract.namaKontrak}"? Semua data kegiatan terkait akan dihapus.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textLight)),
+            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: semantic.danger,
+              foregroundColor: semantic.onDanger,
+            ),
             onPressed: () async {
               final deletedContract = contract;
               final contractProv = Provider.of<ContractProvider>(context, listen: false);
@@ -1311,7 +1436,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 const SnackBar(content: Text('Kontrak berhasil dihapus')),
               );
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -1321,6 +1446,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   @override
   Widget build(BuildContext context) {
     final contractProvider = Provider.of<ContractProvider>(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     _actorName = UserProfileProvider.actorNameOf(context);
     _actorRole = UserProfileProvider.actorRoleOf(context);
     if (_isContractAvailable) {
@@ -1332,12 +1459,13 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
     if (!_isContractAvailable) {
       if (contractProvider.isLoading) {
-        return const Scaffold(
-          backgroundColor: Colors.white,
-          body: Center(child: CircularProgressIndicator()),
+        return Scaffold(
+          backgroundColor: colorScheme.surfaceContainerLowest,
+          body: const Center(child: CircularProgressIndicator()),
         );
       }
       return Scaffold(
+        backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
@@ -1349,9 +1477,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+              Icon(Icons.error_outline, size: 48, color: semantic.textSecondary),
               const SizedBox(height: 12),
-              const Text('Data kontrak tidak ditemukan atau belum dimuat.'),
+              Text(
+                'Data kontrak tidak ditemukan atau belum dimuat.',
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => goBackOrParent(context, '/kontrak'),
@@ -1375,8 +1506,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     final headerActions = [
       if (isKonsultan)
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert, color: (isDesktop && !widget.isEmbedded) ? Colors.white : AppColors.textDark),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          icon: Icon(Icons.more_vert, color: colorScheme.onSurface),
+          color: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           onSelected: (value) async {
             if (value == 'edit') {
               final live = _resolveLiveContract(listen: false) ?? contract;
@@ -1401,23 +1536,23 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             }
           },
           itemBuilder: (context) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit_outlined, size: 20, color: AppColors.primaryBlue),
-                  SizedBox(width: 12),
-                  Text('Edit Kontrak', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Icon(Icons.edit_outlined, size: 20, color: colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Text('Edit Kontrak', style: TextStyle(fontWeight: FontWeight.w600, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                  SizedBox(width: 12),
-                  Text('Hapus Kontrak', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.red)),
+                  Icon(Icons.delete_outline, size: 20, color: semantic.danger),
+                  const SizedBox(width: 12),
+                  Text('Hapus Kontrak', style: TextStyle(fontWeight: FontWeight.w600, color: semantic.danger)),
                 ],
               ),
             ),
@@ -1426,12 +1561,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     ];
 
     final tabBarWidget = Container(
-      color: Colors.white,
+      color: colorScheme.surface,
       child: TabBar(
         controller: _tabController,
-        labelColor: AppColors.primaryBlue,
-        unselectedLabelColor: AppColors.textLight,
-        indicatorColor: AppColors.primaryBlue,
+        labelColor: colorScheme.primary,
+        unselectedLabelColor: semantic.textSecondary,
+        indicatorColor: colorScheme.primary,
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.tab,
         labelStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -1446,7 +1581,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       children: [
         if (isDesktop || widget.isEmbedded) ...[
           tabBarWidget,
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: colorScheme.outline),
         ],
         Expanded(
           child: TabBarView(
@@ -1463,8 +1598,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     final fab = (_tabController.index == 1 && isKonsultan)
         ? FloatingActionButton(
             onPressed: _addFolder,
-            backgroundColor: AppColors.primaryBlue,
-            child: const Icon(Icons.add, color: Colors.white),
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
+            child: const Icon(Icons.add),
           )
         : null;
 
@@ -1487,18 +1623,19 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textDark),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => goBackOrParent(context, '/kontrak'),
         ),
-        title: const Text(
+        title: Text(
           'Detail Kontrak',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -1507,9 +1644,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
         actions: headerActions,
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primaryBlue,
-          unselectedLabelColor: AppColors.textLight,
-          indicatorColor: AppColors.primaryBlue,
+          labelColor: colorScheme.primary,
+          unselectedLabelColor: semantic.textSecondary,
+          indicatorColor: colorScheme.primary,
           indicatorWeight: 3,
           indicatorSize: TabBarIndicatorSize.tab,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -1561,6 +1698,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       kegiatanEntries.add(entry);
     }
 
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
       child: Column(
@@ -1570,18 +1710,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFE6F4EA),
+              color: semantic.successContainer,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.circle, size: 8, color: AppColors.successGreen),
+                Icon(Icons.circle, size: 8, color: semantic.success),
                 const SizedBox(width: 6),
                 Text(
                   contract.status == 'Selesai' ? 'Selesai' : 'Progres',
-                  style: const TextStyle(
-                    color: AppColors.successGreen,
+                  style: TextStyle(
+                    color: semantic.success,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1594,10 +1734,10 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           // Title
           Text(
             contract.namaKontrak,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -1606,12 +1746,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.description_outlined, size: 16, color: AppColors.textLight),
+              Icon(Icons.description_outlined, size: 16, color: semantic.textSecondary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   'SPK: ${contract.nomorSpk.isNotEmpty ? contract.nomorSpk : '-'}',
-                  style: const TextStyle(color: AppColors.textLight, fontSize: 14),
+                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
                 ),
               ),
             ],
@@ -1619,12 +1759,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textLight),
+              Icon(Icons.calendar_today_outlined, size: 16, color: semantic.textSecondary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   'Mulai SPK: ${contract.tglMulaiSpk.isNotEmpty ? contract.tglMulaiSpk : '-'}',
-                  style: const TextStyle(color: AppColors.textLight, fontSize: 14),
+                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
                 ),
               ),
             ],
@@ -1635,12 +1775,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.assignment_outlined, size: 16, color: AppColors.textLight),
+              Icon(Icons.assignment_outlined, size: 16, color: semantic.textSecondary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   'SPMK: ${contract.nomorSpmk.isNotEmpty ? contract.nomorSpmk : '-'}',
-                  style: const TextStyle(color: AppColors.textLight, fontSize: 14),
+                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
                 ),
               ),
             ],
@@ -1654,11 +1794,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Mulai SPMK', style: TextStyle(color: AppColors.textLight, fontSize: 12)),
+                    Text('Mulai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
                     const SizedBox(height: 4),
                     Text(
                       contract.tglMulaiSpmk.isNotEmpty ? contract.tglMulaiSpmk : '-',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark, fontSize: 14),
+                      style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 14),
                     ),
                   ],
                 ),
@@ -1667,11 +1807,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Selesai SPMK', style: TextStyle(color: AppColors.textLight, fontSize: 12)),
+                    Text('Selesai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
                     const SizedBox(height: 4),
                     Text(
                       contract.tglSelesaiSpmk.isNotEmpty ? contract.tglSelesaiSpmk : '-',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark, fontSize: 14),
+                      style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 14),
                     ),
                   ],
                 ),
@@ -1681,23 +1821,23 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           const SizedBox(height: 32),
 
           // Spesifikasi Kontrak
-          const Text(
+          Text(
             'Spesifikasi Kontrak',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
           ),
           const SizedBox(height: 16),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               children: [
                 _buildSpecItem('Tipe Kontrak', contract.jenisKegiatan),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem('Instansi Jasa', contract.instansiDinas.isNotEmpty ? contract.instansiDinas.join(', ') : '-'),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem(
                   'Nilai Kontrak',
                   contract.nilaiKontrak.isNotEmpty
@@ -1706,13 +1846,13 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           : 'Rp ${contract.nilaiKontrak}')
                       : '-',
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem('Masa Pelaksanaan', '${contract.hariKalender} Hari Kalender'),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem('Sumber Dana', contract.sumberDana),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem('Konsultan Pengawas', 'CV. Tata Saka Konsultan'),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 _buildSpecItem('Deskripsi', contract.deskripsi),
               ],
             ),
@@ -1720,16 +1860,16 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           const SizedBox(height: 32),
 
           // Struktur Personel Konsultan (Tepat di bawah Spesifikasi Kontrak)
-          const Text(
+          Text(
             'Struktur Personel Konsultan',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
           ),
           const SizedBox(height: 16),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               children: [
@@ -1737,18 +1877,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                   'Site Engineer',
                   contract.siteEngineer.isNotEmpty ? contract.siteEngineer : '-',
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: colorScheme.outline),
                 if (contract.inspektors.isNotEmpty) ...[
                   for (int i = 0; i < contract.inspektors.length; i++) ...[
                     _buildSpecItem(
                       contract.inspektors.length > 1 ? 'Inspektor ${i + 1}' : 'Inspektor',
                       contract.inspektors[i],
                     ),
-                    const Divider(height: 1, color: AppColors.border),
+                    Divider(height: 1, color: colorScheme.outline),
                   ],
                 ] else ...[
                   _buildSpecItem('Inspektor', '-'),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: colorScheme.outline),
                 ],
                 _buildSpecItem(
                   'Administrasi',
@@ -1765,21 +1905,21 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Kegiatan',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.slateLighter,
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${kegiatanEntries.length}',
-                      style: const TextStyle(
-                        color: AppColors.primaryBlue,
+                      style: TextStyle(
+                        color: colorScheme.primary,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -1790,7 +1930,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               if (isKonsultan)
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.slateLighter,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Material(
@@ -1800,16 +1940,16 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     child: InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: _addKegiatan,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         child: Row(
                           children: [
-                            Icon(Icons.add, size: 16, color: AppColors.primaryBlue),
-                            SizedBox(width: 4),
+                            Icon(Icons.add, size: 16, color: colorScheme.primary),
+                            const SizedBox(width: 4),
                             Text(
                               'Tambah',
                               style: TextStyle(
-                                color: AppColors.primaryBlue,
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -1828,9 +1968,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
               padding: const EdgeInsets.all(24),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: semantic.surfaceVariant,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colorScheme.outline),
               ),
               child: Text(
                 isKonsultan
@@ -1839,7 +1979,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         ? 'Belum ada kegiatan yang ditugaskan kepada akun Anda pada kontrak ini.'
                         : 'Belum ada kegiatan yang didaftarkan pada kontrak ini.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textLight, height: 1.4),
+                style: TextStyle(color: semantic.textSecondary, height: 1.4),
               ),
             )
           else
@@ -1852,6 +1992,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   Widget _buildKegiatanItem(_KegiatanData kegiatan, int index, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final liveContract = _resolveLiveContract(listen: false) ?? contract;
     final Map<String, dynamic> liveKegMap =
         (index >= 0 && index < liveContract.kegiatans.length)
@@ -1865,16 +2008,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -1917,10 +2062,10 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.slateLighter,
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.work_outline, color: AppColors.primaryBlue, size: 22),
+                  child: Icon(Icons.work_outline, color: colorScheme.primary, size: 22),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1931,9 +2076,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         kegiatan.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                           fontSize: 15,
                         ),
                       ),
@@ -1941,12 +2086,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textLight),
+                          Icon(Icons.location_on_outlined, size: 14, color: semantic.textSecondary),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               kegiatan.lokasi,
-                              style: const TextStyle(color: AppColors.textLight, fontSize: 12),
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 12),
                             ),
                           ),
                         ],
@@ -1955,12 +2100,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.person_outline, size: 14, color: AppColors.textLight),
+                          Icon(Icons.person_outline, size: 14, color: semantic.textSecondary),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               'Kontraktor: ${kegiatan.kontraktor}',
-                              style: const TextStyle(color: AppColors.textLight, fontSize: 12),
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 12),
                             ),
                           ),
                         ],
@@ -1970,21 +2115,21 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F5E9),
+                            color: semantic.successContainer,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.monetization_on_outlined, size: 12, color: AppColors.successGreen),
+                              Icon(Icons.monetization_on_outlined, size: 12, color: semantic.success),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   kegiatan.nilaiKontrak,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.successGreen,
+                                  style: TextStyle(
+                                    color: semantic.success,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -2003,11 +2148,11 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                               child: LinearProgressIndicator(
                                 value: (kegProgress / 100.0).clamp(0.0, 1.0),
                                 minHeight: 6,
-                                backgroundColor: AppColors.inputBackground,
+                                backgroundColor: semantic.surfaceVariant,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   kegProgress > 0
-                                      ? AppColors.successGreen
-                                      : AppColors.primaryBlue,
+                                      ? semantic.success
+                                      : colorScheme.primary,
                                 ),
                               ),
                             ),
@@ -2015,10 +2160,10 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           const SizedBox(width: 8),
                           Text(
                             '${kegProgress.toStringAsFixed(2)}%',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -2028,7 +2173,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 ),
                 if (isKonsultan)
                   IconButton(
-                    icon: const Icon(Icons.more_vert, color: AppColors.textLight, size: 20),
+                    icon: Icon(Icons.more_vert, color: semantic.textSecondary, size: 20),
                     splashRadius: 20,
                     onPressed: () => _showKegiatanOptions(index),
                   ),
@@ -2041,6 +2186,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   Widget _buildSpecItem(String label, String value) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -2050,7 +2197,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             flex: 2,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.textLight, fontWeight: FontWeight.w500),
+              style: TextStyle(color: semantic.textSecondary, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(width: 16),
@@ -2058,7 +2205,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             flex: 3,
             child: Text(
               value.isEmpty ? '-' : value,
-              style: const TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold),
+              style: TextStyle(color: colorScheme.onSurface, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -2075,16 +2222,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       userProf = null;
     }
     final isKonsultan = userProf?.isKonsultan ?? true;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     return ListView(
       padding: const EdgeInsets.all(20.0),
       children: [
-        const Text(
+        Text(
           'Folder Administrasi',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.textDark,
+            color: colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 16),
@@ -2093,30 +2242,30 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             padding: const EdgeInsets.all(28.0),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               children: [
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: semantic.surfaceVariant,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.folder_open_outlined, size: 36, color: Color(0xFF94A3B8)),
+                  child: Icon(Icons.folder_open_outlined, size: 36, color: semantic.textSecondary),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Belum Ada Folder Dokumen Kontrak',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A)),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: colorScheme.onSurface),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Folder administrasi bersih tanpa default. Tambah folder baru untuk mengelola berkas.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                 ),
                 if (isKonsultan) ...[
                   const SizedBox(height: 16),
@@ -2125,8 +2274,8 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     icon: const Icon(Icons.create_new_folder_outlined, size: 18),
                     label: const Text('Buat Folder Baru'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      foregroundColor: Colors.white,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                   ),
@@ -2144,6 +2293,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   Widget _buildFolderItem(_FolderData folder, int index, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -2154,41 +2306,45 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       onLongPressStart: isKonsultan ? (details) {
         showMenu(
           context: context,
+          color: colorScheme.surface,
           position: RelativeRect.fromLTRB(
             details.globalPosition.dx,
             details.globalPosition.dy,
             details.globalPosition.dx,
             details.globalPosition.dy,
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colorScheme.outline),
+          ),
           items: [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'upload',
               child: Row(
                 children: [
-                  Icon(Icons.upload_file, color: AppColors.primaryBlue, size: 20),
-                  SizedBox(width: 12),
-                  Text('Upload Dokumen', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Icon(Icons.upload_file, color: colorScheme.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Upload Dokumen', style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit, color: AppColors.textDark, size: 20),
-                  SizedBox(width: 12),
-                  Text('Ubah Nama', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Icon(Icons.edit, color: colorScheme.onSurface, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Ubah Nama', style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                  SizedBox(width: 12),
-                  Text('Hapus Folder', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                  Icon(Icons.delete_outline, color: semantic.danger, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Hapus Folder', style: TextStyle(fontWeight: FontWeight.bold, color: semantic.danger)),
                 ],
               ),
             ),
@@ -2206,12 +2362,12 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: folder.isExpanded ? AppColors.primaryBlue : AppColors.border, width: folder.isExpanded ? 1.5 : 1),
-          boxShadow: folder.isExpanded 
-            ? [BoxShadow(color: AppColors.primaryBlue.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))] 
-            : null,
+          border: Border.all(color: folder.isExpanded ? colorScheme.primary : colorScheme.outline, width: folder.isExpanded ? 1.5 : 1),
+          boxShadow: (!isDark && folder.isExpanded)
+            ? [BoxShadow(color: colorScheme.primary.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 4))]
+            : const [],
         ),
         child: Column(
           children: [
@@ -2219,14 +2375,14 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: folder.isExpanded ? AppColors.blueLight.withOpacity(0.3) : AppColors.inputBackground,
+                color: folder.isExpanded ? colorScheme.primaryContainer : semantic.surfaceVariant,
                 borderRadius: folder.isExpanded 
                   ? const BorderRadius.vertical(top: Radius.circular(15))
                   : BorderRadius.circular(15),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.folder, color: Colors.amber, size: 32),
+                  Icon(Icons.folder, color: semantic.warning, size: 32),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -2237,14 +2393,14 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: folder.isExpanded ? AppColors.primaryBlue : AppColors.textDark,
+                            color: folder.isExpanded ? colorScheme.primary : colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${folder.documents.length} File',
                           style: TextStyle(
-                            color: folder.isExpanded ? AppColors.primaryBlue.withOpacity(0.7) : AppColors.textLight,
+                            color: folder.isExpanded ? colorScheme.primary.withValues(alpha: 0.8) : semantic.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -2253,13 +2409,13 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                   ),
                   if (isKonsultan)
                     IconButton(
-                      icon: const Icon(Icons.add_circle_outline, color: AppColors.primaryBlue, size: 22),
+                      icon: Icon(Icons.add_circle_outline, color: colorScheme.primary, size: 22),
                       tooltip: 'Upload Dokumen',
                       onPressed: () => _uploadDocument(index),
                     ),
                   Icon(
                     folder.isExpanded ? Icons.keyboard_arrow_down : Icons.chevron_right, 
-                    color: folder.isExpanded ? AppColors.primaryBlue : AppColors.textLight
+                    color: folder.isExpanded ? colorScheme.primary : semantic.textSecondary
                   ),
                 ],
               ),
@@ -2269,9 +2425,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             if (folder.isExpanded)
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2284,19 +2440,19 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           icon: const Icon(Icons.upload_file, size: 16),
                           label: const Text('Upload Dokumen ke Folder Ini'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primaryBlue,
-                            side: const BorderSide(color: AppColors.primaryBlue),
+                            foregroundColor: colorScheme.primary,
+                            side: BorderSide(color: colorScheme.primary),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
                       ),
                     if (folder.documents.isEmpty)
-                      const Center(
+                      Center(
                         child: Padding(
-                          padding: EdgeInsets.all(16.0),
+                          padding: const EdgeInsets.all(16.0),
                           child: Text(
                             'Belum ada dokumen di folder ini',
-                            style: TextStyle(color: AppColors.textLight, fontStyle: FontStyle.italic),
+                            style: TextStyle(color: semantic.textSecondary, fontStyle: FontStyle.italic),
                           ),
                         ),
                       )
@@ -2312,34 +2468,36 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
   }
 
   Widget _buildDocItem(_DocumentData doc, _FolderData folder, {bool isKonsultan = true}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     IconData iconData;
     Color iconColor;
 
     switch (doc.type.toUpperCase()) {
       case 'PDF':
         iconData = Icons.picture_as_pdf;
-        iconColor = Colors.red;
+        iconColor = semantic.danger;
         break;
       case 'IMG':
       case 'JPG':
       case 'JPEG':
       case 'PNG':
         iconData = Icons.image;
-        iconColor = Colors.blue;
+        iconColor = semantic.accent;
         break;
       case 'DOC':
       case 'DOCX':
         iconData = Icons.description;
-        iconColor = const Color(0xFF2563EB);
+        iconColor = colorScheme.primary;
         break;
       case 'XLS':
       case 'XLSX':
         iconData = Icons.table_chart;
-        iconColor = Colors.green;
+        iconColor = semantic.success;
         break;
       default:
         iconData = Icons.insert_drive_file;
-        iconColor = const Color(0xFF64748B);
+        iconColor = semantic.textSecondary;
     }
 
     final dateStr = DateFormat('d MMM yyyy', 'id_ID').format(doc.uploadDate);
@@ -2354,7 +2512,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.12),
+                color: iconColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(iconData, color: iconColor, size: 22),
@@ -2368,24 +2526,24 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     doc.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark, fontSize: 13.5),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 13.5),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${doc.type} • ${doc.sizeFormatted.isNotEmpty ? doc.sizeFormatted : "1.2 MB"} • $dateStr',
-                    style: const TextStyle(color: AppColors.textLight, fontSize: 11.5),
+                    style: TextStyle(color: semantic.textSecondary, fontSize: 11.5),
                   ),
                 ],
               ),
             ),
             if (isKonsultan)
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                icon: Icon(Icons.delete_outline, color: semantic.danger, size: 20),
                 tooltip: 'Hapus Dokumen',
                 onPressed: () => _deleteDocument(folder, doc),
               ),
             IconButton(
-              icon: const Icon(Icons.open_in_new, color: AppColors.primaryBlue, size: 19),
+              icon: Icon(Icons.open_in_new, color: colorScheme.primary, size: 19),
               tooltip: 'Buka Dokumen',
               onPressed: () => _previewOrOpenDocument(doc, folder, isKonsultan: isKonsultan),
             ),

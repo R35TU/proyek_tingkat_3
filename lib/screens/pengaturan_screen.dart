@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
 
 class PengaturanScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -14,17 +14,20 @@ class PengaturanScreen extends StatefulWidget {
 
 class _PengaturanScreenState extends State<PengaturanScreen> {
   void _showThemePickerSheet(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final outerColorScheme = context.colorScheme;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: outerColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: outerColorScheme.outline),
       ),
       builder: (ctx) {
         return Consumer<UserProfileProvider>(
           builder: (context, userProf, _) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             final currentTheme = userProf.themeMode;
             final themes = ['Terang', 'Gelap', 'Mengikuti Sistem'];
 
@@ -42,7 +45,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.getTextDark(context),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -67,15 +70,15 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? (isDark ? const Color(0xFF0369A1) : const Color(0xFFEFF6FF))
-                                : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+                                ? semantic.accentContainer
+                                : semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             tIcon,
                             color: isSelected
-                                ? (isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB))
-                                : AppColors.getTextLight(context),
+                                ? semantic.accent
+                                : semantic.textSecondary,
                             size: 20,
                           ),
                         ),
@@ -84,14 +87,16 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                           style: TextStyle(
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                             color: isSelected
-                                ? (isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB))
-                                : AppColors.getTextDark(context),
+                                ? semantic.accent
+                                : colorScheme.onSurface,
                           ),
                         ),
                         trailing: isSelected
-                            ? Icon(Icons.check_circle,
-                                color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB),
-                                size: 22)
+                            ? Icon(
+                                Icons.check_circle,
+                                color: semantic.accent,
+                                size: 22,
+                              )
                             : null,
                         onTap: () {
                           userProf.updateTheme(t);
@@ -110,17 +115,20 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
   }
 
   void _showLanguagePickerSheet(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final outerColorScheme = context.colorScheme;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: outerColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: outerColorScheme.outline),
       ),
       builder: (ctx) {
         return Consumer<UserProfileProvider>(
           builder: (context, userProf, _) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             final currentLang = userProf.language;
             final languages = ['Indonesia', 'English'];
 
@@ -138,7 +146,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.getTextDark(context),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -150,15 +158,15 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? (isDark ? const Color(0xFF0369A1) : const Color(0xFFEFF6FF))
-                                : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+                                ? semantic.accentContainer
+                                : semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             Icons.language,
                             color: isSelected
-                                ? (isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB))
-                                : AppColors.getTextLight(context),
+                                ? semantic.accent
+                                : semantic.textSecondary,
                             size: 20,
                           ),
                         ),
@@ -167,14 +175,16 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                           style: TextStyle(
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                             color: isSelected
-                                ? (isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB))
-                                : AppColors.getTextDark(context),
+                                ? semantic.accent
+                                : colorScheme.onSurface,
                           ),
                         ),
                         trailing: isSelected
-                            ? Icon(Icons.check_circle,
-                                color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF2563EB),
-                                size: 22)
+                            ? Icon(
+                                Icons.check_circle,
+                                color: semantic.accent,
+                                size: 22,
+                              )
                             : null,
                         onTap: () {
                           userProf.updateLanguage(l);
@@ -203,18 +213,6 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: initialTime,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFF2563EB),
-              onPrimary: Colors.white,
-              onSurface: Color(0xFF0F172A),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -235,195 +233,303 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
 
   void _showBackupInfoDialog(BuildContext context) {
     final userProf = context.read<UserProfileProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(8),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: semantic.accentContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.cloud_upload_outlined,
+                  color: semantic.accent,
+                  size: 22,
+                ),
               ),
-              child: const Icon(Icons.cloud_upload_outlined, color: Color(0xFF2563EB), size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                userProf.tr('settings_backup_dialog_title'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  userProf.tr('settings_backup_dialog_title'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                userProf.tr('settings_backup_dialog_msg'),
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 13.5,
+                  color: colorScheme.onSurface,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: semantic.surfaceVariant,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: colorScheme.outline),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: semantic.accent),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${userProf.tr('settings_backup_sub')} ${userProf.lastBackupDate}',
+                        style: TextStyle(fontSize: 12, color: semantic.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                userProf.isEnglish ? 'Understood' : 'Mengerti',
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.getTextDark(context),
+                  color: semantic.accent,
                 ),
               ),
             ),
           ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              userProf.tr('settings_backup_dialog_msg'),
-              style: TextStyle(
-                fontSize: 13.5,
-                color: AppColors.getTextDark(context),
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.getBorder(context)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline, size: 16, color: Color(0xFF2563EB)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${userProf.tr('settings_backup_sub')} ${userProf.lastBackupDate}',
-                      style: TextStyle(fontSize: 12, color: AppColors.getTextLight(context)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              userProf.isEnglish ? 'Understood' : 'Mengerti',
-              style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   void _showClearCacheDialog(BuildContext context) {
     final userProf = context.read<UserProfileProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                userProf.tr('settings_clear_cache_dialog_title'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.getTextDark(context),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: semantic.dangerContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.delete_outline,
+                  color: semantic.danger,
+                  size: 22,
                 ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  userProf.tr('settings_clear_cache_dialog_title'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            '${userProf.tr('settings_clear_cache_dialog_msg')}\n(${userProf.tr('settings_clear_cache_sub')} ${userProf.cacheSize})',
+            style: TextStyle(
+              fontSize: 13.5,
+              color: colorScheme.onSurface,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                userProf.tr('btn_cancel'),
+                style: TextStyle(color: semantic.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.danger,
+                foregroundColor: semantic.onDanger,
+                elevation: 0,
+              ),
+              onPressed: () {
+                context.read<UserProfileProvider>().clearCache();
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      userProf.tr('settings_clear_cache_success'),
+                      style: TextStyle(color: semantic.onSuccess),
+                    ),
+                    backgroundColor: semantic.success,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              child: Text(userProf.isEnglish ? 'Clear' : 'Bersihkan'),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildQuickThemeToggleBar(
+    BuildContext context,
+    UserProfileProvider userProf,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final options = [
+      (
+        mode: 'Mengikuti Sistem',
+        icon: Icons.settings_suggest_outlined,
+        tooltip: userProf.tr('settings_theme_system'),
+      ),
+      (
+        mode: 'Terang',
+        icon: Icons.wb_sunny_outlined,
+        tooltip: userProf.tr('settings_theme_light'),
+      ),
+      (
+        mode: 'Gelap',
+        icon: Icons.nightlight_round_outlined,
+        tooltip: userProf.tr('settings_theme_dark'),
+      ),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: semantic.surfaceVariant,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colorScheme.outline),
         ),
-        content: Text(
-          '${userProf.tr('settings_clear_cache_dialog_msg')}\n(${userProf.tr('settings_clear_cache_sub')} ${userProf.cacheSize})',
-          style: TextStyle(
-            fontSize: 13.5,
-            color: AppColors.getTextDark(context),
-            height: 1.4,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              userProf.tr('btn_cancel'),
-              style: TextStyle(color: AppColors.getTextLight(context)),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              elevation: 0,
-            ),
-            onPressed: () {
-              context.read<UserProfileProvider>().clearCache();
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(userProf.tr('settings_clear_cache_success')),
-                  backgroundColor: AppColors.successGreen,
-                  behavior: SnackBarBehavior.floating,
+        child: Row(
+          children: options.map((opt) {
+            final isSelected = userProf.themeMode == opt.mode;
+            return Expanded(
+              child: Tooltip(
+                message: opt.tooltip,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => userProf.updateTheme(opt.mode),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? colorScheme.surface
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                        border: isSelected
+                            ? Border.all(color: semantic.accent)
+                            : null,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          opt.icon,
+                          size: 18,
+                          color: isSelected
+                              ? semantic.accent
+                              : semantic.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              );
-            },
-            child: Text(userProf.isEnglish ? 'Clear' : 'Bersihkan'),
-          ),
-        ],
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = AppColors.getCardBackground(context);
-    final borderColor = AppColors.getBorder(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final cardBg = colorScheme.surface;
+    final borderColor = colorScheme.outline;
 
     return Scaffold(
-      backgroundColor: AppColors.getBackground(context),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: widget.isEmbedded
           ? null
           : AppBar(
               backgroundColor: cardBg,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.getTextDark(context)),
-          onPressed: () => goBackOrParent(context, '/akun'),
-        ),
-        title: Consumer<UserProfileProvider>(
-          builder: (context, userProf, child) => Text(
-            userProf.tr('settings_title'),
-            style: TextStyle(
-              color: AppColors.getTextDark(context),
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+                onPressed: () => goBackOrParent(context, '/akun'),
+              ),
+              title: Consumer<UserProfileProvider>(
+                builder: (context, userProf, child) => Text(
+                  userProf.tr('settings_title'),
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              centerTitle: true,
             ),
-          ),
-        ),
-        centerTitle: true,
-      ),
       body: Consumer<UserProfileProvider>(
         builder: (context, userProf, child) {
           String displayTheme = userProf.themeMode;
+          IconData themeIcon = Icons.wb_sunny_outlined;
           if (userProf.themeMode == 'Terang') {
             displayTheme = userProf.tr('settings_theme_light');
+            themeIcon = Icons.wb_sunny_outlined;
           } else if (userProf.themeMode == 'Gelap') {
             displayTheme = userProf.tr('settings_theme_dark');
+            themeIcon = Icons.nightlight_round_outlined;
           } else {
             displayTheme = userProf.tr('settings_theme_system');
+            themeIcon = Icons.settings_suggest_outlined;
           }
 
           return ListView(
@@ -437,7 +543,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -451,21 +557,22 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   children: [
                     _buildNavRow(
                       context: context,
-                      icon: Icons.wb_sunny_outlined,
-                      iconBg: isDark ? const Color(0xFF0369A1) : const Color(0xFFE0F2FE),
-                      iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                      icon: themeIcon,
+                      iconBg: semantic.accentContainer,
+                      iconColor: semantic.accent,
                       hasIconBox: true,
                       title: userProf.tr('settings_theme'),
                       subtitle: userProf.tr('settings_theme_sub'),
                       trailingText: displayTheme,
                       onTap: () => _showThemePickerSheet(context),
                     ),
+                    _buildQuickThemeToggleBar(context, userProf),
                     Divider(height: 1, color: borderColor),
                     _buildNavRow(
                       context: context,
                       icon: Icons.language,
-                      iconBg: isDark ? const Color(0xFF0369A1) : const Color(0xFFE0F2FE),
-                      iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                      iconBg: semantic.accentContainer,
+                      iconColor: semantic.accent,
                       hasIconBox: true,
                       title: userProf.tr('settings_language'),
                       subtitle: userProf.tr('settings_language_sub'),
@@ -485,7 +592,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -545,7 +652,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -602,7 +709,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     String? trailingText,
     required VoidCallback onTap,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     return InkWell(
       onTap: onTap,
@@ -615,12 +723,12 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconBg ?? (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+                  color: iconBg ?? semantic.surfaceVariant,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  color: iconColor ?? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                  color: iconColor ?? semantic.textSecondary,
                   size: 20,
                 ),
               )
@@ -629,7 +737,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Icon(
                   icon,
-                  color: iconColor ?? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                  color: iconColor ?? semantic.textSecondary,
                   size: 22,
                 ),
               ),
@@ -643,7 +751,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.getTextDark(context),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -651,7 +759,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.getTextLight(context),
+                      color: semantic.textSecondary,
                     ),
                   ),
                 ],
@@ -663,12 +771,12 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.getTextLight(context),
+                  color: semantic.textSecondary,
                 ),
               ),
               const SizedBox(width: 4),
             ],
-            Icon(Icons.chevron_right, color: AppColors.getTextLight(context), size: 20),
+            Icon(Icons.chevron_right, color: semantic.textSecondary, size: 20),
           ],
         ),
       ),
@@ -683,7 +791,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -693,7 +802,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(
               icon,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              color: semantic.textSecondary,
               size: 22,
             ),
           ),
@@ -707,7 +816,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.getTextDark(context),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -715,7 +824,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   subtitle,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.getTextLight(context),
+                    color: semantic.textSecondary,
                   ),
                 ),
               ],
@@ -723,11 +832,18 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
           ),
           Switch(
             value: value,
-            activeThumbColor: Colors.white,
-            activeTrackColor: const Color(0xFF2563EB),
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1),
-            trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+            activeThumbColor: colorScheme.onPrimary,
+            activeTrackColor: colorScheme.primary,
+            inactiveThumbColor: context.isDarkMode
+                ? colorScheme.onSurface
+                : colorScheme.surface,
+            inactiveTrackColor: semantic.surfaceVariant,
+            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return colorScheme.primary;
+              }
+              return colorScheme.outline;
+            }),
             onChanged: onChanged,
           ),
         ],

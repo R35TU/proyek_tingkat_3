@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/monthly_report_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
@@ -89,6 +90,9 @@ void main() {
       ],
       child: MaterialApp.router(
         title: 'SAKA-REP',
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: userProf.flutterThemeMode,
         routerConfig: router,
       ),
     );
@@ -1036,7 +1040,12 @@ void main() {
               ChangeNotifierProvider(create: (_) => ContractProvider()),
               ChangeNotifierProvider(create: (_) => TimelineProvider()),
             ],
-            child: MaterialApp.router(routerConfig: router),
+            child: MaterialApp.router(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: userProf.flutterThemeMode,
+              routerConfig: router,
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -1084,14 +1093,17 @@ void main() {
 
         bool isWebSidebarKeyActive(String key) {
           final itemFinder = find.byKey(ValueKey('sidebar_$key'));
+          final itemCtx = tester.element(itemFinder);
+          final activeBg = Theme.of(itemCtx).brightness == Brightness.dark
+              ? Theme.of(itemCtx).colorScheme.primaryContainer
+              : Theme.of(itemCtx).colorScheme.primary;
           final activeContainer = find.descendant(
             of: itemFinder,
             matching: find.byWidgetPredicate(
               (w) =>
                   w is AnimatedContainer &&
                   w.decoration is BoxDecoration &&
-                  (w.decoration as BoxDecoration).color ==
-                      const Color(0xFF1E293B),
+                  (w.decoration as BoxDecoration).color == activeBg,
             ),
           );
           return activeContainer.evaluate().isNotEmpty;
@@ -1124,7 +1136,12 @@ void main() {
               ChangeNotifierProvider(create: (_) => ContractProvider()),
               ChangeNotifierProvider(create: (_) => TimelineProvider()),
             ],
-            child: MaterialApp.router(routerConfig: router),
+            child: MaterialApp.router(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: userProf.flutterThemeMode,
+              routerConfig: router,
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -1222,9 +1239,10 @@ void main() {
         await tester.pumpAndSettle();
         final drawerFinder = find.byKey(const ValueKey('mobile_dark_drawer'));
         expect(drawerFinder, findsOneWidget);
+        final drawerCtx = tester.element(drawerFinder);
         expect(
           tester.widget<Container>(drawerFinder).color,
-          const Color(0xFF0F172A),
+          Theme.of(drawerCtx).colorScheme.surface,
         );
 
         double prevDy = -1.0;
@@ -1287,14 +1305,17 @@ void main() {
 
         bool isWebSidebarKeyActive(String key) {
           final itemFinder = find.byKey(ValueKey('sidebar_$key'));
+          final itemCtx = tester.element(itemFinder);
+          final activeBg = Theme.of(itemCtx).brightness == Brightness.dark
+              ? Theme.of(itemCtx).colorScheme.primaryContainer
+              : Theme.of(itemCtx).colorScheme.primary;
           final activeContainer = find.descendant(
             of: itemFinder,
             matching: find.byWidgetPredicate(
               (w) =>
                   w is AnimatedContainer &&
                   w.decoration is BoxDecoration &&
-                  (w.decoration as BoxDecoration).color ==
-                      const Color(0xFF1E293B),
+                  (w.decoration as BoxDecoration).color == activeBg,
             ),
           );
           return activeContainer.evaluate().isNotEmpty;
@@ -1447,9 +1468,10 @@ void main() {
 
         final drawerFinder = find.byKey(const ValueKey('mobile_dark_drawer'));
         expect(drawerFinder, findsOneWidget);
+        final drawerCtx = tester.element(drawerFinder);
         expect(
           tester.widget<Container>(drawerFinder).color,
-          const Color(0xFF0F172A),
+          Theme.of(drawerCtx).colorScheme.surface,
         );
 
         final drawerScroll = find.descendant(

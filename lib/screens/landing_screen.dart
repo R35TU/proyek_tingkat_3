@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tata_saka_app/services/file_downloader.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 /// Halaman Landing Page resmi aplikasi SAKA-REP (Tata Saka-Reporting System).
@@ -46,8 +46,10 @@ class LandingScreen extends StatelessWidget {
     final isWide = width >= 1100;
     final horizontalPadding = isDesktop ? 48.0 : 20.0;
 
+    final colorScheme = context.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       body: SafeArea(
         child: Column(
           children: [
@@ -81,7 +83,7 @@ class LandingScreen extends StatelessWidget {
                 },
               ),
             ),
-            _buildFooter(isDesktop, horizontalPadding),
+            _buildFooter(context, isDesktop, horizontalPadding),
           ],
         ),
       ),
@@ -93,12 +95,16 @@ class LandingScreen extends StatelessWidget {
     bool isDesktop,
     double horizontalPadding,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        border: const Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0)),
+        color: colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(color: colorScheme.outline),
         ),
       ),
       child: Center(
@@ -118,27 +124,29 @@ class LandingScreen extends StatelessWidget {
                           width: isDesktop ? 48 : 42,
                           padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: semantic.documentPaper,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: const Color(0xFFE2E8F0),
+                              color: colorScheme.outline,
                             ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0D0F172A),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
+                            boxShadow: isDark
+                                ? const []
+                                : [
+                                    BoxShadow(
+                                      color: colorScheme.onSurface
+                                          .withValues(alpha: 0.05),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                           ),
                           child: Image.asset(
                             'assets/images/logoRev.png',
                             fit: BoxFit.contain,
                             cacheWidth: 144,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const Icon(
+                            errorBuilder: (context, error, stackTrace) => Icon(
                               Icons.business,
-                              color: AppColors.primaryBlue,
+                              color: semantic.documentInk,
                               size: 24,
                             ),
                           ),
@@ -156,7 +164,7 @@ class LandingScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: isDesktop ? 18 : 16,
                                   fontWeight: FontWeight.w900,
-                                  color: const Color(0xFF0F172A),
+                                  color: colorScheme.onSurface,
                                   letterSpacing: -0.3,
                                   height: 1.15,
                                 ),
@@ -169,7 +177,7 @@ class LandingScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: isDesktop ? 11 : 9.5,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF64748B),
+                                  color: semantic.textSecondary,
                                   letterSpacing: 0.7,
                                 ),
                               ),
@@ -185,15 +193,15 @@ class LandingScreen extends StatelessWidget {
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.resolveWith((states) {
                         if (states.contains(WidgetState.hovered)) {
-                          return const Color(0xFF1D4ED8);
+                          return semantic.accent;
                         }
-                        return const Color(0xFF0F172A);
+                        return colorScheme.primary;
                       }),
                       foregroundColor:
-                          const WidgetStatePropertyAll<Color>(Colors.white),
-                      elevation: const WidgetStatePropertyAll<double>(2),
+                          WidgetStatePropertyAll<Color>(colorScheme.onPrimary),
+                      elevation: const WidgetStatePropertyAll<double>(0),
                       shadowColor: const WidgetStatePropertyAll<Color>(
-                        Color(0x260F172A),
+                        Colors.transparent,
                       ),
                       padding: WidgetStatePropertyAll<EdgeInsets>(
                         EdgeInsets.symmetric(
@@ -242,7 +250,7 @@ class LandingScreen extends StatelessWidget {
         const SizedBox(width: 40),
         Expanded(
           flex: 5,
-          child: _buildHeroLogo(size: isWide ? 410 : 320),
+          child: _buildHeroLogo(context, size: isWide ? 410 : 320),
         ),
       ],
     );
@@ -251,7 +259,7 @@ class LandingScreen extends StatelessWidget {
   Widget _buildMobileLayout(BuildContext context) {
     return Column(
       children: [
-        _buildHeroLogo(size: 185),
+        _buildHeroLogo(context, size: 185),
         const SizedBox(height: 18),
         _buildHeroText(
           context,
@@ -263,7 +271,10 @@ class LandingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeroLogo({required double size}) {
+  Widget _buildHeroLogo(BuildContext context, {required double size}) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final outerRing = size * 1.16;
     final innerRing = size * 1.02;
 
@@ -275,26 +286,14 @@ class LandingScreen extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Container(
-              width: size * 0.92,
-              height: size * 0.92,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFFDC2626).withValues(alpha: 0.06),
-                    Colors.white.withValues(alpha: 0.9),
-                    const Color(0xFF1D4ED8).withValues(alpha: 0.05),
-                  ],
-                ),
-              ),
-            ),
-            Container(
               width: outerRing,
               height: outerRing,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: colorScheme.surface.withValues(alpha: 0.45),
                 border: Border.all(
-                  color: const Color(0xFF1D4ED8).withValues(alpha: 0.08),
+                  color: colorScheme.outline.withValues(alpha: 0.6),
+                  width: 1,
                 ),
               ),
             ),
@@ -303,34 +302,39 @@ class LandingScreen extends StatelessWidget {
               height: innerRing,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: semantic.surfaceVariant.withValues(alpha: 0.55),
                 border: Border.all(
-                  color: const Color(0xFFDC2626).withValues(alpha: 0.08),
+                  color: colorScheme.outline,
+                  width: 1,
                 ),
               ),
             ),
             Container(
               width: size * 0.88,
               height: size * 0.88,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.white,
-                    blurRadius: 24,
-                    spreadRadius: 8,
-                  ),
-                ],
+                color: semantic.documentPaper,
+                border: Border.all(color: colorScheme.outline, width: 1),
+                boxShadow: isDark
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: colorScheme.onSurface.withValues(alpha: 0.06),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
               ),
               padding: EdgeInsets.all(size * 0.04),
               child: ClipOval(
                 child: Image.asset(
                   'assets/images/logoRev.png',
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
+                  errorBuilder: (context, error, stackTrace) => Icon(
                     Icons.business,
                     size: 120,
-                    color: AppColors.primaryBlue,
+                    color: semantic.documentInk,
                   ),
                 ),
               ),
@@ -347,6 +351,8 @@ class LandingScreen extends StatelessWidget {
     required bool isWide,
     bool isCenter = false,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final align = isCenter ? TextAlign.center : TextAlign.left;
     final crossAlign =
         isCenter ? CrossAxisAlignment.center : CrossAxisAlignment.start;
@@ -361,7 +367,7 @@ class LandingScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: headlineSize,
             fontWeight: FontWeight.w900,
-            color: const Color(0xFF0F172A),
+            color: colorScheme.onSurface,
             height: 1.09,
             letterSpacing: isDesktop ? -1.4 : -0.6,
           ),
@@ -374,7 +380,7 @@ class LandingScreen extends StatelessWidget {
             textAlign: align,
             style: TextStyle(
               fontSize: isDesktop ? 17 : 15,
-              color: const Color(0xFF475569),
+              color: semantic.textSecondary,
               height: 1.58,
             ),
           ),
@@ -390,15 +396,15 @@ class LandingScreen extends StatelessWidget {
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.hovered)) {
-                    return const Color(0xFF1D4ED8);
+                    return semantic.accent;
                   }
-                  return const Color(0xFF0F172A);
+                  return colorScheme.primary;
                 }),
                 foregroundColor:
-                    const WidgetStatePropertyAll<Color>(Colors.white),
-                elevation: const WidgetStatePropertyAll<double>(2),
+                    WidgetStatePropertyAll<Color>(colorScheme.onPrimary),
+                elevation: const WidgetStatePropertyAll<double>(0),
                 shadowColor: const WidgetStatePropertyAll<Color>(
-                  Color(0x330F172A),
+                  Colors.transparent,
                 ),
                 padding: const WidgetStatePropertyAll<EdgeInsets>(
                   EdgeInsets.symmetric(horizontal: 26, vertical: 18),
@@ -424,9 +430,9 @@ class LandingScreen extends StatelessWidget {
             OutlinedButton(
               onPressed: () => _navigateTo(context, '/panduan-umum'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF334155),
-                side: const BorderSide(color: Color(0xFFCBD5E1)),
-                backgroundColor: Colors.white,
+                foregroundColor: colorScheme.onSurface,
+                side: BorderSide(color: colorScheme.outline),
+                backgroundColor: colorScheme.surface,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
                 shape: RoundedRectangleBorder(
@@ -446,9 +452,11 @@ class LandingScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF1D4ED8),
-                side: const BorderSide(color: Color(0xFFBFDBFE)),
-                backgroundColor: const Color(0xFFEFF6FF),
+                foregroundColor: semantic.accent,
+                side: BorderSide(
+                  color: semantic.accent.withValues(alpha: 0.35),
+                ),
+                backgroundColor: semantic.accentContainer,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
                 shape: RoundedRectangleBorder(
@@ -462,13 +470,20 @@ class LandingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(bool isDesktop, double horizontalPadding) {
+  Widget _buildFooter(
+    BuildContext context,
+    bool isDesktop,
+    double horizontalPadding,
+  ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
-        border: const Border(
-          top: BorderSide(color: Color(0xFFE2E8F0)),
+        color: colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: colorScheme.outline),
         ),
       ),
       child: Center(
@@ -482,25 +497,25 @@ class LandingScreen extends StatelessWidget {
             child: Align(
               alignment:
                   isDesktop ? Alignment.centerLeft : Alignment.center,
-              child: const Text.rich(
+              child: Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
                       text: 'Tata Saka Consultant  ',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF334155),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     TextSpan(
                       text: '© 2026 Seluruh hak cipta dilindungi.',
                       style: TextStyle(
-                        color: Color(0xFF64748B),
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ],
                 ),
-                style: TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: 12),
               ),
             ),
           ),

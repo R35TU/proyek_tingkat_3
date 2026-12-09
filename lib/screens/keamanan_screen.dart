@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 
@@ -74,6 +75,7 @@ class _KeamananScreenState extends State<KeamananScreen> {
     final success = await provider.changePassword(currentPass, newPass);
     if (!mounted) return;
     if (success) {
+      final semantic = context.semantic;
       _currentPasswordController.clear();
       _newPasswordController.clear();
       _confirmPasswordController.clear();
@@ -81,14 +83,19 @@ class _KeamananScreenState extends State<KeamananScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Row(
+          content: Row(
             children: [
-              Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
-              SizedBox(width: 10),
-              Expanded(child: Text('Password berhasil diperbarui.')),
+              Icon(Icons.check_circle_outline, color: semantic.onSuccess, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Password berhasil diperbarui.',
+                  style: TextStyle(color: semantic.onSuccess),
+                ),
+              ),
             ],
           ),
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: semantic.success,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -97,10 +104,14 @@ class _KeamananScreenState extends State<KeamananScreen> {
   }
 
   void _showErrorSnackBar(String message) {
+    final semantic = context.semantic;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: const Color(0xFFDC2626),
+        content: Text(
+          message,
+          style: TextStyle(color: semantic.onDanger),
+        ),
+        backgroundColor: semantic.danger,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -108,16 +119,20 @@ class _KeamananScreenState extends State<KeamananScreen> {
   }
 
   void _showAllActivitiesSheet(BuildContext context) {
+    final outerColorScheme = context.colorScheme;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: outerColorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: outerColorScheme.outline),
       ),
       builder: (ctx) {
         return Consumer<UserProfileProvider>(
           builder: (context, userProf, _) {
+            final colorScheme = context.colorScheme;
+            final semantic = context.semantic;
             final activities = userProf.loginActivities;
             return SafeArea(
               child: Padding(
@@ -129,16 +144,16 @@ class _KeamananScreenState extends State<KeamananScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Semua Aktivitas Login',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0F172A),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                          icon: Icon(Icons.close, color: semantic.textSecondary),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
@@ -148,19 +163,24 @@ class _KeamananScreenState extends State<KeamananScreen> {
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: semantic.surfaceVariant,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: colorScheme.outline),
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
+                                  color: colorScheme.surface,
                                   borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: colorScheme.outline),
                                 ),
-                                child: Icon(act.icon, color: const Color(0xFF475569), size: 22),
+                                child: Icon(
+                                  act.icon,
+                                  color: semantic.textSecondary,
+                                  size: 22,
+                                ),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -171,19 +191,27 @@ class _KeamananScreenState extends State<KeamananScreen> {
                                       children: [
                                         Text(
                                           act.deviceName,
-                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13.5,
+                                            color: colorScheme.onSurface,
+                                          ),
                                         ),
                                         if (act.isCurrent) ...[
                                           const SizedBox(width: 8),
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFDCFCE7),
+                                              color: semantic.successContainer,
                                               borderRadius: BorderRadius.circular(4),
                                             ),
-                                            child: const Text(
+                                            child: Text(
                                               'Aktif Sekarang',
-                                              style: TextStyle(fontSize: 10, color: Color(0xFF15803D), fontWeight: FontWeight.bold),
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                color: semantic.success,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -192,14 +220,21 @@ class _KeamananScreenState extends State<KeamananScreen> {
                                     const SizedBox(height: 2),
                                     Text(
                                       '${act.location} • ${act.time}',
-                                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                                      style: TextStyle(
+                                        color: semantic.textSecondary,
+                                        fontSize: 11.5,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (!act.isCurrent)
                                 IconButton(
-                                  icon: const Icon(Icons.logout, color: Color(0xFFEF4444), size: 18),
+                                  icon: Icon(
+                                    Icons.logout,
+                                    color: semantic.danger,
+                                    size: 18,
+                                  ),
                                   tooltip: 'Keluarkan sesi ini',
                                   onPressed: () {
                                     userProf.removeLoginActivity(act.id);
@@ -222,73 +257,109 @@ class _KeamananScreenState extends State<KeamananScreen> {
   void _showLogoutAllDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Keluar Dari Semua Perangkat'),
-        content: const Text(
-          'Apakah Anda yakin ingin mengeluarkan sesi dari seluruh perangkat lain? Anda akan tetap login di perangkat ini, namun perangkat lain harus login ulang.',
-          style: TextStyle(fontSize: 13, color: Color(0xFF475569), height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+      builder: (ctx) {
+        final colorScheme = ctx.colorScheme;
+        final semantic = ctx.semantic;
+        return AlertDialog(
+          backgroundColor: colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colorScheme.outline),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEA580C),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          title: Text(
+            'Keluar Dari Semua Perangkat',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin mengeluarkan sesi dari seluruh perangkat lain? Anda akan tetap login di perangkat ini, namun perangkat lain harus login ulang.',
+            style: TextStyle(
+              fontSize: 13,
+              color: semantic.textSecondary,
+              height: 1.4,
             ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<UserProfileProvider>().logoutFromAllOtherDevices();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Row(
-                    children: [
-                      Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('Berhasil keluar dari seluruh perangkat lain.')),
-                    ],
-                  ),
-                  backgroundColor: const Color(0xFF059669),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              );
-            },
-            child: const Text('Keluar Semua'),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: semantic.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: semantic.warning,
+                foregroundColor: semantic.onWarning,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () {
+                Navigator.pop(ctx);
+                context.read<UserProfileProvider>().logoutFromAllOtherDevices();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline,
+                          color: semantic.onSuccess,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Berhasil keluar dari seluruh perangkat lain.',
+                            style: TextStyle(color: semantic.onSuccess),
+                          ),
+                        ),
+                      ],
+                    ),
+                    backgroundColor: semantic.success,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Keluar Semua'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: widget.isEmbedded
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-          onPressed: () => goBackOrParent(context, '/akun'),
-        ),
-        title: const Text(
-          'Keamanan',
-          style: TextStyle(
-            color: Color(0xFF0F172A),
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-      ),
+              backgroundColor: colorScheme.surface,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+                onPressed: () => goBackOrParent(context, '/akun'),
+              ),
+              title: Text(
+                'Keamanan',
+                style: TextStyle(
+                  color: colorScheme.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              centerTitle: true,
+            ),
       body: Consumer<UserProfileProvider>(
         builder: (context, userProf, child) {
           final activities = userProf.loginActivities;
@@ -297,102 +368,141 @@ class _KeamananScreenState extends State<KeamananScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
               // ─── 1. UBAH PASSWORD CARD ───
-              const Padding(
-                padding: EdgeInsets.only(left: 4, bottom: 10),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 10),
                 child: Text(
                   'Ubah Password',
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: colorScheme.outline),
                 ),
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Password Saat Ini
-                    const Text(
+                    Text(
                       'Password Saat ini',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: semantic.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _currentPasswordController,
                       obscureText: _obscureCurrent,
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Masukkan password saat ini',
-                        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+                        hintStyle: TextStyle(
+                          fontSize: 13.5,
+                          color: semantic.textSecondary,
+                        ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureCurrent ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: const Color(0xFF64748B),
+                            _obscureCurrent
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: semantic.textSecondary,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscureCurrent = !_obscureCurrent),
                         ),
                       ),
                     ),
-                    const Divider(height: 24, color: Color(0xFFF1F5F9)),
+                    Divider(height: 24, color: colorScheme.outline),
 
                     // Password Baru
-                    const Text(
+                    Text(
                       'Password Baru',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: semantic.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _newPasswordController,
                       obscureText: _obscureNew,
                       onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Masukkan password baru',
-                        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+                        hintStyle: TextStyle(
+                          fontSize: 13.5,
+                          color: semantic.textSecondary,
+                        ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureNew ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: const Color(0xFF64748B),
+                            _obscureNew
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: semantic.textSecondary,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscureNew = !_obscureNew),
                         ),
                       ),
                     ),
-                    const Divider(height: 24, color: Color(0xFFF1F5F9)),
+                    Divider(height: 24, color: colorScheme.outline),
 
                     // Konfirmasi Password Baru
-                    const Text(
+                    Text(
                       'Konfirmasi Password Baru',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: semantic.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _confirmPasswordController,
                       obscureText: _obscureConfirm,
                       onChanged: (_) => setState(() {}),
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'Masukkan kembali password baru',
-                        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+                        hintStyle: TextStyle(
+                          fontSize: 13.5,
+                          color: semantic.textSecondary,
+                        ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: const Color(0xFF64748B),
+                            _obscureConfirm
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: semantic.textSecondary,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -408,29 +518,31 @@ class _KeamananScreenState extends State<KeamananScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F5FF),
+                  color: semantic.accentContainer,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFDBEAFE)),
+                  border: Border.all(
+                    color: semantic.accent.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Syarat Password',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildRequirementItem('Minimal 8 Karakter', _hasMin8),
+                    _buildRequirementItem(context, 'Minimal 8 Karakter', _hasMin8),
                     const SizedBox(height: 8),
-                    _buildRequirementItem('Mengandung huruf besar dan kecil', _hasUpperLower),
+                    _buildRequirementItem(context, 'Mengandung huruf besar dan kecil', _hasUpperLower),
                     const SizedBox(height: 8),
-                    _buildRequirementItem('Mengandung angka', _hasNumber),
+                    _buildRequirementItem(context, 'Mengandung angka', _hasNumber),
                     const SizedBox(height: 8),
-                    _buildRequirementItem('Mengandung simbol', _hasSymbol),
+                    _buildRequirementItem(context, 'Mengandung simbol', _hasSymbol),
                   ],
                 ),
               ),
@@ -440,8 +552,8 @@ class _KeamananScreenState extends State<KeamananScreen> {
               ElevatedButton(
                 onPressed: _submitChangePassword,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1D4ED8),
-                  foregroundColor: Colors.white,
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
@@ -457,33 +569,33 @@ class _KeamananScreenState extends State<KeamananScreen> {
               const SizedBox(height: 28),
 
               // ─── 4. AKTIVITAS LOGIN TERAKHIR ───
-              const Padding(
-                padding: EdgeInsets.only(left: 4, bottom: 10),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 10),
                 child: Text(
                   'Aktivitas Login Terakhir',
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: colorScheme.outline),
                 ),
                 child: Column(
                   children: [
                     if (activities.isNotEmpty) ...[
-                      _buildActivityItem(activities[0]),
+                      _buildActivityItem(context, activities[0]),
                       if (activities.length > 1) ...[
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        _buildActivityItem(activities[1]),
+                        Divider(height: 1, color: colorScheme.outline),
+                        _buildActivityItem(context, activities[1]),
                       ],
                     ],
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    Divider(height: 1, color: colorScheme.outline),
                     InkWell(
                       onTap: () => _showAllActivitiesSheet(context),
                       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
@@ -491,12 +603,12 @@ class _KeamananScreenState extends State<KeamananScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         alignment: Alignment.center,
-                        child: const Text(
+                        child: Text(
                           'Lihat Semua Aktivitas',
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1D4ED8),
+                            color: semantic.accent,
                           ),
                         ),
                       ),
@@ -510,19 +622,19 @@ class _KeamananScreenState extends State<KeamananScreen> {
               OutlinedButton.icon(
                 onPressed: () => _showLogoutAllDialog(context),
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFFEA580C),
-                  side: const BorderSide(color: Color(0xFFF97316), width: 1.2),
+                  backgroundColor: colorScheme.surface,
+                  foregroundColor: semantic.warning,
+                  side: BorderSide(color: semantic.warning, width: 1.2),
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.logout_rounded, size: 18, color: Color(0xFFEA580C)),
-                label: const Text(
+                icon: Icon(Icons.logout_rounded, size: 18, color: semantic.warning),
+                label: Text(
                   'Keluar Dari Semua Perangkat',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFEA580C),
+                    color: semantic.warning,
                   ),
                 ),
               ),
@@ -534,7 +646,9 @@ class _KeamananScreenState extends State<KeamananScreen> {
     );
   }
 
-  Widget _buildRequirementItem(String text, bool isMet) {
+  Widget _buildRequirementItem(BuildContext context, String text, bool isMet) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Row(
       children: [
         Container(
@@ -542,12 +656,12 @@ class _KeamananScreenState extends State<KeamananScreen> {
           height: 20,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isMet ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+            color: isMet ? semantic.accent : colorScheme.outline,
           ),
           child: Icon(
             Icons.check,
             size: 13,
-            color: isMet ? Colors.white : const Color(0xFF94A3B8),
+            color: isMet ? colorScheme.onPrimary : semantic.textSecondary,
           ),
         ),
         const SizedBox(width: 10),
@@ -556,14 +670,16 @@ class _KeamananScreenState extends State<KeamananScreen> {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
-            color: isMet ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+            color: isMet ? colorScheme.onSurface : semantic.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildActivityItem(LoginActivityItem act) {
+  Widget _buildActivityItem(BuildContext context, LoginActivityItem act) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -571,10 +687,10 @@ class _KeamananScreenState extends State<KeamananScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: semantic.surfaceVariant,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(act.icon, color: const Color(0xFF475569), size: 22),
+            child: Icon(act.icon, color: semantic.textSecondary, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -583,21 +699,21 @@ class _KeamananScreenState extends State<KeamananScreen> {
               children: [
                 Text(
                   act.deviceName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   act.location,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 12, color: semantic.textSecondary),
                 ),
                 const SizedBox(height: 1),
                 Text(
                   act.time,
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+                  style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
                 ),
               ],
             ),

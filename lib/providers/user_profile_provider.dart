@@ -196,10 +196,34 @@ class UserProfileProvider with ChangeNotifier {
     return (enforceAuth: true, uid: user?.uid);
   }
 
+  /// Membaca preferensi tema tersimpan dari SharedPreferences sebelum `runApp`
+  /// agar tema langsung aktif sejak frame pertama tanpa kedipan warna.
+  static Future<String?> loadSavedThemeMode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final settingsJson = prefs.getString(_prefSettingsKey);
+      if (settingsJson != null) {
+        final Map<String, dynamic> s =
+            Map<String, dynamic>.from(jsonDecode(settingsJson) as Map);
+        final mode = s['themeMode']?.toString();
+        if (mode == 'Terang' ||
+            mode == 'Gelap' ||
+            mode == 'Mengikuti Sistem') {
+          return mode;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   UserProfileProvider({
     @visibleForTesting AuthSessionResolver? authSessionResolver,
+    String? initialThemeMode,
   }) : _authSessionResolver =
             authSessionResolver ?? _defaultAuthSessionResolver {
+    if (initialThemeMode != null && initialThemeMode.isNotEmpty) {
+      _themeMode = initialThemeMode;
+    }
     _loadFromPreferences();
   }
 

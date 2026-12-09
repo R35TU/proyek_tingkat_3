@@ -32,7 +32,7 @@ import 'package:intl/intl.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/timeline_event_model.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
@@ -320,8 +320,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
+              backgroundColor: dialogCtx.semantic.danger,
+              foregroundColor: dialogCtx.semantic.onDanger,
             ),
             onPressed: () async {
               Navigator.pop(dialogCtx);
@@ -468,6 +468,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         .length;
 
     final bool isWeb = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
     final Widget mainBody = SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -486,7 +489,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Text(
                       safeUserProf.tr('dash_welcome'),
                       style: TextStyle(
-                        color: AppColors.getTextLight(context),
+                        color: semantic.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -497,7 +500,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.getTextDark(context),
+                        color: colorScheme.onSurface,
                         fontSize: 21,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.4,
@@ -511,7 +514,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: AppColors.getTextLight(context),
+                        color: semantic.textSecondary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -525,19 +528,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 height: 52,
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  color: AppColors.getCardBackground(context),
+                  color: semantic.documentPaper,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.getBorder(context),
+                    color: colorScheme.outline,
                     width: 1,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: isDark
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: colorScheme.onSurface.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                 ),
                 child: Image.asset(
                   'assets/images/logoRev.png',
@@ -545,7 +550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   cacheWidth: 160,
                   errorBuilder: (context, error, stackTrace) => Icon(
                     Icons.business,
-                    color: AppColors.getTextDark(context),
+                    color: semantic.documentInk,
                     size: 26,
                   ),
                 ),
@@ -562,8 +567,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   safeUserProf.tr('dash_total_kontrak'),
                   totalKontrak.toString(),
                   Icons.folder_outlined,
-                  AppColors.slateLighter,
-                  AppColors.navySlate,
+                  colorScheme.primaryContainer,
+                  colorScheme.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -572,8 +577,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   safeUserProf.tr('dash_kontrak_aktif'),
                   kontrakAktif.toString(),
                   Icons.trending_up,
-                  const Color(0xFFE6F4EA),
-                  AppColors.successGreen,
+                  semantic.successContainer,
+                  semantic.success,
                 ),
               ),
               const SizedBox(width: 12),
@@ -582,8 +587,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   safeUserProf.tr('dash_kontrak_selesai'),
                   kontrakSelesai.toString(),
                   Icons.check_circle_outline,
-                  AppColors.slateLighter,
-                  AppColors.slate,
+                  semantic.surfaceVariant,
+                  semantic.textSecondary,
                 ),
               ),
             ],
@@ -621,8 +626,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: _currentPage == index
-                        ? AppColors.navySlate
-                        : const Color(0xFFCBD5E1),
+                        ? colorScheme.primary
+                        : colorScheme.outline,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -633,18 +638,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.all(24),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colorScheme.outline),
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Icon(Icons.inbox, size: 48, color: AppColors.textLight),
-                  SizedBox(height: 12),
+                  Icon(Icons.inbox, size: 48, color: semantic.textSecondary),
+                  const SizedBox(height: 12),
                   Text(
                     'Belum ada kontrak',
                     style: TextStyle(
-                      color: AppColors.textLight,
+                      color: semantic.textSecondary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -699,18 +704,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.getBackground(context),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: AppColors.getCardBackground(context),
+        backgroundColor: colorScheme.surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.getBorder(context)),
+          child: Divider(height: 1, color: colorScheme.outline),
         ),
         leading: Builder(
           builder: (scaffoldCtx) => IconButton(
-            icon: Icon(Icons.menu, color: AppColors.getTextDark(context)),
+            icon: Icon(Icons.menu, color: colorScheme.onSurface),
             tooltip: 'Buka Menu',
             onPressed: () {
               Scaffold.of(scaffoldCtx).openDrawer();
@@ -720,7 +725,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         title: Text(
           safeUserProf.tr('nav_dashboard'),
           style: TextStyle(
-            color: AppColors.getTextDark(context),
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -842,34 +847,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildCarouselCard(ContractModel contract) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     int totalKegiatan = contract.kegiatans.length;
 
     bool isPengawasan = contract.jenisKegiatan.toLowerCase().contains(
       'pengawasan',
     );
 
-    // Harmonized badge color in Corporate Slate
-    Color badgeBgColor = isPengawasan
-        ? AppColors.slateLighter
-        : const Color(0xFFFEF3C7);
-    Color badgeTextColor = isPengawasan
-        ? AppColors.navySlate
-        : const Color(0xFFB45309);
+    final Color badgeBgColor = isPengawasan
+        ? colorScheme.primaryContainer
+        : semantic.warningContainer;
+    final Color badgeTextColor = isPengawasan
+        ? colorScheme.primary
+        : semantic.warning;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline, width: 1.0),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -883,10 +892,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   contract.namaKontrak,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
-                    color: AppColors.navySlate,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -899,7 +908,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 decoration: BoxDecoration(
                   color: badgeBgColor,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 0.8),
+                  border: Border.all(
+                    color: badgeTextColor.withValues(alpha: 0.25),
+                    width: 0.8,
+                  ),
                 ),
                 child: Text(
                   contract.jenisKegiatan,
@@ -925,9 +937,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: CircularProgressIndicator(
                       value: contract.progressFisik,
                       strokeWidth: 8,
-                      backgroundColor: AppColors.slateLighter,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.navySlate,
+                      backgroundColor: semantic.surfaceVariant,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        colorScheme.primary,
                       ),
                     ),
                   ),
@@ -936,16 +948,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Text(
                         '${contract.progressPercent.toStringAsFixed(contract.progressPercent % 1 == 0 ? 0 : 1)}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
-                          color: AppColors.navySlate,
+                          color: colorScheme.onSurface,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'Progres',
                         style: TextStyle(
-                          color: AppColors.slate,
+                          color: semantic.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -967,16 +979,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Container(
                           width: 10,
                           height: 10,
-                          decoration: const BoxDecoration(
-                            color: AppColors.navySlate,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Total Kegiatan',
                           style: TextStyle(
-                            color: AppColors.slate,
+                            color: semantic.textSecondary,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -988,8 +1000,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       padding: const EdgeInsets.only(left: 18.0),
                       child: Text(
                         totalKegiatan.toString(),
-                        style: const TextStyle(
-                          color: AppColors.navySlate,
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
                           fontWeight: FontWeight.w900,
                           fontSize: 22,
                         ),
@@ -1012,19 +1024,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Color bgColor,
     Color iconColor,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.getCardBackground(context),
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.getBorder(context), width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline, width: 1),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1038,7 +1056,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Text(
                   title,
                   style: TextStyle(
-                    color: AppColors.getTextLight(context),
+                    color: semantic.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1058,7 +1076,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(
             value,
             style: TextStyle(
-              color: AppColors.getTextDark(context),
+              color: colorScheme.onSurface,
               fontSize: 24,
               fontWeight: FontWeight.w900,
             ),
@@ -1066,6 +1084,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
     );
+  }
+
+  ({Color fg, Color bg}) _timelineActionColors(
+    BuildContext context,
+    String actionType,
+  ) {
+    final semantic = context.semantic;
+    final colorScheme = context.colorScheme;
+    switch (actionType.toUpperCase()) {
+      case 'CREATE':
+        return (fg: semantic.success, bg: semantic.successContainer);
+      case 'UPDATE':
+        return (fg: semantic.warning, bg: semantic.warningContainer);
+      case 'DELETE':
+        return (fg: semantic.danger, bg: semantic.dangerContainer);
+      case 'APPROVE':
+        return (fg: semantic.accent, bg: semantic.accentContainer);
+      case 'UPLOAD':
+        return (fg: semantic.info, bg: semantic.infoContainer);
+      default:
+        return (fg: colorScheme.primary, bg: colorScheme.primaryContainer);
+    }
   }
 
   String _formatTimelineEventTime(TimelineEventModel event) {
@@ -1091,6 +1131,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     BuildContext context,
     TimelineEventModel event,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+    final actionColors = _timelineActionColors(context, event.actionType);
     final timeLabel = _formatTimelineEventTime(event);
     final actorLabel = event.actorName.isNotEmpty
         ? (event.actorRole.isNotEmpty
@@ -1101,16 +1145,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline, width: 1),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1118,10 +1164,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: event.actionColor.withOpacity(0.12),
+              color: actionColors.bg,
               shape: BoxShape.circle,
             ),
-            child: Icon(event.icon, color: event.actionColor, size: 20),
+            child: Icon(event.icon, color: actionColors.fg, size: 20),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1136,9 +1182,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         event.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                           fontSize: 13.5,
                         ),
                       ),
@@ -1146,8 +1192,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(width: 8),
                     Text(
                       timeLabel,
-                      style: const TextStyle(
-                        color: AppColors.textLight,
+                      style: TextStyle(
+                        color: semantic.textSecondary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1159,8 +1205,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   event.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textLight,
+                  style: TextStyle(
+                    color: semantic.textSecondary,
                     fontSize: 12.5,
                     height: 1.35,
                   ),
@@ -1170,8 +1216,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   actorLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textLight,
+                  style: TextStyle(
+                    color: semantic.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1190,6 +1236,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     TimelineProvider? timelineProv,
     List<ContractModel> contracts,
   ) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
     final timelineEvents = timelineProv != null
         ? timelineProv.getFilteredEvents(userProfile: userProf)
         : <TimelineEventModel>[];
@@ -1221,7 +1269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Aktivitas Terkini',
                 maxLines: 1,
@@ -1229,7 +1277,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: AppColors.textDark,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
@@ -1245,10 +1293,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     );
                   }
                 },
-                child: const Text(
+                child: Text(
                   'Lihat Semua',
                   style: TextStyle(
-                    color: Color(0xFF2563EB),
+                    color: semantic.accent,
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1290,31 +1338,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border, width: 0.8),
+              border: Border.all(color: colorScheme.outline, width: 1),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.history_toggle_off,
                   size: 40,
-                  color: AppColors.slate,
+                  color: semantic.textSecondary,
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
                   'Belum Ada Aktivitas Terkini',
                   style: TextStyle(
-                    color: AppColors.navySlate,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
                     fontSize: 13.5,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Aktivitas pembuatan laporan dan dokumen akan tercatat di sini secara otomatis.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.slate, fontSize: 11.5),
+                  style: TextStyle(color: semantic.textSecondary, fontSize: 11.5),
                 ),
               ],
             ),
@@ -1324,30 +1372,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildActivityItem(String title, String desc, String time) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colorScheme.outline, width: 1),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: AppColors.slateLighter,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.folder, color: AppColors.navySlate),
+            child: Icon(Icons.folder, color: colorScheme.primary),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -1362,17 +1416,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       time,
-                      style: const TextStyle(
-                        color: AppColors.textLight,
+                      style: TextStyle(
+                        color: semantic.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -1381,16 +1435,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 4),
                 Text(
                   desc,
-                  style: const TextStyle(
-                    color: AppColors.textLight,
+                  style: TextStyle(
+                    color: semantic.textSecondary,
                     fontSize: 13,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Oleh: CV. Tata Saka (Konsultan)',
                   style: TextStyle(
-                    color: AppColors.textLight,
+                    color: semantic.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1447,6 +1501,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : 0.0;
 
     final bool isWeb = ResponsiveBreakpoints.isDesktop(context);
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
     final Widget contractorBody = SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -1457,9 +1514,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Row(
               children: [
@@ -1467,10 +1524,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Selamat Datang,',
                         style: TextStyle(
-                          color: AppColors.slate,
+                          color: semantic.textSecondary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1478,8 +1535,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(height: 3),
                       Text(
                         userProf.namaLengkap,
-                        style: const TextStyle(
-                          color: AppColors.navySlate,
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
                           fontSize: 18.5,
                           fontWeight: FontWeight.w900,
                         ),
@@ -1491,14 +1548,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: semantic.accentContainer,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFDBEAFE)),
+                          border: Border.all(
+                            color: semantic.accent.withValues(alpha: 0.25),
+                          ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Penyedia Jasa / Kontraktor Pelaksana',
                           style: TextStyle(
-                            color: Color(0xFF1D4ED8),
+                            color: semantic.accent,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1511,13 +1570,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: semantic.accentContainer,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(
+                      color: semantic.accent.withValues(alpha: 0.3),
+                    ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.engineering_outlined,
-                    color: Color(0xFF2563EB),
+                    color: semantic.accent,
                     size: 26,
                   ),
                 ),
@@ -1534,8 +1595,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   'Kegiatan Saya',
                   myKegiatans.length.toString(),
                   Icons.assignment_outlined,
-                  AppColors.slateLighter,
-                  AppColors.navySlate,
+                  colorScheme.primaryContainer,
+                  colorScheme.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1544,8 +1605,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   'Rata-rata Progres',
                   '${avgProgress.toStringAsFixed(1)}%',
                   Icons.trending_up,
-                  const Color(0xFFE6F4EA),
-                  AppColors.successGreen,
+                  semantic.successContainer,
+                  semantic.success,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1554,8 +1615,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   'Status',
                   'Aktif',
                   Icons.check_circle_outline,
-                  AppColors.slateLighter,
-                  AppColors.slate,
+                  semantic.surfaceVariant,
+                  semantic.textSecondary,
                 ),
               ),
             ],
@@ -1566,23 +1627,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Kegiatan Pelaksanaan Saya',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: AppColors.textDark,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 '${myKegiatans.length} Kegiatan',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.slate,
+                  color: semantic.textSecondary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -1595,22 +1656,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: colorScheme.outline),
               ),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.assignment_late_outlined,
                     size: 48,
-                    color: AppColors.slate,
+                    color: semantic.textSecondary,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Belum Ada Kegiatan Ditugaskan',
                     style: TextStyle(
-                      color: AppColors.navySlate,
+                      color: colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -1619,8 +1680,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     'Kegiatan pelaksanaan yang ditugaskan kepada ${userProf.namaLengkap} akan tampil di sini.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.slate,
+                    style: TextStyle(
+                      color: semantic.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -1639,16 +1700,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: Border.all(color: colorScheme.outline),
+                    boxShadow: isDark
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color:
+                                  colorScheme.onSurface.withValues(alpha: 0.02),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1659,12 +1723,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: semantic.accentContainer,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.assignment,
-                              color: Color(0xFF2563EB),
+                              color: semantic.accent,
                               size: 20,
                             ),
                           ),
@@ -1675,10 +1739,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               children: [
                                 Text(
                                   k['namaKegiatan'] ?? 'Nama Kegiatan',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14.5,
-                                    color: AppColors.navySlate,
+                                    color: colorScheme.onSurface,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -1686,9 +1750,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 const SizedBox(height: 3),
                                 Text(
                                   '${k['lokasi'] ?? '-'} • ${k['sumberDana'] ?? 'APBD'}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.slate,
+                                    color: semantic.textSecondary,
                                   ),
                                 ),
                               ],
@@ -1700,19 +1764,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Nilai Kontrak Kegiatan:',
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: AppColors.slate,
+                              color: semantic.textSecondary,
                             ),
                           ),
                           Text(
                             (k['nilaiKontrak'] ?? '-').toString(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.navySlate,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -1727,9 +1791,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               child: LinearProgressIndicator(
                                 value: prog / 100.0,
                                 minHeight: 8,
-                                backgroundColor: const Color(0xFFF1F5F9),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.navySlate,
+                                backgroundColor: semantic.surfaceVariant,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  colorScheme.primary,
                                 ),
                               ),
                             ),
@@ -1737,16 +1801,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(width: 12),
                           Text(
                             '${prog.toStringAsFixed(1)}%',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
-                              color: AppColors.navySlate,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 14),
-                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      Divider(height: 1, color: colorScheme.outline),
                       const SizedBox(height: 10),
                       InkWell(
                         onTap: () {
@@ -1770,20 +1834,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         },
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
-                          children: const [
+                          children: [
                             Text(
                               'Lihat Detail Kegiatan',
                               style: TextStyle(
-                                color: Color(0xFF2563EB),
+                                color: semantic.accent,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.5,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Icon(
                               Icons.arrow_forward_ios,
                               size: 12,
-                              color: Color(0xFF2563EB),
+                              color: semantic.accent,
                             ),
                           ],
                         ),
@@ -1840,18 +1904,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: AppColors.border),
+          child: Divider(height: 1, color: colorScheme.outline),
         ),
         leading: Builder(
           builder: (scaffoldCtx) => IconButton(
-            icon: const Icon(Icons.menu, color: AppColors.navySlate),
+            icon: Icon(Icons.menu, color: colorScheme.onSurface),
             tooltip: 'Buka Menu',
             onPressed: () {
               Scaffold.of(scaffoldCtx).openDrawer();
@@ -1860,17 +1924,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Dashboard Kontraktor',
               style: TextStyle(
-                color: AppColors.navySlate,
+                color: colorScheme.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               userProf.namaLengkap,
-              style: const TextStyle(color: AppColors.slate, fontSize: 11),
+              style: TextStyle(color: semantic.textSecondary, fontSize: 11),
             ),
           ],
         ),
@@ -1887,7 +1951,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }) => ProgressCalculator.calculateKegiatanProgress(keg, contract: contract);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ─── SIDEBAR DASHBOARD WEB ───
+  // ─── SIDEBAR DASHBOARD WEB & MOBILE DRAWER ───
   // ═══════════════════════════════════════════════════════════════════════════
   Widget _buildWebSidebar(
     BuildContext context, {
@@ -1895,381 +1959,384 @@ class _DashboardScreenState extends State<DashboardScreen> {
     bool isCollapsed = false,
     bool isDrawer = false,
   }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final double sidebarWidth = isDrawer ? 300 : (isCollapsed ? 76 : 260);
-    final sidebarBackground = isDrawer
-        ? const Color(0xFF0F172A)
-        : AppColors.navySlate;
-    final headerDividerColor = isDrawer
-        ? const Color(0xFF1E293B)
-        : AppColors.slateDark;
-    final mutedIconColor = isDrawer
-        ? const Color(0xFF94A3B8)
-        : AppColors.slateLight;
+    final sidebarBackground = colorScheme.surface;
+    final headerDividerColor = colorScheme.outline;
+    final mutedIconColor = semantic.textSecondary;
     final activeMenuKey = WebDashboardLayout.resolveActiveMenuKey(
       context,
       fallback: _activeWebMenu,
     );
     final sidebarSections = WebDashboardLayout.sidebarSectionsFor(userProf);
 
+    final Color roleBadgeBg = userProf.isKontraktor
+        ? semantic.warningContainer
+        : (userProf.isDinas
+              ? semantic.successContainer
+              : semantic.accentContainer);
+    final Color roleBadgeFg = userProf.isKontraktor
+        ? semantic.warning
+        : (userProf.isDinas ? semantic.success : semantic.accent);
+
     return Container(
       key: isDrawer ? const ValueKey('mobile_dark_drawer') : null,
       width: sidebarWidth,
       height: double.infinity,
       color: sidebarBackground,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // ─── Header: Branding Tata Saka & Collapse Action ───
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCollapsed ? 12 : 16,
-                vertical: 16,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: headerDividerColor, width: 1),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            right: BorderSide(color: headerDividerColor, width: 1),
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // ─── Header: Branding Tata Saka & Collapse Action ───
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isCollapsed ? 12 : 16,
+                  vertical: 16,
                 ),
-              ),
-              child: isCollapsed
-                  ? Column(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Image.asset(
-                            'assets/images/logoRev.png',
-                            fit: BoxFit.contain,
-                            cacheWidth: 160,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.business,
-                              color: sidebarBackground,
-                              size: 24,
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: headerDividerColor, width: 1),
+                  ),
+                ),
+                child: isCollapsed
+                    ? Column(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: semantic.documentPaper,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: colorScheme.outline,
+                                width: 1,
+                              ),
+                            ),
+                            child: Image.asset(
+                              'assets/images/logoRev.png',
+                              fit: BoxFit.contain,
+                              cacheWidth: 160,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.business,
+                                color: semantic.documentInk,
+                                size: 24,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        IconButton(
-                          icon: Icon(
-                            Icons.chevron_right,
-                            color: mutedIconColor,
-                            size: 20,
-                          ),
-                          tooltip: 'Buka Sidebar',
-                          onPressed: () {
-                            WebDashboardLayout.isSidebarOpen.value = true;
-                          },
-                        ),
-                      ],
-                    )
-                  : Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Image.asset(
-                            'assets/images/logoRev.png',
-                            fit: BoxFit.contain,
-                            cacheWidth: 160,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.business,
-                              color: sidebarBackground,
-                              size: 24,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'CV. TATA SAKA CONSULTANT',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'KONSULTAN TEKNIS',
-                                style: TextStyle(
-                                  color: isDrawer
-                                      ? const Color(0xFF38BDF8)
-                                      : AppColors.slateLight,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (!isDrawer)
+                          const SizedBox(height: 10),
                           IconButton(
                             icon: Icon(
-                              Icons.chevron_left,
+                              Icons.chevron_right,
                               color: mutedIconColor,
-                              size: 22,
+                              size: 20,
                             ),
-                            tooltip: 'Ciutkan Sidebar',
+                            tooltip: 'Buka Sidebar',
                             onPressed: () {
-                              WebDashboardLayout.isSidebarOpen.value = false;
+                              WebDashboardLayout.isSidebarOpen.value = true;
                             },
                           ),
-                      ],
-                    ),
-            ),
-
-            // ─── User Profile Banner ───
-            if (!isCollapsed)
-              Container(
-                margin: const EdgeInsets.all(12),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDrawer
-                      ? const Color(0xFF1E293B)
-                      : AppColors.slateDark,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDrawer ? const Color(0xFF334155) : AppColors.slate,
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: isDrawer
-                          ? const Color(0xFF38BDF8).withOpacity(0.2)
-                          : AppColors.slate,
-                      child: Text(
-                        userProf.namaLengkap.isNotEmpty
-                            ? userProf.namaLengkap[0].toUpperCase()
-                            : 'U',
-                        style: TextStyle(
-                          color: isDrawer
-                              ? const Color(0xFF38BDF8)
-                              : AppColors.navySlate,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        ],
+                      )
+                    : Row(
                         children: [
-                          Text(
-                            userProf.namaLengkap,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
+                            width: 44,
+                            height: 44,
+                            padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
-                              color: isDrawer
-                                  ? (userProf.isKontraktor
-                                        ? const Color(0xFFFEF3C7)
-                                        : (userProf.isDinas
-                                              ? const Color(0xFFDCFCE7)
-                                              : const Color(0xFFDBEAFE)))
-                                  : AppColors.slate,
-                              borderRadius: BorderRadius.circular(4),
+                              color: semantic.documentPaper,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: colorScheme.outline,
+                                width: 1,
+                              ),
+                              boxShadow: isDark
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: colorScheme.onSurface
+                                            .withValues(alpha: 0.06),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                             ),
-                            child: Text(
-                              userProf.role.toUpperCase(),
-                              style: TextStyle(
-                                color: isDrawer
-                                    ? (userProf.isKontraktor
-                                          ? const Color(0xFFB45309)
-                                          : (userProf.isDinas
-                                                ? const Color(0xFF15803D)
-                                                : const Color(0xFF1D4ED8)))
-                                    : Colors.white,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.3,
+                            child: Image.asset(
+                              'assets/images/logoRev.png',
+                              fit: BoxFit.contain,
+                              cacheWidth: 160,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.business,
+                                color: semantic.documentInk,
+                                size: 24,
                               ),
                             ),
                           ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'CV. TATA SAKA CONSULTANT',
+                                  style: TextStyle(
+                                    color: colorScheme.onSurface,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'KONSULTAN TEKNIS',
+                                  style: TextStyle(
+                                    color: semantic.accent,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!isDrawer)
+                            IconButton(
+                              icon: Icon(
+                                Icons.chevron_left,
+                                color: mutedIconColor,
+                                size: 22,
+                              ),
+                              tooltip: 'Ciutkan Sidebar',
+                              onPressed: () {
+                                WebDashboardLayout.isSidebarOpen.value = false;
+                              },
+                            ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Tooltip(
-                  message: '${userProf.namaLengkap} (${userProf.role})',
-                  child: CircleAvatar(
-                    radius: 18,
-                    backgroundColor: isDrawer
-                        ? const Color(0xFF1E293B)
-                        : AppColors.slateDark,
-                    child: Text(
-                      userProf.namaLengkap.isNotEmpty
-                          ? userProf.namaLengkap[0].toUpperCase()
-                          : 'U',
-                      style: TextStyle(
-                        color: isDrawer
-                            ? const Color(0xFF38BDF8)
-                            : AppColors.slateLight,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ),
               ),
 
-            // ─── Scrollable Menu Categories ───
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isCollapsed ? 8 : 12,
-                  vertical: 8,
-                ),
-                children: [
-                  for (final section in sidebarSections) ...[
-                    _buildSidebarCategory(
-                      section.title,
-                      isCollapsed,
-                      isDrawer,
+              // ─── User Profile Banner ───
+              if (!isCollapsed)
+                Container(
+                  margin: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: semantic.surfaceVariant,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: colorScheme.outline,
+                      width: 1,
                     ),
-                    for (final item in section.items)
-                      _buildSidebarItem(
-                        isDrawer: isDrawer,
-                        key: item.key,
-                        label: item.label,
-                        icon: item.mobileIcon,
-                        isActive: activeMenuKey == item.key,
-                        isCollapsed: isCollapsed,
-                        onTap: () => _navigateFromSidebar(
-                          item.key,
-                          _destinationForMenu(item.key, userProf),
-                          isDrawer: isDrawer,
-                        ),
-                      ),
-                    const SizedBox(height: 14),
-                  ],
-                  const SizedBox(height: 10),
-                ],
-              ),
-            ),
-            // ─── Footer: Tombol Logout ───
-            Container(
-              padding: EdgeInsets.all(isCollapsed ? 8 : 12),
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Color(0xFF1E293B), width: 1),
-                ),
-              ),
-              child: isCollapsed
-                  ? Tooltip(
-                      message: 'Keluar / Logout',
-                      preferBelow: false,
-                      child: InkWell(
-                        onTap: () => _handleLogout(context, isDrawer: isDrawer),
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          height: 44,
-                          width: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: const Color(0xFFEF4444).withOpacity(0.3),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.logout_rounded,
-                            color: Color(0xFFF87171),
-                            size: 20,
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: colorScheme.primaryContainer,
+                        child: Text(
+                          userProf.namaLengkap.isNotEmpty
+                              ? userProf.namaLengkap[0].toUpperCase()
+                              : 'U',
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
                           ),
                         ),
                       ),
-                    )
-                  : InkWell(
-                      onTap: () => _handleLogout(context, isDrawer: isDrawer),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 11,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: const Color(0xFFEF4444).withOpacity(0.3),
-                          ),
-                        ),
-                        child: const Row(
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.logout_rounded,
-                              color: Color(0xFFF87171),
-                              size: 20,
+                            Text(
+                              userProf.namaLengkap,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colorScheme.onSurface,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            SizedBox(width: 12),
-                            Expanded(
+                            const SizedBox(height: 3),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: roleBadgeBg,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                               child: Text(
-                                'Keluar / Logout',
+                                userProf.role.toUpperCase(),
                                 style: TextStyle(
-                                  color: Color(0xFFF87171),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  color: roleBadgeFg,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Tooltip(
+                    message: '${userProf.namaLengkap} (${userProf.role})',
+                    child: CircleAvatar(
+                      radius: 18,
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Text(
+                        userProf.namaLengkap.isNotEmpty
+                            ? userProf.namaLengkap[0].toUpperCase()
+                            : 'U',
+                        style: TextStyle(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
-            ),
-          ],
+                  ),
+                ),
+
+              // ─── Scrollable Menu Categories ───
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isCollapsed ? 8 : 12,
+                    vertical: 8,
+                  ),
+                  children: [
+                    for (final section in sidebarSections) ...[
+                      _buildSidebarCategory(
+                        section.title,
+                        isCollapsed,
+                        isDrawer,
+                      ),
+                      for (final item in section.items)
+                        _buildSidebarItem(
+                          isDrawer: isDrawer,
+                          key: item.key,
+                          label: item.label,
+                          icon: item.mobileIcon,
+                          isActive: activeMenuKey == item.key,
+                          isCollapsed: isCollapsed,
+                          onTap: () => _navigateFromSidebar(
+                            item.key,
+                            _destinationForMenu(item.key, userProf),
+                            isDrawer: isDrawer,
+                          ),
+                        ),
+                      const SizedBox(height: 14),
+                    ],
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
+              // ─── Footer: Tombol Logout ───
+              Container(
+                padding: EdgeInsets.all(isCollapsed ? 8 : 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: headerDividerColor, width: 1),
+                  ),
+                ),
+                child: isCollapsed
+                    ? Tooltip(
+                        message: 'Keluar / Logout',
+                        preferBelow: false,
+                        child: InkWell(
+                          onTap: () => _handleLogout(context, isDrawer: isDrawer),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            height: 44,
+                            width: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: semantic.dangerContainer,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: semantic.danger.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.logout_rounded,
+                              color: semantic.danger,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      )
+                    : InkWell(
+                        onTap: () => _handleLogout(context, isDrawer: isDrawer),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 11,
+                          ),
+                          decoration: BoxDecoration(
+                            color: semantic.dangerContainer,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: semantic.danger.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.logout_rounded,
+                                color: semantic.danger,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Keluar / Logout',
+                                  style: TextStyle(
+                                    color: semantic.danger,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildSidebarCategory(String title, bool isCollapsed, bool isDrawer) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+
     if (isCollapsed) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Divider(
-          color: isDrawer ? const Color(0xFF1E293B) : AppColors.slateDark,
+          color: colorScheme.outline,
           height: 1,
         ),
       );
@@ -2278,8 +2345,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.only(left: 10, right: 10, top: 10, bottom: 6),
       child: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.slate,
+        style: TextStyle(
+          color: semantic.textSecondary,
           fontSize: 10.5,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.0,
@@ -2297,15 +2364,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required bool isCollapsed,
     required VoidCallback onTap,
   }) {
-    final activeBg = isDrawer ? const Color(0xFF1E293B) : AppColors.white;
-    final activeBorder = isDrawer ? const Color(0xFF38BDF8) : AppColors.white;
-    final activeIconColor = isDrawer
-        ? const Color(0xFF38BDF8)
-        : AppColors.navySlate;
-    final inactiveIconColor = isDrawer ? const Color(0xFF94A3B8) : Colors.white;
-    final inactiveTextColor = isDrawer
-        ? const Color(0xFFCBD5E1)
-        : AppColors.slateLight;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final activeBg = colorScheme.primaryContainer;
+    final activeBorder = colorScheme.primary;
+    final activeIconColor = colorScheme.primary;
+    final activeTextColor = colorScheme.primary;
+    final inactiveIconColor = semantic.textSecondary;
+    final inactiveTextColor = colorScheme.onSurface;
 
     if (isCollapsed) {
       return Padding(
@@ -2324,7 +2390,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: isActive ? activeBg : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
                 border: isActive
-                    ? Border.all(color: activeBorder, width: 1)
+                    ? Border.all(
+                        color: activeBorder.withValues(alpha: 0.45),
+                        width: 1,
+                      )
                     : null,
               ),
               child: Icon(
@@ -2349,7 +2418,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             color: isActive ? activeBg : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: isActive
-                ? Border.all(color: activeBorder.withOpacity(0.6), width: 1)
+                ? Border.all(
+                    color: activeBorder.withValues(alpha: 0.45),
+                    width: 1,
+                  )
                 : null,
           ),
           child: Row(
@@ -2364,9 +2436,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: isActive
-                        ? (isDrawer ? Colors.white : AppColors.navySlate)
-                        : inactiveTextColor,
+                    color: isActive ? activeTextColor : inactiveTextColor,
                     fontSize: 13,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -2379,9 +2449,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: isDrawer
-                        ? const Color(0xFF38BDF8)
-                        : AppColors.navySlate,
+                    color: colorScheme.primary,
                     shape: BoxShape.circle,
                   ),
                 ),

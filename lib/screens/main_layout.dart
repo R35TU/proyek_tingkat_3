@@ -10,7 +10,7 @@ import 'package:tata_saka_app/screens/laporan_screen.dart';
 import 'package:tata_saka_app/screens/setting_screen.dart';
 import 'package:tata_saka_app/screens/timeline_screen.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
-import 'package:tata_saka_app/theme/app_colors.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 class MainLayout extends StatefulWidget {
@@ -81,8 +81,8 @@ class _MainLayoutState extends State<MainLayout> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
-                foregroundColor: Colors.white,
+                backgroundColor: dialogCtx.semantic.danger,
+                foregroundColor: dialogCtx.semantic.onDanger,
               ),
               onPressed: () => Navigator.pop(dialogCtx, true),
               child: const Text('Keluar'),
@@ -128,13 +128,12 @@ class _MainLayoutState extends State<MainLayout> {
     final userProf = context.watch<UserProfileProvider>();
     final isKontraktor = userProf.isKontraktor;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final navBorder = isDark ? const Color(0xFF334155) : AppColors.border;
-    final selectedColor = isDark
-        ? const Color(0xFF38BDF8)
-        : AppColors.navySlate;
-    final unselectedColor = isDark ? const Color(0xFF94A3B8) : AppColors.slate;
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final navBg = colorScheme.surface;
+    final navBorder = colorScheme.outline;
+    final selectedColor = colorScheme.primary;
+    final unselectedColor = semantic.textSecondary;
 
     final lblDashboard = userProf.tr('nav_dashboard');
     final lblKontrak = userProf.tr('nav_kontrak');
@@ -230,7 +229,7 @@ class _MainLayoutState extends State<MainLayout> {
             : Container(
                 decoration: BoxDecoration(
                   color: navBg,
-                  border: Border(top: BorderSide(color: navBorder, width: 0.8)),
+                  border: Border(top: BorderSide(color: navBorder, width: 1)),
                 ),
                 child: BottomNavigationBar(
                   elevation: 0,
