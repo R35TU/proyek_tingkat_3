@@ -1224,10 +1224,17 @@ class ContractProvider with ChangeNotifier {
   /// administrasi ikut tersinkron ke subcollection `dokumen`, dan dokumen yang
   /// diunggah perangkat lain dijaga (union) agar tidak ikut terhapus.
   Future<void> updateContract(ContractModel updatedContract) async {
+    await updateContractVerified(updatedContract);
+  }
+
+  /// Sama seperti [updateContract], tetapi mengembalikan `false` bila sinkron
+  /// ke cloud gagal. Dengan begitu layar pemanggil tidak menganggap datanya
+  /// sudah tersimpan saat sebenarnya belum.
+  Future<bool> updateContractVerified(ContractModel updatedContract) async {
     final index = _contracts.indexWhere((c) => c.id == updatedContract.id);
     if (index < 0) {
       await addContract(updatedContract);
-      return;
+      return true;
     }
     final opAuthEpoch = _authEpoch;
     // Lindungi dokumen yang diunggah perangkat lain dari objek layar yang basi.
@@ -1239,6 +1246,7 @@ class ContractProvider with ChangeNotifier {
     _contracts[index] = updatedContract;
     notifyListeners(); // UI responsif tanpa menunggu jaringan
 
+    bool synced = false;
     try {
       await _syncContractToCloud(
         updatedContract,
@@ -1248,12 +1256,14 @@ class ContractProvider with ChangeNotifier {
       if (!_disposed && opAuthEpoch == _authEpoch) {
         _markMutationSynced(updatedContract.id, mutSeq);
       }
+      synced = true;
     } catch (e) {
       debugPrint('[ContractProvider] updateContract gagal: $e');
     }
     if (!_disposed && opAuthEpoch == _authEpoch) {
       await _saveLocalBackup();
     }
+    return synced;
   }
 
   Future<void> deleteContract(String id) async {

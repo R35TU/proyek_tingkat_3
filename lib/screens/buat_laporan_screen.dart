@@ -118,6 +118,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   bool _isDraggingPhoto = false;
 
+  /// Kunci tombol Simpan selama proses unggah & simpan berjalan, supaya satu
+  /// laporan tidak terkirim berkali-kali karena tombol ditekan berulang.
+  bool _isSaving = false;
+
   // Field Tambahan / Custom (Murni bebas tanpa suggest nama dan isi)
   final List<Map<String, TextEditingController>> _customFields = [];
 
@@ -1207,10 +1211,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   /// Unggah foto & TTD base64 ke Cloudflare R2, ganti isi list dengan URL publik.
-  /// Gagal unggah → biarkan base64 (laporan tetap tersimpan).
-  Future<void> _uploadMediaKeR2(String folderBase) async {
+  /// Mengembalikan jumlah lampiran yang gagal diunggah (0 = semua berhasil).
+  Future<int> _uploadMediaKeR2(String folderBase) async {
     final folder = 'laporan-harian/$folderBase';
     final stamp = DateTime.now().millisecondsSinceEpoch;
+    int gagal = 0;
     for (int i = 0; i < _fotoList.length; i++) {
       if (!_fotoList[i].startsWith('data:')) continue;
       final ext = _fotoList[i].contains('image/png') ? 'png' : 'jpg';
@@ -1219,7 +1224,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           base64String: _fotoList[i],
           remotePath: '$folder/foto-$stamp-$i.$ext',
         );
-      } catch (_) {}
+      } catch (e) {
+        gagal++;
+        debugPrint('[BuatLaporan] Gagal unggah foto ke-$i: $e');
+      }
     }
     for (int i = 0; i < _ttdPengawasList.length; i++) {
       final s = _ttdPengawasList[i].signatureBase64;
@@ -1230,11 +1238,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               base64String: s,
               remotePath: '$folder/ttd-$stamp-$i.png',
             );
-      } catch (_) {}
+      } catch (e) {
+        gagal++;
+        debugPrint('[BuatLaporan] Gagal unggah TTD ke-$i: $e');
+      }
     }
+    return gagal;
   }
 
   Future<void> _simpanLaporan() async {
+    // Abaikan tekanan ganda selama proses berjalan.
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await _simpanLaporanProses();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _simpanLaporanProses() async {
     if (_selectedContract == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Silakan pilih kontrak terlebih dahulu')),
@@ -1546,8 +1569,21 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     // Unggah foto & TTD ke Cloudflare R2 (ganti base64 → URL) sebelum menyusun payload.
     final kegIdRaw = (keg['id'] ?? keg['namaKegiatan'] ?? 'keg').toString();
     final kegId = kegIdRaw.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    await _uploadMediaKeR2('${_selectedContract!.id}/$kegId/$reportId');
+    final gagalUnggah =
+        await _uploadMediaKeR2('${_selectedContract!.id}/$kegId/$reportId');
     if (!mounted) return;
+    if (gagalUnggah > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal mengunggah $gagalUnggah lampiran. Laporan belum disimpan. '
+            'Periksa koneksi lalu tekan Simpan lagi.',
+          ),
+          backgroundColor: context.semantic.danger,
+        ),
+      );
+      return;
+    }
 
     // A. Clean Pekerjaan (dengan sub-items Material, Peralatan, Personil)
     final cleanPekerjaan = _pekerjaanList
@@ -1984,10 +2020,25 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     keg['laporans'] = existingReports;
     _selectedContract!.kegiatans[_selectedKegiatanIndex!] = keg;
 
-    Provider.of<ContractProvider>(
+    // Tunggu sinkron ke server. Kalau gagal, jangan tampilkan pesan berhasil
+    // dan jangan tutup form, supaya pengguna tahu laporan belum tersimpan.
+    final tersimpan = await Provider.of<ContractProvider>(
       context,
       listen: false,
-    ).updateContract(_selectedContract!);
+    ).updateContractVerified(_selectedContract!);
+    if (!mounted) return;
+    if (!tersimpan) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Laporan gagal disimpan ke server. Periksa koneksi lalu tekan '
+            'Simpan lagi. Jangan muat ulang halaman.',
+          ),
+          backgroundColor: context.semantic.danger,
+        ),
+      );
+      return;
+    }
 
     try {
       final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -2142,7 +2193,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     final saveButton = Padding(
       padding: const EdgeInsets.only(right: 12),
       child: TextButton(
-        onPressed: _simpanLaporan,
+        onPressed: _isSaving ? null : _simpanLaporan,
         style: TextButton.styleFrom(
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
@@ -2155,7 +2206,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           ),
         ),
         child: Text(
-          'Simpan',
+          _isSaving ? 'Menyimpan…' : 'Simpan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             color: colorScheme.onPrimary,
@@ -2219,7 +2270,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: _simpanLaporan,
+                onPressed: _isSaving ? null : _simpanLaporan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,
@@ -2229,9 +2280,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  widget.editReport != null
-                      ? 'Perbarui Buku Harian Standar'
-                      : 'Simpan Buku Harian Standar',
+                  _isSaving
+                      ? 'Menyimpan…'
+                      : (widget.editReport != null
+                            ? 'Perbarui Buku Harian Standar'
+                            : 'Simpan Buku Harian Standar'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
