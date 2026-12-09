@@ -257,7 +257,7 @@ GoRouter createAppRouter(
         routes: [
           GoRoute(
             path: 'panduan',
-            builder: (context, state) => const PanduanFaqScreen(),
+            builder: (context, state) => const PanduanFaqScreen(role: 'admin'),
           ),
         ],
       ),
@@ -608,7 +608,9 @@ GoRouter createAppRouter(
               child: PanduanFaqScreen(
                 role: userProf.isKontraktor
                     ? 'kontraktor'
-                    : (userProf.isKonsultan ? 'konsultan' : null),
+                    : (userProf.isKonsultan
+                          ? 'konsultan'
+                          : (userProf.isDinas ? 'dinas' : null)),
               ),
             ),
           ),

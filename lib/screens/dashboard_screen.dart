@@ -155,12 +155,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case 'edit_profil':
         return const EditProfilScreen();
       case 'panduan_faq':
-        // Panduan hanya sesuai peran login; Dinas belum punya
-        // guidebook → null → tampilan 3 tab default (tetap).
         return PanduanFaqScreen(
           role: userProf.isKontraktor
               ? 'kontraktor'
-              : (userProf.isKonsultan ? 'konsultan' : null),
+              : (userProf.isKonsultan
+                    ? 'konsultan'
+                    : (userProf.isDinas ? 'dinas' : null)),
         );
       case 'dashboard':
       default:
@@ -292,7 +292,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ? 'kontraktor'
               : (userProf.role.toLowerCase() == 'konsultan'
                     ? 'konsultan'
-                    : null),
+                    : (userProf.isDinas ? 'dinas' : null)),
         );
       case 'dashboard':
       default:

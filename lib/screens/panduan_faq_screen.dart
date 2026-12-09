@@ -28,6 +28,7 @@ class _FaqItem {
 /// Konfigurasi konten panduan untuk satu peran (intro + langkah + FAQ).
 class _RoleContent {
   final String key;
+  final String tabLabel;
   final IconData icon;
   final String title;
   final String subtitle;
@@ -35,6 +36,7 @@ class _RoleContent {
   final List<_FaqItem> faqs;
   const _RoleContent(
     this.key,
+    this.tabLabel,
     this.icon,
     this.title,
     this.subtitle,
@@ -43,23 +45,26 @@ class _RoleContent {
   );
 }
 
-/// Halaman Panduan & FAQ (versi web) — konten diambil dari guidebook
-/// pengguna: Konsultan, Kontraktor, dan Admin.
+/// Halaman Panduan & FAQ — konten disusun dari Manual Book SAKA-REP terbaru
+/// untuk seluruh peran pengguna: Konsultan, Kontraktor, Dinas, dan Admin.
 ///
-/// Jika [role] diisi dengan 'konsultan', 'kontraktor', atau 'admin'
-/// (dipakai dari sidebar dashboard sesuai peran yang login), halaman hanya
-/// menampilkan panduan peran tersebut tanpa tab. Jika null / peran lain
-/// (mis. Dinas — belum ada guidebook), tampilan default 3 tab peran tetap
-/// dipertahankan.
+/// Jika [role] diisi dengan `'konsultan'`, `'kontraktor'`, `'dinas'`, atau
+/// `'admin'` (dibuka dari sidebar/header sesuai peran yang login), halaman
+/// hanya menampilkan panduan peran tersebut tanpa tab. Jika `null` atau peran
+/// tak dikenal (mis. dari Landing Page `/panduan-umum`), halaman menampilkan
+/// 4 tab peran.
 class PanduanFaqScreen extends StatelessWidget {
   const PanduanFaqScreen({super.key, this.role});
 
-  /// 'konsultan' | 'kontraktor' | 'admin'; null/peran lain → 3 tab.
+  /// 'konsultan' | 'kontraktor' | 'dinas' | 'admin'; null/lainnya → 4 tab.
   final String? role;
 
   bool get _isSingleRole {
     final r = role?.toLowerCase();
-    return r == 'konsultan' || r == 'kontraktor' || r == 'admin';
+    return r == 'konsultan' ||
+        r == 'kontraktor' ||
+        r == 'dinas' ||
+        r == 'admin';
   }
 
   _RoleContent? get _singleRoleContent {
@@ -69,422 +74,725 @@ class PanduanFaqScreen extends StatelessWidget {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // DATA PANDUAN — KONSULTAN
+  // DATA PANDUAN — KONSULTAN (BAB I & BAB III)
   // ─────────────────────────────────────────────────────────────────────────
   static const List<_GuideSection> _konsultanGuide = [
     _GuideSection('Akses Awal & Unduh Aplikasi', [
-      _GuideStep('Buka halaman utama SAKA-REP (Tata Saka-Reporting System).'),
       _GuideStep(
-        'Unduh Aplikasi (opsional): klik tombol Download Aplikasi untuk '
-        'mengunduh berkas instalasi ke perangkat Anda.',
+        'Buka aplikasi web SAKA-REP melalui browser (lapakdir.com) atau buka '
+        'aplikasi Android SAKA-REP.',
       ),
       _GuideStep(
-        'Masuk ke Portal: klik tombol Mulai → atau Login Portal → di pojok '
-        'kanan atas untuk menuju halaman login.',
+        'Setelah tampilan awal (Splash Screen) selesai dimuat, Anda akan '
+        'diarahkan ke halaman utama (Landing Page) yang menyediakan tiga '
+        'tombol aksi: Mulai → / Login Portal →, Panduan & FAQ, dan '
+        'Download Aplikasi.',
+      ),
+      _GuideStep(
+        '(Opsional) Mengunduh Aplikasi Android: klik Download Aplikasi untuk '
+        'mengunduh berkas instalasi SAKA-REP.apk. Jika perangkat Android '
+        'meminta izin pemasangan dari sumber luar, izinkan instalasi pada '
+        'pengaturan perangkat lalu selesaikan pemasangan.',
+      ),
+      _GuideStep(
+        'Klik tombol Mulai → atau Login Portal → di pojok kanan atas untuk '
+        'menuju halaman login terpadu.',
       ),
     ]),
     _GuideSection('Login ke Sistem', [
-      _GuideStep('Pada halaman Selamat Datang, pilih tab peran Konsultan.'),
-      _GuideStep('Masukkan Username Akun dan Password Anda.'),
       _GuideStep(
-        '(Opsional) Centang kotak Ingat saya agar kredensial tersimpan '
-        'untuk sesi berikutnya.',
+        'Pada halaman Selamat Datang (Login), masukkan Username atau Email '
+        'akun Konsultan Anda yang telah didaftarkan oleh Admin.',
       ),
-      _GuideStep('Klik tombol Masuk ke Sistem.'),
+      _GuideStep(
+        'Masukkan Password akun Anda (gunakan ikon mata di sisi kanan kolom '
+        'untuk menampilkan atau menyembunyikan kata sandi).',
+      ),
+      _GuideStep(
+        '(Opsional) Centang kotak Ingat saya agar sesi tetap tersimpan.',
+      ),
+      _GuideStep(
+        'Klik tombol Masuk ke Sistem. Sistem memverifikasi kredensial dan '
+        'mengenali peran Konsultan secara otomatis lalu mengarahkan Anda ke '
+        'halaman Dashboard.',
+      ),
     ]),
     _GuideSection('Mengenal Halaman Dashboard', [
       _GuideStep(
-        'Ringkasan Kontrak: menampilkan jumlah Total Kontrak, Kontrak Aktif, '
-        'dan Kontrak Selesai.',
+        'Kartu Sambutan: menampilkan nama lengkap akun dan keterangan peran '
+        'Konsultan Pengawas & Perencana.',
       ),
       _GuideStep(
-        'Kartu Progres Proyek: menampilkan persentase progres dan total '
-        'kegiatan pada kontrak yang sedang berjalan.',
+        'Ringkasan Kontrak: menampilkan kartu statistik Total Kontrak, '
+        'Kontrak Aktif, dan Kontrak Selesai.',
       ),
       _GuideStep(
-        'Aktivitas Terkini: riwayat pembaruan terbaru, seperti penambahan '
-        'laporan harian oleh tim konsultan.',
+        'Carousel Progres Kontrak: menampilkan kartu proyek/kontrak beserta '
+        'jenis kegiatan, persentase progres fisik, dan jumlah kegiatan.',
       ),
       _GuideStep(
-        'Menu Navigasi (Sidebar Kiri): Dashboard, Kontrak, Pelaporan (Data '
-        'Laporan, Laporan Harian, Laporan Mingguan, Laporan Bulanan), '
-        'Timeline & Histori, Pengaturan Akun, dan Keluar / Logout.',
+        'Aktivitas Terkini: menampilkan riwayat pembaruan terbaru secara '
+        'kronologis (urutan terbaru di bagian atas).',
+      ),
+      _GuideStep('Menu Navigasi (Sidebar Kiri / Drawer Mobile):'),
+      _GuideStep('UTAMA: Dashboard, Kontrak.', isSub: true),
+      _GuideStep(
+        'PELAPORAN: Laporan, Buat Laporan, Laporan Harian, Laporan Mingguan, '
+        'Laporan Bulanan.',
+        isSub: true,
+      ),
+      _GuideStep('DOKUMEN & HISTORI: Timeline & Histori.', isSub: true),
+      _GuideStep(
+        'AKUN & PENGATURAN: Akun, Pengaturan Akun, Keamanan & Sandi, '
+        'Edit Profil.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'BANTUAN: Panduan & FAQ, serta tombol Keluar / Logout di bagian bawah.',
+        isSub: true,
       ),
     ]),
     _GuideSection('Manajemen Kontrak & Kegiatan', [
-      _GuideStep('A. Menambah dan Menghapus Kontrak', isHeading: true),
+      _GuideStep('A. Menambah, Mengedit, dan Menghapus Kontrak',
+          isHeading: true),
       _GuideStep(
-        'Buka menu Kontrak pada sidebar kiri untuk masuk ke Daftar Kontrak.',
+        'Buka menu Kontrak pada sidebar kiri untuk masuk ke Daftar Kontrak, '
+        'lalu klik tombol + Tambah Kontrak Baru.',
       ),
-      _GuideStep('Klik tombol + Tambah Kontrak Baru.'),
       _GuideStep('Lengkapi formulir data kontrak yang meliputi:'),
       _GuideStep(
         'Jenis Kegiatan (misal: Pengawasan Teknis) dan Nama Kegiatan / Kontrak.',
         isSub: true,
       ),
-      _GuideStep('Detail SPK: Nomor SPK dan Tanggal Mulai SPK.', isSub: true),
       _GuideStep(
-        'Detail SPMK: Nomor SPMK, Tanggal Mulai SPMK, Jangka Waktu, dan '
-        'Tanggal Akhir SPMK.',
+        'Detail Surat Perintah Kerja (SPK): Nomor SPK dan Tanggal Mulai SPK.',
         isSub: true,
       ),
       _GuideStep(
-        'Informasi Anggaran & Instansi: Nilai Kontrak, Nama Dinas terkait '
-        '(gunakan + Tambah Dinas Lain jika lebih dari satu), Sumber Dana, '
-        'serta Deskripsi Kegiatan.',
+        'Detail Surat Perintah Mulai Kerja (SPMK): Nomor SPMK, Tanggal Mulai '
+        'SPMK, Jangka Waktu (hari kalender), dan Tanggal Akhir SPMK (terhitung '
+        'otomatis).',
         isSub: true,
       ),
       _GuideStep(
-        'Struktur Personel Konsultan: Nama Site Engineer, Inspektor '
-        '(gunakan + Tambah Inspektor jika diperlukan), dan Administrasi.',
+        'Nilai Kontrak & Instansi / Dinas Terkait: pilih akun Dinas terdaftar '
+        'melalui dropdown tautan akun Dinas agar kontrak otomatis muncul di '
+        'dashboard Dinas tersebut, atau isi manual Nama Dinas 1 (gunakan '
+        'Tambah Dinas Lain bila lebih dari satu).',
         isSub: true,
       ),
-      _GuideStep('Klik Simpan Kontrak.'),
       _GuideStep(
-        'Mengedit atau Menghapus Kontrak: pada halaman Daftar Kontrak, klik '
-        'ikon titik tiga (⋮) di sisi kanan kartu kontrak, lalu pilih Edit '
-        'Kontrak atau Hapus Kontrak.',
+        'Sumber Dana, Deskripsi Kegiatan, dan Struktur Personel Konsultan: '
+        'Site Engineer, Inspektor (1–4 orang, klik Tambah Inspektor jika '
+        'diperlukan), dan Administrasi.',
+        isSub: true,
+      ),
+      _GuideStep('Klik Simpan untuk menyimpan kontrak.'),
+      _GuideStep(
+        'Mengedit atau Menghapus Kontrak: klik ikon titik tiga (⋮) atau tekan '
+        'lama kartu kontrak pada Daftar Kontrak (atau ikon ⋮ di pojok kanan '
+        'atas halaman Detail Kontrak), lalu pilih Edit Kontrak atau '
+        'Hapus Kontrak.',
       ),
       _GuideStep('B. Mengelola Detail Kontrak & Folder Administrasi',
           isHeading: true),
       _GuideStep(
-        'Pilih salah satu kontrak pada daftar untuk membuka halaman '
+        'Pilih salah satu kontrak pada Daftar Kontrak untuk membuka halaman '
         'Detail Kontrak.',
       ),
       _GuideStep(
         'Tab Umum: menampilkan spesifikasi lengkap kontrak, struktur personel '
-        'konsultan, dan daftar kegiatan/ruas jalan.',
+        'konsultan, dan daftar Kegiatan / ruas jalan.',
       ),
       _GuideStep(
-        'Tab Administrasi: digunakan untuk mengarsipkan berkas kontrak. '
-        'Klik Buat Folder Baru, masukkan Nama Folder, lalu klik Simpan.',
+        'Tab Administrasi: digunakan untuk mengarsipkan berkas tingkat '
+        'kontrak. Klik Buat Folder Baru (atau tombol +), masukkan nama folder, '
+        'lalu simpan. Buka folder untuk mengunggah dokumen (Upload Dokumen), '
+        'melihat pratinjau, atau menghapus dokumen.',
       ),
       _GuideStep(
-        'C. Menambah Kegiatan & Mengatur Rincian Kuantitas (RKK)',
+        'C. Menambah Kegiatan, RKK (RAB/BoQ) & Addendum (CCO)',
         isHeading: true,
       ),
       _GuideStep(
-        'Pada bagian bawah tab Umum di halaman Detail Kontrak, klik tombol '
+        'Pada bagian bawah Tab Umum di halaman Detail Kontrak, klik tombol '
         '+ Tambah di samping judul Kegiatan.',
       ),
+      _GuideStep('Lengkapi formulir Tambah Kegiatan Baru:'),
       _GuideStep(
-        'Isi Data Pokok Kegiatan (Nama Kegiatan, Lokasi), Data Kontraktor '
-        'Pelaksana, serta Struktur Organisasi Kegiatan & Penyedia Jasa, lalu '
-        'klik Simpan Data Kegiatan.',
+        'Data Pokok Kegiatan (Nama Kegiatan, Lokasi Kegiatan, Sumber Dana) '
+        'dan Konsultan Pengawas (Data SPK, SPMK, Awal & Akhir Pelaksanaan, '
+        'Masa Pelaksanaan).',
+        isSub: true,
       ),
       _GuideStep(
-        'Klik salah satu item kegiatan (misal: Ruas Jalan A) untuk masuk '
-        'ke Detail Kegiatan.',
+        'Penyedia Jasa / Kontraktor Pelaksana: tautkan Akun Kontraktor '
+        'Terdaftar (Admin) melalui dropdown agar kegiatan otomatis muncul pada '
+        'dashboard akun Kontraktor tersebut (atau ketik manual nama Kontraktor '
+        'Pelaksana), lalu lengkapi Nomor/Tanggal Surat Pesanan, Nomor/Tanggal '
+        'SPMK, Nilai Kontrak Kegiatan, dan Jangka Waktu.',
+        isSub: true,
       ),
       _GuideStep(
-        'Klik Kelola Rincian Pekerjaan (RKK) untuk melihat item pekerjaan, '
-        'menambahkan item baru (+ Tambah Item Pekerjaan), atau menambah '
-        'divisi standar Bina Marga (+ Tambah Divisi Pekerjaan).',
+        'Struktur Organisasi: Pengguna Anggaran / PPK, Staf Teknis 1 & 2, '
+        'Direktur Konsultan, Site Engineer, Pelaksana Lapangan, dan Ahli / '
+        'Petugas K3.',
+        isSub: true,
       ),
       _GuideStep(
-        'Klik Kelola Addendum & Tambah Kurang jika terdapat penyesuaian '
-        'volume/addendum kontrak.',
+        'Klik Simpan Data Kegiatan, lalu klik salah satu item kegiatan untuk '
+        'masuk ke Detail Kegiatan.',
       ),
-      _GuideStep('Mengelola Folder Administrasi khusus di tingkat kegiatan.'),
+      _GuideStep(
+        'Kelola RKK (RAB / BoQ): klik Setup Rincian Kuantitas (RKK) atau '
+        'Kelola Rincian Pekerjaan (RKK) untuk menambahkan divisi standar Bina '
+        'Marga (+ Tambah Divisi Pekerjaan), menambahkan item pekerjaan '
+        '(+ Tambah Item Pekerjaan), dan memastikan total bobot/harga sesuai '
+        'dengan Nilai Kontrak Kegiatan.',
+      ),
+      _GuideStep(
+        'Kelola Addendum (CCO) & Tambah Kurang: klik Kelola Addendum (CCO) '
+        'atau Kelola Addendum & Tambah Kurang untuk membuat addendum baru bila '
+        'ada penyesuaian volume, meninjau Lembar Perhitungan Tambah Kurang, '
+        'dan mengekspor PDF.',
+      ),
+      _GuideStep(
+        'Folder Administrasi Kegiatan: buat folder baru (Buat Folder Baru / '
+        '+ Tambah), unggah dokumen, atau buka pratinjau. Folder yang namanya '
+        'mengandung kata "harian" atau "mingguan" menyediakan tombol pintasan '
+        'ke Data Buku Harian / Data Ringkasan Mingguan. Untuk mengedit atau '
+        'menghapus kegiatan, klik ikon titik tiga (⋮) di pojok kanan atas '
+        'Detail Kegiatan.',
+      ),
     ]),
-    _GuideSection('Laporan Proyek', [
+    _GuideSection('Pelaporan Proyek', [
       _GuideStep('A. Membuat Laporan Harian (Buku Harian Standar)',
           isHeading: true),
-      _GuideStep('Pilih menu Buat Laporan Harian.'),
+      _GuideStep('Buka menu Buat Laporan (atau Laporan → Buat Laporan Harian).'),
       _GuideStep(
-        'Pastikan Tanggal Pelaksanaan sudah sesuai (klik Ubah Tanggal '
-        'jika perlu).',
+        'Pastikan Tanggal Pelaksanaan sudah sesuai (klik Ubah Tanggal jika '
+        'perlu), lalu pilih Kontrak dan Kegiatan yang akan dilaporkan (Lokasi '
+        'Kegiatan & Sumber Dana terisi otomatis).',
       ),
-      _GuideStep('Pilih Kontrak dan Kegiatan yang dilaporkan.'),
+      _GuideStep('Lengkapi bagian A–D. Pekerjaan & Sumber Daya:'),
       _GuideStep(
-        'Isi bagian A–D. Pekerjaan & Sumber Daya: pilih item pekerjaan dari '
-        'daftar RKK, masukkan Volume Realisasi Hari Ini, Lokasi/STA, '
-        'material, alat, personel, serta kondisi cuaca.',
-      ),
-      _GuideStep(
-        'Unggah foto dokumentasi lapangan melalui tombol Ambil Kamera atau '
-        'Pilih File / Galeri (format JPG, PNG, WEBP).',
-      ),
-      _GuideStep(
-        '(Opsional) Aktifkan sakelar Dokumen Pengawasan Aspal atau Dokumen '
-        'Pengawasan Beton jika pekerjaan hari tersebut memerlukan '
-        'rekapitulasi khusus, atau tambahkan + Tambah Field Kustom.',
-      ),
-      _GuideStep('Klik Simpan Buku Harian Standar.'),
-      _GuideStep('B. Membuat Laporan Mingguan', isHeading: true),
-      _GuideStep('Pilih menu Buat Laporan Mingguan.'),
-      _GuideStep(
-        'Pilih Kontrak dan Kegiatan Proyek (data pokok kontrak akan terisi '
-        'otomatis).',
-      ),
-      _GuideStep(
-        'Pada bagian Kemajuan Bobot Fisik, masukkan persentase Rencana Fisik '
-        's/d Minggu Ini. Sistem akan menghitung Realisasi Fisik dan Deviasi '
-        '(+/-) secara otomatis berdasarkan akumulasi laporan harian.',
-      ),
-      _GuideStep(
-        'Klik Simpan Ringkasan Mingguan (Anda juga dapat memeriksa tampilan '
-        'cetak pada tab Pratinjau Dokumen Fisik).',
-      ),
-      _GuideStep('C. Laporan Bulanan', isHeading: true),
-      _GuideStep('Pilih menu Laporan Bulanan.'),
-      _GuideStep(
-        'Sistem menyajikan Rekapitulasi Periode 4 Minggu secara otomatis '
-        '(meliputi Rencana, Realisasi, dan Deviasi per bulan).',
-      ),
-      _GuideStep(
-        'Klik Buka > pada periode bulan yang berstatus Selesai untuk melihat '
-        'detail rekapitulasi bulanan.',
-      ),
-      _GuideStep('D. Mengelola Laporan Harian', isHeading: true),
-      _GuideStep(
-        'Pilih menu Laporan Harian pada sidebar atau kartu Laporan Harian, '
-        'lalu klik tombol Laporan > pada kegiatan yang ingin diperiksa.',
-      ),
-      _GuideStep(
-        'Gunakan navigasi kalender mingguan untuk memilih '
-        'tanggal tertentu. Pada kartu laporan harian yang tersedia, Anda dapat:',
-      ),
-      _GuideStep(
-        'Klik Buka & Lihat Dokumen Laporan untuk meninjau lembar Buku Harian '
-        'Standar, mengeditnya (Edit), atau mengunduhnya dalam format PDF.',
+        'A. Pekerjaan: pilih item pekerjaan dari daftar RKK, masukkan Volume '
+        'Realisasi Hari Ini dan Lokasi / STA.',
         isSub: true,
       ),
       _GuideStep(
-        'Klik ikon Pensil untuk mengedit cepat atau ikon Tempat Sampah untuk '
-        'menghapus laporan.',
+        'B. Material, C. Peralatan, D. Personil / Tenaga Kerja, serta Cuaca / '
+        'Kejadian, Temuan Lapangan, dan Instruksi kepada Kontraktor.',
         isSub: true,
       ),
       _GuideStep(
-        'Jika pada tanggal tersebut belum ada laporan, klik + Buat Laporan '
-        'untuk Hari Ini.',
+        'Unggah Dokumentasi Foto melalui tombol Ambil Kamera atau Pilih File '
+        '/ Galeri (format JPG, PNG, WEBP).',
+      ),
+      _GuideStep(
+        '(Opsional) Aktifkan sakelar Dokumen Pengawasan Aspal (Suhu Lapangan, '
+        'Suhu AMP, Tonase, Lembar Data Perjalanan DT) atau Dokumen Pengawasan '
+        'Beton (Ready Mix, Slump Test, Kubikasi) bila diperlukan, atau '
+        'tambahkan + Tambah Field Kustom.',
+      ),
+      _GuideStep(
+        'Klik Simpan Buku Harian Standar (atau tombol Simpan di kanan atas).',
+      ),
+      _GuideStep('B. Melihat & Mengelola Laporan Harian', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Harian (atau Laporan → Laporan Harian), cari proyek '
+        'atau kegiatan, lalu klik tombol Laporan >.',
+      ),
+      _GuideStep(
+        'Pada halaman Detail Laporan Harian, gunakan kalender mingguan (geser '
+        'kiri/kanan atau klik nama bulan untuk memilih tanggal) — tanggal '
+        'dengan titik hijau menandakan sudah terdapat laporan harian.',
+      ),
+      _GuideStep(
+        'Pada kartu laporan tersedia Buka & Lihat Dokumen Laporan (meninjau '
+        'Lembar Buku Harian Standar beserta lampiran aspal/beton, tombol Edit, '
+        'dan tombol PDF untuk mengunduh/mencetak), ikon Pensil (edit cepat), '
+        'dan ikon Tempat Sampah (hapus). Bila tanggal terpilih belum ada '
+        'laporan, klik + Buat Laporan untuk Hari Ini.',
+      ),
+      _GuideStep('C. Mengelola Laporan Mingguan', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Mingguan (atau Laporan → Laporan Mingguan), lalu '
+        'pilih kegiatan melalui kartu pemilih kegiatan (klik Ganti atau ikon '
+        'tukar kegiatan di kanan atas).',
+      ),
+      _GuideStep(
+        'Daftar Periode Mingguan ditampilkan lengkap dengan status periode '
+        '(Selesai, Berjalan, atau Mendatang). Klik kartu periode minggu yang '
+        'ingin diisi atau ditinjau:',
+      ),
+      _GuideStep(
+        'Mode pengisian/edit (Ringkasan Laporan Mingguan): data pokok kontrak '
+        'terisi otomatis; atur Status Dokumen (Kontrak / Adendum), masukkan '
+        'persentase Rencana Fisik s/d Minggu Ini (sistem otomatis menghitung '
+        'Realisasi Fisik dan Deviasi +/- dari akumulasi laporan harian), '
+        'periksa Progress BoQ (14 Kolom) pada tab pratinjau, lengkapi Tanda '
+        'Tangan Digital (Kontraktor, Konsultan, dan PPK) bila diperlukan, lalu '
+        'klik Simpan Ringkasan Mingguan.',
         isSub: true,
       ),
       _GuideStep(
-        'Tab Mingguan: menampilkan daftar Ringkasan Kegiatan Mingguan '
-        'beserta status deviasinya. Gunakan tombol Buka Dokumen, ikon '
-        'Pensil (edit), atau ikon Tempat Sampah (hapus) untuk mengelola '
-        'laporan.',
+        'Pada laporan tersimpan, terbuka modal pratinjau 2 tab (1. Ringkasan '
+        'Mingguan dan 2. Progress BoQ (14 Kolom)) beserta tombol Edit dan PDF '
+        '(pilihan Ringkasan Kegiatan Mingguan Standar PU atau Lembar Progress '
+        'BoQ 14 Kolom Landscape).',
+        isSub: true,
+      ),
+      _GuideStep('D. Mengelola Laporan Bulanan', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Bulanan (atau Laporan → Laporan Bulanan) dan pilih '
+        'kegiatan yang ingin dilihat (klik Ganti bila ingin berpindah kegiatan).',
+      ),
+      _GuideStep(
+        'Sistem secara otomatis mengelompokkan rekapitulasi setiap 4 minggu '
+        '(BULAN I, BULAN II, dst.) beserta nilai Rencana, Realisasi, Deviasi, '
+        'dan status periode.',
+      ),
+      _GuideStep(
+        'Klik Buka > pada kartu bulan untuk meninjau Lembar Laporan Bulanan, '
+        'melakukan Tanda Tangan bulanan, atau klik Export PDF.',
+      ),
+    ]),
+    _GuideSection('Memantau Timeline & Histori (Kronologi Proyek)', [
+      _GuideStep('Buka menu Timeline & Histori pada sidebar kiri.'),
+      _GuideStep(
+        'Halaman Kronologi Proyek (Riwayat & Audit Trail Aktivitas) '
+        'menampilkan seluruh riwayat perubahan beserta nama dan peran pelaku '
+        'aktivitas.',
+      ),
+      _GuideStep('Gunakan fitur penyaringan berikut:'),
+      _GuideStep(
+        'Kolom pencarian Cari riwayat aktivitas... untuk menemukan catatan '
+        'tertentu secara cepat.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Dropdown filter berdasarkan kegiatan / ruas jalan.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Chip kategori: Semua, Kontrak & Kegiatan, RAB / BoQ, Addendum (CCO), '
+        'Laporan, dan Dokumen.',
+        isSub: true,
+      ),
+    ]),
+    _GuideSection('Pengaturan, Keamanan Akun & Keluar (Logout)', [
+      _GuideStep(
+        'Akun: menampilkan profil, informasi akun, daftar Proyek Terkait, '
+        'serta pintasan ke Pengaturan, Keamanan, Bantuan & FAQ, dan Keluar.',
+      ),
+      _GuideStep(
+        'Pengaturan Akun: atur Tema Aplikasi (Terang, Gelap, Mengikuti '
+        'Sistem), Bahasa (Indonesia, English), preferensi Notifikasi (Push, '
+        'Email, Proyek, Laporan), Reminder Laporan Harian, Backup Data, dan '
+        'Bersihkan Cache.',
+      ),
+      _GuideStep(
+        'Keamanan & Sandi: ubah password (minimal 8 karakter, memuat huruf '
+        'besar & kecil, angka, dan simbol) serta pantau riwayat Aktivitas Login.',
+      ),
+      _GuideStep(
+        'Edit Profil: perbarui Nama Lengkap dan foto profil (kamera/galeri, '
+        'format JPG/PNG, maks. 2MB).',
+      ),
+      _GuideStep(
+        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        '(atau menu Keluar di halaman Akun), lalu konfirmasi Keluar.',
+      ),
+    ]),
+  ];
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // DATA PANDUAN — KONTRAKTOR (BAB I & BAB IV)
+  // ─────────────────────────────────────────────────────────────────────────
+  static const List<_GuideSection> _kontraktorGuide = [
+    _GuideSection('Akses Awal & Login ke Sistem', [
+      _GuideStep(
+        'Buka aplikasi web SAKA-REP melalui browser (lapakdir.com) atau buka '
+        'aplikasi Android SAKA-REP (dapat diunduh melalui tombol Download '
+        'Aplikasi pada Landing Page).',
+      ),
+      _GuideStep(
+        'Klik tombol Mulai → atau Login Portal → untuk menuju halaman Selamat '
+        'Datang (Login).',
+      ),
+      _GuideStep(
+        'Masukkan Username atau Email akun Kontraktor Anda yang telah '
+        'didaftarkan oleh Admin dan Password Anda (gunakan ikon mata untuk '
+        'menampilkan/menyembunyikan kata sandi).',
+      ),
+      _GuideStep(
+        '(Opsional) Centang kotak Ingat saya agar sesi tetap tersimpan, lalu '
+        'klik Masuk ke Sistem. Sistem mengenali peran Kontraktor secara '
+        'otomatis dan mengarahkan Anda ke Dashboard Kontraktor.',
+      ),
+    ]),
+    _GuideSection('Mengenal Halaman Dashboard Kontraktor', [
+      _GuideStep(
+        'Kartu Sambutan: menampilkan nama perusahaan/akun dan keterangan '
+        'peran Penyedia Jasa / Kontraktor Pelaksana.',
+      ),
+      _GuideStep('Ringkasan Kinerja menampilkan 3 kartu statistik:'),
+      _GuideStep(
+        'Kegiatan Saya: jumlah kegiatan pelaksanaan yang ditugaskan kepada '
+        'akun Anda.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Rata-rata Progres: rata-rata persentase progres fisik seluruh '
+        'kegiatan Anda.',
+        isSub: true,
+      ),
+      _GuideStep('Status: status proyek (Aktif).', isSub: true),
+      _GuideStep(
+        'Kegiatan Pelaksanaan Saya: daftar paket kegiatan atau ruas jalan yang '
+        'ditugaskan kepada Anda beserta lokasi, sumber dana, nilai kontrak '
+        'kegiatan, bar progres fisik, dan tombol Lihat Detail Kegiatan >.',
+      ),
+      _GuideStep(
+        'Aktivitas Terkini: riwayat aktivitas terbaru yang berasal dari '
+        'kegiatan Anda saja.',
+      ),
+      _GuideStep('Menu Navigasi (Sidebar Kiri / Drawer Mobile):'),
+      _GuideStep('UTAMA: Dashboard, Kegiatan Saya.', isSub: true),
+      _GuideStep('DOKUMEN & HISTORI: Timeline & Histori.', isSub: true),
+      _GuideStep(
+        'AKUN & PENGATURAN: Akun, Pengaturan Akun, Keamanan & Sandi, '
+        'Edit Profil.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'BANTUAN: Panduan & FAQ, serta tombol Keluar / Logout di bagian bawah.',
+        isSub: true,
+      ),
+    ]),
+    _GuideSection('Melihat Daftar & Detail Kegiatan (View Only)', [
+      _GuideStep('A. Mengakses Menu Kegiatan', isHeading: true),
+      _GuideStep(
+        'Klik Lihat Detail Kegiatan > langsung dari kartu di Dashboard, atau '
+        'buka menu Kegiatan Saya pada sidebar / bottom navigation.',
+      ),
+      _GuideStep(
+        'Gunakan kolom pencarian Cari Kegiatan... jika Anda menangani lebih '
+        'dari satu kegiatan, lalu klik kartu kegiatan untuk membuka halaman '
+        'Detail Kegiatan.',
+      ),
+      _GuideStep('B. Meninjau Detail Kegiatan, RKK & Addendum (View Only)',
+          isHeading: true),
+      _GuideStep(
+        'Informasi Umum & Struktur Organisasi: tinjau data lokasi, sumber '
+        'dana, konsultan pengawas, penyedia jasa/kontraktor, personel lapangan '
+        '(Direktur, Pelaksana Lapangan, Ahli/Petugas K3), dan Progres Fisik.',
+      ),
+      _GuideStep(
+        'Tabel Rincian Kuantitas Kontrak (RAB / Addendum aktif): ringkasan '
+        'divisi, item pekerjaan, satuan, harga satuan, volume, total harga, '
+        'dan bobot.',
+      ),
+      _GuideStep(
+        'Lihat Rincian Pekerjaan (RKK): klik tombol ini untuk meninjau daftar '
+        'divisi, item pekerjaan, volume, harga satuan, total harga, serta '
+        'bobot kontrak dalam mode read-only.',
+      ),
+      _GuideStep(
+        'Lihat Addendum & Tambah Kurang: klik tombol ini (tersedia apabila '
+        'kegiatan telah memiliki RKK/Addendum) untuk meninjau kontrak awal '
+        '(baseline) dan daftar Addendum (CCO). Klik Buka Lembar Tambah Kurang '
+        'untuk melihat tabel perbandingan dan klik Export PDF untuk '
+        'mengunduhnya.',
+      ),
+      _GuideStep(
+        'Folder Administrasi: menampilkan folder dokumen administrasi kegiatan '
+        'untuk kebutuhan referensi/unduhan (read-only). Catatan: folder yang '
+        'berkaitan dengan arsip laporan harian/mingguan tidak ditampilkan pada '
+        'tampilan Kontraktor.',
+      ),
+    ]),
+    _GuideSection('Memantau Timeline & Histori (Kronologi Proyek)', [
+      _GuideStep('Buka menu Timeline & Histori pada sidebar kiri.'),
+      _GuideStep(
+        'Anda hanya akan melihat riwayat aktivitas dari kegiatan yang '
+        'ditugaskan kepada akun Anda.',
+      ),
+      _GuideStep(
+        'Gunakan kolom Cari riwayat aktivitas..., dropdown filter kegiatan, '
+        'serta chip kategori (Semua, Kontrak & Kegiatan, RAB / BoQ, Addendum '
+        '(CCO), Laporan, Dokumen) untuk menyaring catatan.',
+      ),
+    ]),
+    _GuideSection('Pengaturan, Keamanan Akun & Keluar (Logout)', [
+      _GuideStep(
+        'Akun: menampilkan profil, informasi akun, daftar Proyek Terkait '
+        '(kontrak yang memuat kegiatan Anda beserta jumlah kegiatan milik '
+        'Anda), serta pintasan ke Pengaturan, Keamanan, Bantuan & FAQ, dan '
+        'Keluar.',
+      ),
+      _GuideStep(
+        'Pengaturan Akun: mengatur Tema Aplikasi (Terang, Gelap, Mengikuti '
+        'Sistem), Bahasa (Indonesia, English), preferensi Notifikasi, dan '
+        'Bersihkan Cache.',
+      ),
+      _GuideStep(
+        'Keamanan & Sandi: mengubah password akun (minimal 8 karakter, memuat '
+        'huruf besar & kecil, angka, dan simbol) serta memeriksa riwayat '
+        'Aktivitas Login.',
+      ),
+      _GuideStep('Edit Profil: memperbarui Nama Lengkap dan foto profil.'),
+      _GuideStep(
+        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        '(atau menu Keluar di halaman Akun), lalu klik Keluar pada jendela '
+        'Konfirmasi Keluar.',
+      ),
+    ]),
+  ];
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // DATA PANDUAN — DINAS (BAB I & BAB V)
+  // ─────────────────────────────────────────────────────────────────────────
+  static const List<_GuideSection> _dinasGuide = [
+    _GuideSection('Akses Awal & Login ke Sistem', [
+      _GuideStep(
+        'Buka aplikasi web SAKA-REP melalui browser (lapakdir.com) atau buka '
+        'aplikasi Android SAKA-REP (dapat diunduh melalui tombol Download '
+        'Aplikasi pada Landing Page).',
+      ),
+      _GuideStep(
+        'Klik tombol Mulai → atau Login Portal → untuk menuju halaman Selamat '
+        'Datang (Login).',
+      ),
+      _GuideStep(
+        'Masukkan Username atau Email akun Dinas Anda yang telah didaftarkan '
+        'oleh Admin dan Password Anda (gunakan ikon mata untuk menampilkan/'
+        'menyembunyikan kata sandi).',
+      ),
+      _GuideStep(
+        '(Opsional) Centang kotak Ingat saya agar sesi tetap tersimpan, lalu '
+        'klik Masuk ke Sistem. Sistem mengenali peran Dinas secara otomatis '
+        'dan mengarahkan Anda ke halaman Dashboard Dinas.',
+      ),
+    ]),
+    _GuideSection('Mengenal Halaman Dashboard & Navigasi Dinas', [
+      _GuideStep(
+        'Kartu Sambutan: menampilkan nama lengkap akun dan keterangan peran '
+        'Pengawas Pemilik Pekerjaan (Owner Dinas).',
+      ),
+      _GuideStep(
+        'Ringkasan Kontrak: menampilkan kartu statistik Total Kontrak, '
+        'Kontrak Aktif, dan Kontrak Selesai khusus kontrak yang terkait dengan '
+        'instansi dinas Anda.',
+      ),
+      _GuideStep(
+        'Carousel Progres Kontrak: menampilkan daftar kartu kontrak instansi '
+        'Anda beserta persentase progres fisik dan jumlah kegiatan.',
+      ),
+      _GuideStep(
+        'Aktivitas Terkini: menampilkan riwayat pembaruan terbaru pada proyek '
+        'instansi Anda secara kronologis.',
+      ),
+      _GuideStep('Menu Navigasi (Sidebar Kiri / Drawer Mobile):'),
+      _GuideStep('UTAMA: Dashboard, Kontrak.', isSub: true),
+      _GuideStep(
+        'PELAPORAN: Laporan, Laporan Harian, Laporan Mingguan, Laporan Bulanan '
+        '(menu Buat Laporan tidak ditampilkan karena peran Dinas bersifat '
+        'pemantau).',
+        isSub: true,
+      ),
+      _GuideStep('DOKUMEN & HISTORI: Timeline & Histori.', isSub: true),
+      _GuideStep(
+        'AKUN & PENGATURAN: Akun, Pengaturan Akun, Keamanan & Sandi, '
+        'Edit Profil.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'BANTUAN: Panduan & FAQ, serta Keluar / Logout di bagian bawah '
+        '(di mobile tersedia Bottom Navigation Bar: Dashboard, Kontrak, '
+        'Laporan, Timeline, Akun).',
+        isSub: true,
+      ),
+    ]),
+    _GuideSection('Memantau Kontrak, Kegiatan & Dokumen (Hanya Lihat)', [
+      _GuideStep('A. Melihat Daftar & Detail Kontrak', isHeading: true),
+      _GuideStep(
+        'Buka menu Kontrak pada sidebar kiri untuk melihat daftar kontrak yang '
+        'terkait dengan instansi Anda.',
+      ),
+      _GuideStep(
+        'Gunakan kolom Cari Kontrak... untuk mencari berdasarkan nama kontrak '
+        'atau nomor SPK, lalu klik salah satu kartu kontrak untuk membuka '
+        'Detail Kontrak:',
+      ),
+      _GuideStep(
+        'Tab Umum: menampilkan spesifikasi kontrak (SPK, SPMK, nilai kontrak, '
+        'masa pelaksanaan, sumber dana), struktur personel konsultan, dan '
+        'daftar kegiatan/ruas jalan.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Tab Administrasi: menampilkan folder dan arsip dokumen kontrak dalam '
+        'mode lihat/buka (read-only, tanpa tombol buat folder, unggah, atau '
+        'hapus).',
+        isSub: true,
+      ),
+      _GuideStep('B. Melihat Detail Kegiatan, RKK & Addendum', isHeading: true),
+      _GuideStep(
+        'Pada Tab Umum halaman Detail Kontrak, klik salah satu item kegiatan '
+        'untuk masuk ke Detail Kegiatan.',
+      ),
+      _GuideStep('Anda dapat meninjau:'),
+      _GuideStep(
+        'Informasi umum, struktur organisasi kegiatan & penyedia jasa, progres '
+        'fisik, serta tabel Rincian Kuantitas Kontrak (RAB).',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Lihat Rincian Pekerjaan (RKK): melihat seluruh divisi dan item '
+        'pekerjaan dalam mode read-only.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Lihat Addendum & Tambah Kurang: meninjau riwayat addendum, membuka '
+        'Lembar Perhitungan Tambah Kurang, dan klik Export PDF.',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Folder Administrasi: membuka dan meninjau dokumen administrasi '
+        'kegiatan secara read-only (tanpa tombol buat folder, unggah, atau '
+        'hapus).',
+        isSub: true,
+      ),
+    ]),
+    _GuideSection('Memantau Laporan Proyek (Hanya Lihat & Ekspor PDF)', [
+      _GuideStep(
+        'Menu Laporan menampilkan tiga kartu akses untuk peran Dinas: Laporan '
+        'Harian, Laporan Mingguan, dan Laporan Bulanan (kartu Buat Laporan '
+        'Harian disembunyikan karena pembuatan/pengeditan laporan hanya '
+        'dilakukan oleh Konsultan).',
+      ),
+      _GuideStep('A. Melihat Laporan Harian', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Harian (atau Laporan → Laporan Harian), cari '
+        'proyek/kegiatan yang ingin diperiksa, lalu klik Laporan >.',
+      ),
+      _GuideStep(
+        'Pada kalender mingguan, tanggal yang memiliki laporan ditandai dengan '
+        'titik hijau. Klik Buka & Lihat Dokumen Laporan pada kartu laporan '
+        'untuk meninjau Lembar Buku Harian Standar (beserta lampiran jika ada) '
+        'dan mengunduhnya melalui tombol PDF.',
+      ),
+      _GuideStep('B. Melihat Laporan Mingguan', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Mingguan (atau Laporan → Laporan Mingguan), pilih '
+        'kegiatan melalui kartu pemilih kegiatan (klik Ganti bila perlu), lalu '
+        'tinjau daftar Periode Mingguan beserta statusnya (Selesai, Berjalan, '
+        'Mendatang).',
+      ),
+      _GuideStep(
+        'Klik salah satu kartu minggu untuk membuka modal pratinjau 2 tab '
+        '(Ringkasan Mingguan dan Progress BoQ 14 Kolom), lalu klik tombol PDF '
+        'untuk mengunduh (pilihan Ringkasan Kegiatan Mingguan Standar PU atau '
+        'Lembar Progress BoQ 14 Kolom Landscape; tombol Edit dan Tanda Tangan '
+        'tidak ditampilkan).',
+      ),
+      _GuideStep('C. Melihat Laporan Bulanan', isHeading: true),
+      _GuideStep(
+        'Buka menu Laporan Bulanan (atau Laporan → Laporan Bulanan) dan pilih '
+        'kegiatan yang ingin ditinjau (klik Ganti jika perlu).',
+      ),
+      _GuideStep(
+        'Sistem menampilkan daftar Rekapitulasi Periode 4 Mingguan (BULAN I, '
+        'BULAN II, dst.) beserta nilai Rencana, Realisasi, dan Deviasi. Klik '
+        'Buka > pada kartu bulan untuk meninjau Lembar Laporan Bulanan, lalu '
+        'klik Export PDF untuk mengunduh berkasnya (tanpa tombol Tanda Tangan).',
       ),
     ]),
     _GuideSection('Memantau Timeline & Histori (Kronologi Proyek)', [
       _GuideStep(
-        'Fitur ini berfungsi sebagai audit trail untuk melacak seluruh '
-        'riwayat aktivitas dan perubahan data pada proyek secara kronologis.',
+        'Buka menu Timeline & Histori pada sidebar kiri (atau tab Timeline di '
+        'mobile).',
       ),
       _GuideStep(
-        'Pada menu navigasi di sidebar kiri, gulir ke bagian HISTORI lalu '
-        'klik Timeline & Histori.',
+        'Anda akan melihat riwayat aktivitas khusus kontrak dan kegiatan yang '
+        'terkait dengan instansi dinas Anda.',
       ),
       _GuideStep(
-        'Ketik kata kunci pada kolom Cari riwayat aktivitas... untuk '
-        'menemukan catatan tertentu secara cepat.',
-      ),
-      _GuideStep(
-        'Gunakan menu dropdown Semua Kegiatan untuk menyaring riwayat '
-        'berdasarkan ruas jalan atau kegiatan spesifik.',
-      ),
-      _GuideStep(
-        'Klik tombol chip kategori di bagian atas — yaitu Semua, Kontrak & '
-        'Kegiatan, RAB / BoQ, Addendum (CCO), Laporan, atau Dokumen — untuk '
-        'menampilkan jenis aktivitas tertentu saja.',
-      ),
-      _GuideStep(
-        'Membaca Kartu Kronologi: setiap kartu aktivitas yang dikelompokkan '
-        'per bulan menampilkan Status & Kategori (seperti DISETUJUI, DIBUAT, '
-        'atau DIPERBARUI), Judul & Deskripsi Aktivitas, serta Pelaku & '
-        'Lokasi (nama personel dan ruas jalan terkait).',
+        'Gunakan kolom pencarian Cari riwayat aktivitas..., dropdown filter '
+        'kegiatan, dan chip kategori (Semua, Kontrak & Kegiatan, RAB / BoQ, '
+        'Addendum (CCO), Laporan, Dokumen).',
       ),
     ]),
-    _GuideSection('Pengaturan Akun & Keluar (Logout)', [
+    _GuideSection('Pengaturan, Keamanan Akun & Keluar (Logout)', [
       _GuideStep(
-        'Keamanan & Sandi: melalui sidebar kiri, ubah kata sandi Anda '
-        '(minimal 8 karakter, memuat huruf besar & kecil, angka, dan simbol).',
+        'Akun: menampilkan profil, informasi akun, daftar Proyek Terkait '
+        '(khusus kontrak instansi Anda), serta pintasan ke Pengaturan, '
+        'Keamanan, Bantuan & FAQ, dan Keluar.',
       ),
       _GuideStep(
-        'Edit Profil: perbarui informasi akun, termasuk foto profil '
-        '(format JPG/PNG, maks. 2MB).',
+        'Pengaturan Akun: atur Tema Aplikasi, Bahasa, preferensi Notifikasi, '
+        'dan Bersihkan Cache.',
       ),
       _GuideStep(
-        'Keluar dari Sistem: klik tombol Keluar / Logout di bagian paling '
-        'bawah sidebar kiri, lalu klik Keluar pada jendela konfirmasi.',
+        'Keamanan & Sandi: ubah password akun (minimal 8 karakter, huruf besar '
+        '& kecil, angka, dan simbol) serta lihat riwayat Aktivitas Login.',
+      ),
+      _GuideStep('Edit Profil: perbarui Nama Lengkap dan foto profil.'),
+      _GuideStep(
+        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        '(atau menu Keluar di halaman Akun), lalu klik Keluar pada konfirmasi '
+        'keluar.',
       ),
     ]),
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
-  // DATA PANDUAN — KONTRAKTOR
-  // ─────────────────────────────────────────────────────────────────────────
-  static const List<_GuideSection> _kontraktorGuide = [
-    _GuideSection('Login ke Sistem', [
-      _GuideStep('Buka halaman login SAKA-REP (Selamat Datang).'),
-      _GuideStep(
-        'Pilih tab peran Kontraktor. (Pada mode demo/pengujian, tersedia '
-        'pilihan cepat akun seperti Kontraktor 1 atau Kontraktor 2.)',
-      ),
-      _GuideStep(
-        'Masukkan Username Akun (contoh: kontraktor1) dan Password Anda.',
-      ),
-      _GuideStep(
-        '(Opsional) Centang kotak Ingat saya agar akun tetap masuk pada '
-        'sesi berikutnya.',
-      ),
-      _GuideStep('Klik tombol Masuk ke Sistem.'),
-    ]),
-    _GuideSection('Mengenal Halaman Dashboard Kontraktor', [
-      _GuideStep(
-        'Ringkasan Kinerja: menampilkan jumlah Kegiatan Saya, Rata-rata '
-        'Progres keseluruhan (dalam persen), serta Status proyek (Aktif).',
-      ),
-      _GuideStep(
-        'Kegiatan Pelaksanaan Saya: daftar paket kegiatan atau ruas jalan '
-        'yang dikerjakan oleh kontraktor beserta lokasi, sumber dana, nilai '
-        'kontrak kegiatan, bar progres fisik, dan tombol pintasan '
-        'Lihat Detail Kegiatan >.',
-      ),
-      _GuideStep(
-        'Menu Navigasi (Sidebar Kiri): Dashboard, Pelaporan (Laporan, '
-        'Buat Laporan, Laporan Harian, Laporan Mingguan, Laporan Bulanan), '
-        'Histori (Timeline & Histori), Akun & Pengaturan '
-        '(Akun, Pengaturan Akun, Keamanan & Sandi, Edit Profil), dan Keluar / '
-        'Logout.',
-      ),
-    ]),
-    _GuideSection('Melihat Detail Kegiatan & Data Laporan', [
-      _GuideStep(
-        'Pada halaman Dashboard, klik tombol Lihat Detail Kegiatan > pada '
-        'salah satu kartu kegiatan (misalnya Ruas Jalan A atau Ruas Jalan B) '
-        'untuk meninjau rincian spesifikasi kegiatan dan progres fisiknya.',
-      ),
-      _GuideStep(
-        'Pada halaman Detail Kegiatan, Anda dapat melihat Struktur Organisasi '
-        'Penyedia Jasa, Progres Fisik, serta Rincian Kuantitas & Bobot '
-        'Pekerjaan:',
-      ),
-      _GuideStep(
-        'Klik Lihat Rincian Pekerjaan (RKK) untuk melihat item pekerjaan, '
-        'volume, harga satuan, total harga, dan bobot kontrak.',
-        isSub: true,
-      ),
-      _GuideStep(
-        'Klik Lihat Addendum & Tambah Kurang untuk membuka lembar perhitungan '
-        'tambah kurang (dapat diekspor ke PDF).',
-        isSub: true,
-      ),
-      _GuideStep(
-        'Memeriksa Laporan Harian: klik menu Laporan Harian pada sidebar kiri.',
-      ),
-      _GuideStep(
-        'Gunakan kolom pencarian Cari Proyek atau Kegiatan.. bila diperlukan.',
-      ),
-      _GuideStep(
-        'Klik tombol Laporan > di sisi kanan item kegiatan untuk membuka '
-        'arsip laporan harian pada kegiatan tersebut.',
-      ),
-    ]),
-    _GuideSection('Membuat Laporan Harian (Buku Harian Standar)', [
-      _GuideStep(
-        'Klik menu Laporan Harian pada sidebar kiri untuk membuka '
-        'Form Buku Harian Standar.',
-      ),
-      _GuideStep(
-        'Pastikan Tanggal Pelaksanaan sudah sesuai (klik Ubah Tanggal jika '
-        'ingin menyesuaikan tanggal laporan).',
-      ),
-      _GuideStep(
-        'Pada bagian Pilih Kontrak & Kegiatan, pilih nama Kontrak dan '
-        'Kegiatan yang sesuai (informasi Lokasi Kegiatan dan Sumber Dana '
-        'akan muncul otomatis).',
-      ),
-      _GuideStep(
-        'Lengkapi bagian A–D. Pekerjaan & Sumber Daya: pilih item pekerjaan '
-        'dari daftar RKK kontrak, masukkan Volume Realisasi Hari Ini dan '
-        'titik Lokasi / STA pengerjaan, lengkapi data material, peralatan, '
-        'tenaga kerja, serta kondisi cuaca di lapangan.',
-      ),
-      _GuideStep(
-        'Unggah Dokumentasi Foto: tambahkan foto bukti pekerjaan lapangan '
-        'dengan mengklik Ambil Kamera atau Pilih File / Galeri (mendukung '
-        'format JPG, PNG, dan WEBP).',
-      ),
-      _GuideStep(
-        '(Opsional) Aktifkan sakelar Dokumen Pengawasan Aspal atau Dokumen '
-        'Pengawasan Beton jika pekerjaan hari itu melibatkan '
-        'pengaspalan/pengecoran yang membutuhkan lampiran khusus, atau klik '
-        '+ Tambah Field Kustom jika ada catatan tambahan.',
-      ),
-      _GuideStep(
-        'Klik tombol Simpan Buku Harian Standar di bagian paling bawah '
-        'untuk mengirimkan laporan.',
-      ),
-    ]),
-    _GuideSection('Memantau Timeline & Histori', [
-      _GuideStep(
-        'Klik menu Timeline & Histori pada bagian HISTORI di sidebar kiri.',
-      ),
-      _GuideStep(
-        'Anda dapat memantau riwayat aktivitas proyek secara kronologis, '
-        'mencari catatan tertentu melalui kolom pencarian, serta menyaring '
-        'riwayat berdasarkan kegiatan maupun kategori dokumen (Kontrak & '
-        'Kegiatan, RAB/BoQ, Addendum, Laporan, Dokumen).',
-      ),
-    ]),
-    _GuideSection('Pengaturan Akun & Keluar (Logout)', [
-      _GuideStep(
-        'Keamanan & Sandi: gunakan sub-menu ini untuk mengganti password.',
-      ),
-      _GuideStep(
-        'Edit Profil: gunakan untuk memperbarui informasi profil kontraktor.',
-      ),
-      _GuideStep(
-        'Keluar dari Sistem: klik tombol merah Keluar / Logout di pojok kiri '
-        'bawah sidebar, lalu klik Keluar pada jendela Konfirmasi Keluar.',
-      ),
-    ]),
-  ];
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // DATA PANDUAN — ADMIN
+  // DATA PANDUAN — ADMIN (BAB I & BAB II)
   // ─────────────────────────────────────────────────────────────────────────
   static const List<_GuideSection> _adminGuide = [
-    _GuideSection('Login ke Sistem', [
+    _GuideSection('Login Sebagai Admin', [
       _GuideStep('Buka halaman login SAKA-REP (Selamat Datang).'),
-      _GuideStep(
-        'Pada kolom Username Akun, masukkan admin beserta Password '
-        'administrator.',
-      ),
+      _GuideStep('Masukkan Username dan Password Admin.'),
       _GuideStep('(Opsional) Centang kotak Ingat saya agar sesi tetap tersimpan.'),
-      _GuideStep('Klik tombol Masuk ke Sistem.'),
+      _GuideStep(
+        'Klik tombol Masuk ke Sistem. Sistem akan mengenali peran Admin secara '
+        'otomatis dan mengarahkan Anda ke halaman Dashboard Admin.',
+      ),
     ]),
     _GuideSection('Mengenal Halaman Dashboard Admin', [
       _GuideStep(
-        'Kartu Statistik Akun: menampilkan jumlah Total Akun serta rincian '
-        'jumlah akun berdasarkan peran (Konsultan, Kontraktor, dan Dinas).',
+        'Bilah Atas (Header): menampilkan judul Dashboard Admin (Manajemen '
+        'akun), ikon tanda tanya (?) di kanan atas untuk membuka halaman '
+        'Panduan & FAQ Admin, dan tombol merah Logout di pojok kanan atas.',
+      ),
+      _GuideStep(
+        'Kartu Statistik Akun: menampilkan 4 ringkasan jumlah akun — Total '
+        'Akun, Konsultan, Kontraktor, dan Dinas.',
       ),
       _GuideStep('Pencarian & Filter Akun:'),
       _GuideStep(
-        'Gunakan kolom pencarian Cari nama, email, atau instansi... untuk '
-        'menemukan pengguna secara cepat.',
+        'Kolom pencarian Cari nama, email, atau instansi... untuk mencari '
+        'pengguna berdasarkan nama lengkap, username, email, maupun nama '
+        'instansi/perusahaan.',
         isSub: true,
       ),
       _GuideStep(
-        'Klik tombol filter Semua, Konsultan, Kontraktor, atau Dinas untuk '
-        'menyaring daftar akun berdasarkan peran tertentu.',
+        'Chip filter peran: Semua, Konsultan, Kontraktor, dan Dinas.',
         isSub: true,
       ),
       _GuideStep(
-        'Daftar Akun Terdaftar: setiap kartu akun menampilkan inisial, nama '
-        'lengkap beserta gelar, label peran (Konsultan/Kontraktor/Dinas), '
-        'nama instansi/perusahaan, email login, password akun, serta tombol '
-        'aksi di sisi kanan.',
+        'Daftar Akun Terdaftar: setiap kartu akun menampilkan inisial dan Nama '
+        'Lengkap, label badge peran (Konsultan, Kontraktor, atau Dinas) serta '
+        'badge Nonaktif jika sedang ditangguhkan, Username login, nama '
+        'Instansi / Perusahaan, Email, serta tombol aksi ikon Pensil biru '
+        '(Edit Akun) dan ikon Tempat Sampah merah (Hapus Akun).',
       ),
     ]),
     _GuideSection('Menambah, Mengedit, & Menghapus Akun Pengguna', [
       _GuideStep('A. Menambah Akun Baru', isHeading: true),
-      _GuideStep(
-        'Pada halaman Dashboard Admin, klik tombol + Tambah Akun di sisi '
-        'kanan bilah pencarian.',
-      ),
+      _GuideStep('Pada halaman Dashboard Admin, klik tombol + Tambah Akun.'),
       _GuideStep('Pada jendela pop-up Tambah Akun Baru, lengkapi data berikut:'),
       _GuideStep(
         'Role / Peran Akun: pilih peran pengguna (Konsultan, Kontraktor, '
@@ -492,21 +800,32 @@ class PanduanFaqScreen extends StatelessWidget {
         isSub: true,
       ),
       _GuideStep(
-        'Username: tentukan identitas unik akun yang akan digunakan pengguna saat login.',
+        'Username (Identitas Login): tentukan username unik (minimal 3 '
+        'karakter, tanpa spasi, tanpa karakter @, hanya huruf, angka, titik, '
+        'atau underscore). Username tidak dapat diubah setelah akun dibuat.',
         isSub: true,
       ),
       _GuideStep(
-        'Nama Lengkap & Gelar: masukkan nama lengkap pengguna untuk identitas profil dan dokumen laporan.',
+        'Nama Lengkap & Gelar: masukkan nama lengkap beserta gelar pengguna '
+        '(digunakan pada identitas profil dan dokumen laporan).',
         isSub: true,
       ),
       _GuideStep(
-        'Nama Instansi / Perusahaan: masukkan nama CV, PT, atau Dinas terkait. '
-        'Khusus untuk peran Konsultan, kolom ini tidak perlu diisi karena secara otomatis '
-        'ditetapkan sebagai CV. Tata Saka Consultant.',
+        'Nama Instansi / Perusahaan: untuk Kontraktor isi Nama Perusahaan '
+        '(CV/PT); untuk Dinas isi Nama Dinas / Instansi Terkait; untuk '
+        'Konsultan tidak perlu diisi karena otomatis ditetapkan sebagai '
+        'CV. Tata Saka Consultant.',
         isSub: true,
       ),
       _GuideStep(
-        'Email & Password: tentukan email kontak/login dan kata sandi akun.',
+        'Email Login (Opsional): masukkan alamat email pengguna; jika '
+        'dikosongkan, sistem otomatis membuatkan email internal berbasis '
+        'username (<username>@tatasakaconsultant.id).',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Password: masukkan kata sandi awal akun (minimal 6 karakter sesuai '
+        'ketentuan Firebase).',
         isSub: true,
       ),
       _GuideStep(
@@ -515,21 +834,41 @@ class PanduanFaqScreen extends StatelessWidget {
         isSub: true,
       ),
       _GuideStep('Klik tombol Buat Akun untuk menyimpan.'),
-      _GuideStep('B. Mengedit & Menghapus Akun', isHeading: true),
+      _GuideStep('B. Mengedit Akun', isHeading: true),
       _GuideStep(
-        'Mengedit Akun: klik ikon Pensil (biru) di sisi kanan kartu akun '
-        'untuk memperbarui informasi pengguna, mengubah kata sandi, atau '
-        'menonaktifkan status akun.',
+        'Klik ikon Pensil biru (Edit Akun) di sisi kanan kartu akun untuk '
+        'memperbarui Role / Peran Akun, Nama Lengkap & Gelar, Instansi / '
+        'Perusahaan (untuk Kontraktor & Dinas), atau Status Akun Aktif '
+        '(aktifkan/nonaktifkan akses login).',
       ),
       _GuideStep(
-        'Menghapus Akun: klik ikon Tempat Sampah (merah) di sisi kanan kartu '
-        'akun untuk menghapus akun dari sistem.',
+        'Catatan Penting: Username dan Email tidak dapat diubah setelah akun '
+        'dibuat. Password tidak diubah dari halaman Admin — pengguna mengubah '
+        'kata sandinya sendiri melalui menu Keamanan & Sandi di akun '
+        'masing-masing.',
+      ),
+      _GuideStep('Klik Simpan Perubahan.'),
+      _GuideStep('C. Menghapus Akun', isHeading: true),
+      _GuideStep(
+        'Klik ikon Tempat Sampah merah (Hapus Akun) pada kartu akun yang ingin '
+        'dihapus, baca konfirmasi pada dialog Hapus Akun?, lalu klik Hapus.',
+      ),
+      _GuideStep(
+        'Profil akun di Firestore akan dihapus sehingga akun langsung tidak '
+        'dapat login lagi. Akun Admin yang sedang digunakan tidak dapat '
+        'dihapus sendiri. Akun di Firebase Authentication (paket gratis) dapat '
+        'dihapus secara manual di Firebase Console → Authentication bila '
+        'diperlukan.',
       ),
     ]),
-    _GuideSection('Keluar dari Sistem (Logout)', [
+    _GuideSection('Panduan & Keluar dari Sistem (Logout)', [
       _GuideStep(
-        'Untuk mengakhiri sesi administrator, klik tombol merah Logout di '
-        'pojok kanan atas halaman Dashboard Admin.',
+        'Panduan & FAQ Admin: klik ikon tanda tanya (?) di pojok kanan atas '
+        'header Dashboard Admin untuk membaca panduan khusus Admin.',
+      ),
+      _GuideStep(
+        'Keluar (Logout): klik tombol merah Logout di pojok kanan atas '
+        'Dashboard Admin, lalu klik Keluar pada dialog Konfirmasi Keluar.',
       ),
     ]),
   ];
@@ -537,41 +876,31 @@ class PanduanFaqScreen extends StatelessWidget {
   // ─────────────────────────────────────────────────────────────────────────
   // DATA FAQ
   // ─────────────────────────────────────────────────────────────────────────
-  /// FAQ umum — tampil di semua tab peran.
+
+  /// FAQ umum — tampil di semua peran.
   static const List<_FaqItem> _faqUmum = [
     _FaqItem(
-      'Bagaimana cara membuat Laporan Harian?',
-      'Masuk ke menu Laporan (Konsultan) atau Laporan Harian (Kontraktor) > '
-      'pilih Kontrak & Kegiatan > isi item pekerjaan, material, alat, tenaga '
-      'kerja, cuaca, dan instruksi pengawas > klik Simpan Buku Harian Standar.',
-    ),
-    _FaqItem(
-      'Kapan Laporan Mingguan dihitung?',
-      'Laporan mingguan otomatis menjumlahkan volume dari seluruh laporan '
-      'harian pada minggu bersangkutan ke ringkasan BoQ.',
-    ),
-    _FaqItem(
-      'Bagaimana membuat Addendum CCO?',
-      'Buka menu Detail Kegiatan > Kelola Addendum & Tambah Kurang > '
-      'Buat Addendum Baru.',
-    ),
-    _FaqItem(
-      'Format foto apa yang didukung untuk dokumentasi lapangan?',
-      'Format JPG, PNG, dan WEBP. Unggah melalui tombol Ambil Kamera atau '
-      'Pilih File / Galeri pada form laporan harian.',
-    ),
-    _FaqItem(
-      'Bagaimana jika lupa password?',
-      'Hubungi Admin untuk mereset kata sandi: Admin membuka Dashboard Admin '
-      '> klik ikon Pensil pada kartu akun Anda > masukkan password baru > '
-      'simpan.',
-    ),
-    _FaqItem(
       'Akun saya tidak bisa login, apa yang harus dilakukan?',
-      'Pastikan tab peran pada halaman login sudah sesuai (Konsultan / '
-      'Kontraktor / Dinas), username dan password benar, serta status akun '
-      'dalam posisi aktif. Jika masih gagal, hubungi Admin untuk memeriksa '
-      'status akun.',
+      'Periksa kembali penulisan Username atau Email dan Password Anda '
+      '(gunakan ikon mata untuk mengecek kata sandi). Sistem mengenali peran '
+      'akun secara otomatis tanpa perlu memilih tab peran. Jika akun berstatus '
+      'Nonaktif atau profilnya telah dihapus oleh Admin, akses login akan '
+      'ditolak — hubungi Admin untuk memeriksa status akun Anda.',
+    ),
+    _FaqItem(
+      'Bagaimana cara mengubah kata sandi (password) akun?',
+      'Masuk ke menu Akun & Pengaturan > Keamanan & Sandi, masukkan password '
+      'saat ini dan password baru (minimal 8 karakter, memuat huruf besar & '
+      'kecil, angka, dan simbol). Password tidak diubah melalui halaman Admin; '
+      'jika lupa kata sandi dan tidak dapat login, hubungi Admin atau layanan '
+      'teknis untuk bantuan pemulihan akun.',
+    ),
+    _FaqItem(
+      'Apakah SAKA-REP tersedia untuk perangkat Android?',
+      'Ya. Klik tombol Download Aplikasi pada halaman utama (Landing Page) '
+      'untuk mengunduh berkas SAKA-REP.apk. Jika perangkat Android meminta '
+      'izin pemasangan dari sumber luar, izinkan instalasi pada pengaturan '
+      'perangkat lalu selesaikan pemasangan.',
     ),
     _FaqItem(
       'Kontak Bantuan & Layanan Teknis',
@@ -583,20 +912,104 @@ class PanduanFaqScreen extends StatelessWidget {
   /// FAQ khusus peran Konsultan.
   static const List<_FaqItem> _faqKonsultan = [
     _FaqItem(
-      'Mengapa Realisasi Fisik dan Deviasi pada Laporan Mingguan tidak sesuai?',
-      'Nilai Realisasi Fisik dan Deviasi (+/-) dihitung otomatis berdasarkan '
-      'akumulasi volume laporan harian. Periksa kembali laporan harian pada '
-      'periode terkait melalui menu Laporan Harian.',
+      'Bagaimana cara membuat Laporan Harian (Buku Harian Standar)?',
+      'Masuk ke menu Buat Laporan (atau Laporan > Buat Laporan Harian) > '
+      'pastikan Tanggal Pelaksanaan sesuai > pilih Kontrak & Kegiatan > isi '
+      'bagian A–D (item pekerjaan dari RKK, volume realisasi, lokasi/STA, '
+      'material, alat, personel, cuaca, temuan lapangan, dan instruksi) > '
+      'unggah dokumentasi foto (opsional: aktifkan Dokumen Pengawasan '
+      'Aspal/Beton atau Field Kustom) > klik Simpan Buku Harian Standar.',
+    ),
+    _FaqItem(
+      'Format foto apa yang didukung untuk dokumentasi lapangan?',
+      'Format JPG, PNG, dan WEBP. Unggah melalui tombol Ambil Kamera atau '
+      'Pilih File / Galeri pada form Laporan Harian.',
+    ),
+    _FaqItem(
+      'Bagaimana agar kontrak atau kegiatan otomatis muncul di dashboard Dinas dan Kontraktor?',
+      'Saat menambah atau mengedit Kontrak, pilih akun Dinas terdaftar melalui '
+      'dropdown tautan akun Dinas. Saat menambah atau mengedit Kegiatan, '
+      'tautkan Akun Kontraktor Terdaftar (Admin) pada bagian Penyedia Jasa / '
+      'Kontraktor Pelaksana.',
+    ),
+    _FaqItem(
+      'Kapan Laporan Mingguan & Bulanan dihitung, dan mengapa Realisasi/Deviasi tidak sesuai?',
+      'Laporan Mingguan otomatis menjumlahkan volume dari seluruh Laporan '
+      'Harian pada periode minggu bersangkutan ke ringkasan BoQ (14 kolom), '
+      'sedangkan Laporan Bulanan otomatis mengelompokkan rekapitulasi setiap '
+      '4 minggu (BULAN I, BULAN II, dst.). Jika Realisasi Fisik atau Deviasi '
+      '(+/-) belum sesuai, periksa kembali data Laporan Harian pada periode '
+      'terkait melalui menu Laporan Harian.',
+    ),
+    _FaqItem(
+      'Bagaimana cara membuat Addendum (CCO) & Tambah Kurang?',
+      'Buka Detail Kegiatan > klik Kelola Addendum (CCO) atau Kelola Addendum '
+      '& Tambah Kurang > buat addendum baru untuk penyesuaian volume, tinjau '
+      'Lembar Perhitungan Tambah Kurang, dan ekspor ke PDF bila diperlukan.',
+    ),
+    _FaqItem(
+      'Apakah laporan yang sudah tersimpan masih bisa diedit atau diekspor ke PDF?',
+      'Bisa. Buka menu Laporan Harian (pilih tanggal bertitik hijau) atau '
+      'Laporan Mingguan (pilih kartu periode minggu), lalu gunakan ikon Pensil '
+      'atau tombol Buka & Lihat Dokumen > Edit. Tersedia juga tombol PDF / '
+      'Export PDF untuk mengunduh dan mencetak dokumen.',
     ),
   ];
 
   /// FAQ khusus peran Kontraktor.
   static const List<_FaqItem> _faqKontraktor = [
     _FaqItem(
-      'Apakah laporan yang sudah tersimpan masih bisa diedit?',
-      'Bisa. Buka menu Laporan Harian > Laporan > pilih tanggal terkait, '
-      'lalu gunakan ikon Pensil (edit cepat) atau tombol Buka & '
-      'Lihat Dokumen > Edit. Laporan juga dapat diunduh dalam format PDF.',
+      'Mengapa kegiatan saya belum muncul di Dashboard atau menu Kegiatan Saya?',
+      'Kegiatan hanya tampil apabila Konsultan Pengawas telah menautkan akun '
+      'Kontraktor Anda pada formulir kegiatan terkait. Hubungi Konsultan '
+      'Pengawas untuk memastikan akun Anda sudah ditautkan pada kegiatan '
+      'tersebut.',
+    ),
+    _FaqItem(
+      'Mengapa saya tidak dapat membuat laporan atau mengedit RKK/Addendum?',
+      'Peran Kontraktor dirancang untuk memantau kegiatan pelaksanaan yang '
+      'ditugaskan dalam mode lihat (read-only), meliputi Detail Kegiatan, '
+      'RKK (RAB/BoQ), Addendum & Tambah Kurang (dapat diekspor PDF), Folder '
+      'Administrasi, serta Timeline & Histori. Pembuatan dan pengeditan '
+      'laporan proyek dilakukan oleh Konsultan Pengawas.',
+    ),
+    _FaqItem(
+      'Bagaimana cara mengunduh Lembar Perhitungan Tambah Kurang (Addendum CCO)?',
+      'Buka menu Kegiatan Saya (atau klik Lihat Detail Kegiatan > dari '
+      'Dashboard) > pilih kegiatan > klik Lihat Addendum & Tambah Kurang > '
+      'Buka Lembar Tambah Kurang > klik Export PDF.',
+    ),
+    _FaqItem(
+      'Mengapa folder arsip laporan harian/mingguan tidak tampil di Folder Administrasi?',
+      'Sesuai hak akses peran Kontraktor, folder yang berkaitan dengan arsip '
+      'laporan harian maupun mingguan tidak ditampilkan pada tampilan '
+      'Kontraktor.',
+    ),
+  ];
+
+  /// FAQ khusus peran Dinas.
+  static const List<_FaqItem> _faqDinas = [
+    _FaqItem(
+      'Mengapa kontrak instansi saya belum muncul di Dashboard Dinas?',
+      'Kontrak muncul otomatis apabila Konsultan Pengawas telah menautkan akun '
+      'Dinas Anda melalui dropdown tautan akun Dinas pada formulir kontrak. '
+      'Hubungi Konsultan Pengawas jika kontrak instansi Anda belum tertaut.',
+    ),
+    _FaqItem(
+      'Mengapa tidak ada tombol Buat Laporan, Edit, atau Tanda Tangan di akun Dinas?',
+      'Peran Dinas (Owner Dinas) bersifat pemantau (view-only). Anda dapat '
+      'meninjau kontrak, kegiatan, RKK (RAB/BoQ), Addendum, folder '
+      'administrasi, Timeline & Histori, serta melihat dan mengekspor PDF '
+      'Laporan Harian, Mingguan, dan Bulanan, sedangkan pembuatan, pengeditan, '
+      'dan tanda tangan laporan dilakukan oleh Konsultan.',
+    ),
+    _FaqItem(
+      'Bagaimana cara mengunduh Laporan Harian, Mingguan, atau Bulanan dalam format PDF?',
+      'Buka menu Laporan Harian, Laporan Mingguan, atau Laporan Bulanan > '
+      'pilih proyek/kegiatan dan periode terkait > buka dokumen pratinjau > '
+      'klik tombol PDF atau Export PDF. Pada Laporan Mingguan tersedia pilihan '
+      'Ringkasan Kegiatan Mingguan (Standar PU) atau Lembar Progress BoQ 14 '
+      'Kolom (Landscape).',
     ),
   ];
 
@@ -604,43 +1017,79 @@ class PanduanFaqScreen extends StatelessWidget {
   static const List<_FaqItem> _faqAdmin = [
     _FaqItem(
       'Bagaimana menonaktifkan akun tanpa menghapusnya?',
-      'Klik ikon Pensil (biru) pada kartu akun, lalu matikan sakelar Status '
-      'Akun Aktif. Akun nonaktif tidak dapat login, tetapi datanya tetap '
-      'tersimpan di sistem.',
+      'Klik ikon Pensil biru (Edit Akun) pada kartu akun, lalu matikan sakelar '
+      'Status Akun Aktif dan klik Simpan Perubahan. Akun akan menampilkan '
+      'badge Nonaktif dan tidak dapat login, tetapi datanya tetap tersimpan di '
+      'sistem.',
+    ),
+    _FaqItem(
+      'Apakah Admin dapat mengubah Username, Email, atau Password akun pengguna?',
+      'Username dan Email tidak dapat diubah setelah akun dibuat. Password '
+      'juga tidak diubah dari halaman Admin — pengguna mengubah kata sandinya '
+      'sendiri melalui menu Keamanan & Sandi di akun masing-masing.',
+    ),
+    _FaqItem(
+      'Apa yang terjadi jika kolom Email Login dikosongkan saat menambah akun?',
+      'Sistem secara otomatis membuatkan email internal berbasis username '
+      'dengan format <username>@tatasakaconsultant.id.',
+    ),
+    _FaqItem(
+      'Apa dampak menghapus akun melalui Dashboard Admin?',
+      'Profil akun di Firestore akan dihapus sehingga akun langsung tidak '
+      'dapat login lagi. Akun Admin yang sedang digunakan tidak dapat dihapus '
+      'sendiri. Pada paket Firebase gratis, akun di Firebase Authentication '
+      'dapat dihapus manual melalui Firebase Console > Authentication bila '
+      'diperlukan.',
     ),
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
-  // KONFIGURASI KONTEN PER PERAN (dipakai mode 3 tab & mode single-role)
+  // KONFIGURASI KONTEN PER PERAN (dipakai mode 4 tab & mode single-role)
   // ─────────────────────────────────────────────────────────────────────────
   static const List<_RoleContent> _roleContents = [
     _RoleContent(
       'konsultan',
+      'Konsultan',
       Icons.engineering_rounded,
       'Panduan Konsultan',
       'CV. Tata Saka Consultant — Konsultan Pengawas & Perencana. Kelola '
-      'kontrak, kegiatan & RKK, laporan harian/mingguan/bulanan, serta '
-      'pantau timeline proyek.',
+          'kontrak, kegiatan, RKK (RAB/BoQ) & addendum, susun laporan '
+          'harian/mingguan/bulanan, serta pantau kronologi proyek.',
       _konsultanGuide,
-      [..._faqUmum, ..._faqKonsultan],
+      [..._faqKonsultan, ..._faqUmum],
     ),
     _RoleContent(
       'kontraktor',
+      'Kontraktor',
       Icons.construction_rounded,
       'Panduan Kontraktor',
-      'Kontraktor Pelaksana. Lihat kegiatan & progres fisik, input laporan '
-      'harian (Buku Harian Standar), dan pantau riwayat aktivitas proyek.',
+      'Penyedia Jasa / Kontraktor Pelaksana. Pantau kegiatan yang ditugaskan, '
+          'tinjau RKK (RAB/BoQ), Addendum (CCO) & dokumen administrasi '
+          '(mode lihat), serta kronologi proyek.',
       _kontraktorGuide,
-      [..._faqUmum, ..._faqKontraktor],
+      [..._faqKontraktor, ..._faqUmum],
+    ),
+    _RoleContent(
+      'dinas',
+      'Dinas',
+      Icons.account_balance_rounded,
+      'Panduan Dinas',
+      'Pengawas Pemilik Pekerjaan (Owner Dinas). Pantau kontrak, kegiatan, '
+          'RKK & addendum, serta tinjau dan ekspor PDF laporan harian, '
+          'mingguan, dan bulanan instansi Anda (mode lihat).',
+      _dinasGuide,
+      [..._faqDinas, ..._faqUmum],
     ),
     _RoleContent(
       'admin',
+      'Admin',
       Icons.admin_panel_settings_rounded,
       'Panduan Admin',
-      'Manajemen Akun. Kelola akun pengguna Konsultan, Kontraktor, dan '
-      'Dinas: tambah, edit, nonaktifkan, atau hapus akun.',
+      'Manajemen Akun. Kelola seluruh akun pengguna Konsultan, Kontraktor, '
+          'dan Dinas di Firebase Authentication & Firestore: tambah, edit, '
+          'nonaktifkan, atau hapus akun.',
       _adminGuide,
-      [..._faqUmum, ..._faqAdmin],
+      [..._faqAdmin, ..._faqUmum],
     ),
   ];
 
@@ -649,7 +1098,7 @@ class PanduanFaqScreen extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
 
-    // Mode single-role (dari sidebar sesuai peran login): tanpa tab.
+    // Mode single-role (dari sidebar/header sesuai peran login): tanpa tab.
     final single = _singleRoleContent;
     if (single != null) {
       return Scaffold(
@@ -666,9 +1115,9 @@ class PanduanFaqScreen extends StatelessWidget {
       );
     }
 
-    // Mode default (mis. peran Dinas / halaman umum): 3 tab peran.
+    // Mode default (halaman umum dari Landing Page): 4 tab peran.
     return DefaultTabController(
-      length: 3,
+      length: _roleContents.length,
       child: Scaffold(
         backgroundColor: colorScheme.surfaceContainerLowest,
         appBar: _buildAppBar(
@@ -679,6 +1128,7 @@ class PanduanFaqScreen extends StatelessWidget {
             indicatorColor: colorScheme.primary,
             dividerColor: colorScheme.outline,
             indicatorWeight: 2.5,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
             labelStyle: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -687,10 +1137,8 @@ class PanduanFaqScreen extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
-            tabs: const [
-              Tab(text: 'Konsultan'),
-              Tab(text: 'Kontraktor'),
-              Tab(text: 'Admin'),
+            tabs: [
+              for (final c in _roleContents) Tab(text: c.tabLabel),
             ],
           ),
         ),
@@ -918,6 +1366,7 @@ class PanduanFaqScreen extends StatelessWidget {
     int no = 0;
     for (final step in steps) {
       if (step.isHeading) {
+        no = 0;
         widgets.add(
           Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 4),
