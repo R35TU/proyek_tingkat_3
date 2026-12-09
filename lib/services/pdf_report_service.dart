@@ -15,7 +15,9 @@ import 'package:tata_saka_app/models/weekly_report_model.dart';
 import 'package:tata_saka_app/services/pdf_saver_native.dart'
     if (dart.library.js_interop) 'package:tata_saka_app/services/pdf_saver_web.dart'
     if (dart.library.html) 'package:tata_saka_app/services/pdf_saver_web.dart';
+import 'package:tata_saka_app/utils/daily_report_personil_helper.dart';
 import 'package:tata_saka_app/utils/execution_period_helper.dart';
+import 'package:tata_saka_app/utils/pdf_spanning_two_columns.dart';
 import 'package:tata_saka_app/utils/plat_nomor_util.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
@@ -133,8 +135,10 @@ class PdfReportService {
     final pdf = pw.Document();
 
     final tglFormatted = (report['tanggalFormatted'] ?? report['tanggal'] ?? '-').toString();
-    final pekList = normalizedPekerjaanList ??
-        ((report['pekerjaanList'] as List?)?.map((e) => Map<String, dynamic>.from(e is Map ? e : {})).toList() ?? []);
+    final pekList = DailyReportPersonilHelper.normalizePekerjaanList(
+      report: report,
+      preNormalized: normalizedPekerjaanList,
+    );
     final cuacaList = cuacaKejadianList ??
         ((report['cuacaKejadianList'] as List?)?.map((e) => Map<String, dynamic>.from(e is Map ? e : {})).toList() ?? []);
 
@@ -219,24 +223,10 @@ class PdfReportService {
             report['hasRekapitulasiAspal'] == true) ||
         (hasRekapSuhuLapangan && hasRekapSuhuAmp);
 
-    int totalPages = 2;
-    if (hasRekapSuhuLapangan) totalPages++;
-    if (hasRekapSuhuAmp) totalPages++;
-    if (hasRekapTonaseAspal) totalPages++;
-    if (hasDataPerjalananDt) totalPages++;
-    if (hasRekapBeton) totalPages++;
-
-    int pageCounter = 2;
-    final int suhuLapPage = hasRekapSuhuLapangan ? ++pageCounter : 0;
-    final int suhuAmpPage = hasRekapSuhuAmp ? ++pageCounter : 0;
-    final int tonasePage = hasRekapTonaseAspal ? ++pageCounter : 0;
-    final int perjalananDtPage = hasDataPerjalananDt ? ++pageCounter : 0;
-    final int betonPage = hasRekapBeton ? ++pageCounter : 0;
-
     // Build Table Rows for Lembar 1
     // 1. A. PEKERJAAN
     final List<List<String>> allJobRows = pekList.asMap().entries.map((entry) {
-      final p = entry.value is Map ? (entry.value as Map) : <String, dynamic>{};
+      final p = entry.value;
       final pJenis = p['jenis']?.toString() ?? '-';
       final pVol = p['volume']?.toString() ?? '-';
       final pLok = p['lokasi']?.toString() ?? lokasi;
@@ -255,7 +245,7 @@ class PdfReportService {
     final List<List<String>> allMatRows = [];
     int mCount = 1;
     for (final p in pekList) {
-      final mats = (p is Map ? p['materials'] : null) as List<dynamic>? ?? [];
+      final mats = (p['materials'] as List<dynamic>?) ?? [];
       for (final m in mats) {
         if (m is Map) {
           allMatRows.add([
@@ -277,7 +267,7 @@ class PdfReportService {
     final List<List<String>> allAlatRows = [];
     int aCount = 1;
     for (final p in pekList) {
-      final alats = (p is Map ? p['peralatans'] : null) as List<dynamic>? ?? [];
+      final alats = (p['peralatans'] as List<dynamic>?) ?? [];
       for (final a in alats) {
         if (a is Map) {
           allAlatRows.add([
@@ -301,46 +291,11 @@ class PdfReportService {
     }
 
     // 4. D. PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR
-    final List<List<String>> allPersRows = [];
-    final Map<String, int> roleMap = {};
-    final Map<String, String> roleLokMap = {};
-    for (final p in pekList) {
-      final pers = (p is Map ? p['personils'] : null) as List<dynamic>? ?? [];
-      final pLok = (p is Map ? p['lokasi'] : null)?.toString() ?? lokasi;
-      for (final pr in pers) {
-        if (pr is Map) {
-          final role = (pr['role'] ?? '-').toString().trim();
-          final cnt = int.tryParse(pr['cacah']?.toString() ?? pr['count']?.toString() ?? '') ?? 1;
-          roleMap[role] = (roleMap[role] ?? 0) + cnt;
-          roleLokMap[role] = (pr['lokasi'] ?? pLok).toString();
-        }
-      }
-    }
-    if (roleMap.isNotEmpty) {
-      int pCount = 1;
-      roleMap.forEach((role, count) {
-        allPersRows.add([
-          '$pCount',
-          role,
-          '$count',
-          roleLokMap[role] ?? lokasi,
-        ]);
-        pCount++;
-      });
-    } else {
-      final defaultRoles = [
-        'Pengawas DPU',
-        'Konsultan Pengawas',
-        'Pelaksana',
-        'Logistik',
-        'Kepala Tukang',
-        'Tukang',
-        'Pekerja',
-      ];
-      for (int i = 0; i < defaultRoles.length; i++) {
-        allPersRows.add(['${i + 1}', defaultRoles[i], '-', lokasi]);
-      }
-    }
+    // Sumber data tunggal dari personel tersimpan per item pekerjaan (tanpa default/dummy).
+    final List<List<String>> allPersRows = DailyReportPersonilHelper.buildRecapRows(
+      normalizedPekerjaanList: pekList,
+      fallbackRootPersonilList: report['personilList'] as List<dynamic>?,
+    );
 
     // 5. E. CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN
     final List<List<String>> allCuacaRows = cuacaList.isNotEmpty
@@ -366,170 +321,156 @@ class PdfReportService {
     // ── LEMBAR 1: BUKU HARIAN STANDAR (CATATAN HARIAN) ──────────────────────
     // ─────────────────────────────────────────────────────────────────────────
     pdf.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        build: (context) {
-          return pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-            children: [
-              // KOP DOKUMEN RESMI
-              pw.Center(
-                child: pw.Column(
-                  children: [
-                    pw.Text(
-                      'BUKU HARIAN STANDAR',
-                      style: pw.TextStyle(
-                        fontWeight: pw.FontWeight.bold,
-                        fontSize: 13.5,
-                        decoration: pw.TextDecoration.underline,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    pw.SizedBox(height: 2),
-                    pw.Text(
-                      'Catatan Harian',
-                      style: pw.TextStyle(
-                        fontSize: 10,
-                        fontStyle: pw.FontStyle.italic,
-                        color: PdfColors.grey800,
-                      ),
-                    ),
-                  ],
+        maxPages: 100,
+        footer: (context) => _buildBukuHarianFooter(
+          'BUKU HARIAN STANDAR - CATATAN HARIAN',
+          context,
+        ),
+        build: (context) => [
+          // KOP DOKUMEN RESMI
+          pw.Center(
+            child: pw.Column(
+              children: [
+                pw.Text(
+                  'BUKU HARIAN STANDAR',
+                  style: pw.TextStyle(
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 13.5,
+                    decoration: pw.TextDecoration.underline,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-              ),
-              pw.SizedBox(height: 10),
-
-              // INFORMASI IDENTITAS PROYEK
-              _buildDocMetaRow('Hari / Tanggal', ':  $tglFormatted', fontSize: 8),
-              _buildDocMetaRow('Nama Kegiatan', ':  $namaKegiatan', fontSize: 8),
-              _buildDocMetaRow('Lokasi', ':  $lokasi', fontSize: 8),
-              _buildDocMetaRow('Dana', ':  $dana', fontSize: 8),
-              pw.SizedBox(height: 8),
-
-              // 2-KOLOM LAYOUT (KIRI: A & D, KANAN: B, C, E)
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  // KOLOM KIRI (flex: 48)
-                  pw.Expanded(
-                    flex: 48,
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                      children: [
-                        _buildPdfDocSectionLabel('A.   PEKERJAAN'),
-                        pw.SizedBox(height: 3),
-                        _buildPdfDocTable(
-                          colWidths: const {
-                            0: pw.FixedColumnWidth(18),
-                            1: pw.FlexColumnWidth(3.8),
-                            2: pw.FlexColumnWidth(1.8),
-                            3: pw.FlexColumnWidth(2.0),
-                          },
-                          headers: ['No', 'JENIS PEKERJAAN', 'VOLUME', 'LOKASI'],
-                          rows: allJobRows,
-                        ),
-                        pw.SizedBox(height: 8),
-                        _buildPdfDocSectionLabel('D.   PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR'),
-                        pw.SizedBox(height: 3),
-                        _buildPdfDocTable(
-                          colWidths: const {
-                            0: pw.FixedColumnWidth(18),
-                            1: pw.FlexColumnWidth(3.8),
-                            2: pw.FlexColumnWidth(1.6),
-                            3: pw.FlexColumnWidth(2.0),
-                          },
-                          headers: ['No', 'Personil proyek', 'Cacah', 'Lokasi'],
-                          rows: allPersRows,
-                        ),
-                      ],
-                    ),
+                pw.SizedBox(height: 2),
+                pw.Text(
+                  'Catatan Harian',
+                  style: pw.TextStyle(
+                    fontSize: 10,
+                    fontStyle: pw.FontStyle.italic,
+                    color: PdfColors.grey800,
                   ),
-                  pw.SizedBox(width: 8),
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 10),
 
-                  // KOLOM KANAN (flex: 52)
-                  pw.Expanded(
-                    flex: 52,
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                      children: [
-                        _buildPdfDocSectionLabel('B.   MATERIAL'),
-                        pw.SizedBox(height: 3),
-                        _buildPdfDocTable(
-                          colWidths: const {
-                            0: pw.FixedColumnWidth(16),
-                            1: pw.FlexColumnWidth(2.2),
-                            2: pw.FlexColumnWidth(1.6),
-                            3: pw.FlexColumnWidth(1.5),
-                            4: pw.FlexColumnWidth(1.5),
-                          },
-                          headers: ['No', 'Jenis', 'Cacah Volume', 'Lokasi Awal', 'Lokasi Tujuan'],
-                          rows: allMatRows,
-                        ),
-                        pw.SizedBox(height: 8),
-                        _buildPdfDocSectionLabel('C.   JENIS PERALATAN YANG DIGUNAKAN'),
-                        pw.SizedBox(height: 3),
-                        _buildPdfDocTable(
-                          colWidths: const {
-                            0: pw.FixedColumnWidth(14),
-                            1: pw.FlexColumnWidth(2.2),
-                            2: pw.FlexColumnWidth(1.2),
-                            3: pw.FlexColumnWidth(1.0),
-                            4: pw.FixedColumnWidth(14),
-                            5: pw.FlexColumnWidth(1.4),
-                            6: pw.FlexColumnWidth(1.0),
-                            7: pw.FlexColumnWidth(1.0),
-                          },
-                          headers: ['No', 'Jenis Peralatan', 'Cacah aktif', 'Jumlah', 'No', 'Jenis', 'Kode', 'Rusak'],
-                          rows: allAlatRows,
-                        ),
-                        pw.SizedBox(height: 8),
-                        _buildPdfDocSectionLabel('E.   CUACA/BENCANA/KEJADIAN PENGHAMBAT'),
-                        pw.SizedBox(height: 3),
-                        _buildPdfDocTable(
-                          colWidths: const {
-                            0: pw.FixedColumnWidth(16),
-                            1: pw.FlexColumnWidth(1.8),
-                            2: pw.FlexColumnWidth(2.0),
-                            3: pw.FlexColumnWidth(1.4),
-                            4: pw.FlexColumnWidth(1.4),
-                            5: pw.FlexColumnWidth(1.8),
-                            6: pw.FlexColumnWidth(1.8),
-                          },
-                          headers: ['No', 'Cuaca', 'Jenis Kejadian', 'Jam', 'Lokasi', 'Tanggung Jwb\nKontraktor', 'Akibat'],
-                          rows: allCuacaRows,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+          // INFORMASI IDENTITAS PROYEK
+          _buildDocMetaRow('Hari / Tanggal', ':  $tglFormatted', fontSize: 8),
+          _buildDocMetaRow('Nama Kegiatan', ':  $namaKegiatan', fontSize: 8),
+          _buildDocMetaRow('Lokasi', ':  $lokasi', fontSize: 8),
+          _buildDocMetaRow('Dana', ':  $dana', fontSize: 8),
+          pw.SizedBox(height: 8),
+
+          // 2-KOLOM FLOW LAYOUT (KIRI: A & D, KANAN: B, C, E) — MENDUKUNG MULTI-HALAMAN
+          PdfSpanningTwoColumns(
+            leftFlex: 48,
+            rightFlex: 52,
+            columnGap: 8,
+            sectionGap: 8,
+            labelGap: 3,
+            leftSections: [
+              PdfTableSectionSpec(
+                label: 'A.   PEKERJAAN',
+                colWidths: const {
+                  0: pw.FixedColumnWidth(18),
+                  1: pw.FlexColumnWidth(3.8),
+                  2: pw.FlexColumnWidth(1.8),
+                  3: pw.FlexColumnWidth(2.0),
+                },
+                headers: const ['No', 'JENIS PEKERJAAN', 'VOLUME', 'LOKASI'],
+                rows: allJobRows,
               ),
-              pw.SizedBox(height: 10),
-
-              // F. INSTRUKSI DAN SARAN-SARAN (LEMBAR 1 DENGAN TTD RESMI KONSULTAN)
-              _buildPdfDocSectionLabel('F.   INSTRUKSI DAN SARAN-SARAN'),
-              pw.SizedBox(height: 3),
-              _buildPdfDocTableSectionF(
-                konsultan: konsultan,
-                instruksi: instruksiKonsultan,
-                resolvedSigners: resolvedSigners,
-              ),
-
-              pw.Spacer(),
-
-              // Footer Lembar 1
-              pw.Divider(thickness: 0.6, color: PdfColors.black),
-              pw.SizedBox(height: 2),
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text('BUKU HARIAN STANDAR - CATATAN HARIAN', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                  pw.Text('Halaman 1 dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                ],
+              PdfTableSectionSpec(
+                label: 'D.   PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR',
+                colWidths: const {
+                  0: pw.FixedColumnWidth(18),
+                  1: pw.FlexColumnWidth(3.8),
+                  2: pw.FlexColumnWidth(1.6),
+                  3: pw.FlexColumnWidth(2.0),
+                },
+                headers: const ['No', 'Personil proyek', 'Cacah', 'Lokasi'],
+                rows: allPersRows,
               ),
             ],
-          );
-        },
+            rightSections: [
+              PdfTableSectionSpec(
+                label: 'B.   MATERIAL',
+                colWidths: const {
+                  0: pw.FixedColumnWidth(16),
+                  1: pw.FlexColumnWidth(2.2),
+                  2: pw.FlexColumnWidth(1.6),
+                  3: pw.FlexColumnWidth(1.5),
+                  4: pw.FlexColumnWidth(1.5),
+                },
+                headers: const [
+                  'No',
+                  'Jenis',
+                  'Cacah Volume',
+                  'Lokasi Awal',
+                  'Lokasi Tujuan',
+                ],
+                rows: allMatRows,
+              ),
+              PdfTableSectionSpec(
+                label: 'C.   JENIS PERALATAN YANG DIGUNAKAN',
+                colWidths: const {
+                  0: pw.FixedColumnWidth(14),
+                  1: pw.FlexColumnWidth(2.2),
+                  2: pw.FlexColumnWidth(1.2),
+                  3: pw.FlexColumnWidth(1.0),
+                  4: pw.FixedColumnWidth(14),
+                  5: pw.FlexColumnWidth(1.4),
+                  6: pw.FlexColumnWidth(1.0),
+                  7: pw.FlexColumnWidth(1.0),
+                },
+                headers: const [
+                  'No',
+                  'Jenis Peralatan',
+                  'Cacah aktif',
+                  'Jumlah',
+                  'No',
+                  'Jenis',
+                  'Kode',
+                  'Rusak',
+                ],
+                rows: allAlatRows,
+              ),
+              PdfTableSectionSpec(
+                label: 'E.   CUACA/BENCANA/KEJADIAN PENGHAMBAT',
+                colWidths: const {
+                  0: pw.FixedColumnWidth(16),
+                  1: pw.FlexColumnWidth(1.8),
+                  2: pw.FlexColumnWidth(2.0),
+                  3: pw.FlexColumnWidth(1.4),
+                  4: pw.FlexColumnWidth(1.4),
+                  5: pw.FlexColumnWidth(1.8),
+                  6: pw.FlexColumnWidth(1.8),
+                },
+                headers: const [
+                  'No',
+                  'Cuaca',
+                  'Jenis Kejadian',
+                  'Jam',
+                  'Lokasi',
+                  'Tanggung Jwb\nKontraktor',
+                  'Akibat',
+                ],
+                rows: allCuacaRows,
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 10),
+
+          // F. INSTRUKSI DAN SARAN-SARAN (UTUH BESERTA TABEL & TTD, OTOMATIS PINDAH HALAMAN JIKA TIDAK MUAT)
+          ..._buildPdfDocSectionFWidgets(
+            konsultan: konsultan,
+            instruksi: instruksiKonsultan,
+            resolvedSigners: resolvedSigners,
+          ),
+        ],
       ),
     );
 
@@ -538,25 +479,219 @@ class PdfReportService {
     // ─────────────────────────────────────────────────────────────────────────
     final customFields = (report['customFields'] as List<dynamic>?) ?? [];
 
+    final List<pw.Widget> detailPekerjaanWidgets = [];
+    for (int index = 0; index < pekList.length; index++) {
+      final p = pekList[index];
+      final pIdx = index + 1;
+      final pJenis = (p['jenis'] ?? p['uraian'] ?? 'Pekerjaan #$pIdx').toString();
+      final pVolume = (p['volume'] ?? '-').toString();
+      final pLokasi = (p['lokasi'] ?? lokasi).toString();
+
+      final mats = (p['materials'] as List<dynamic>?) ?? [];
+      final alats = (p['peralatans'] as List<dynamic>?) ?? [];
+
+      final jobRows = [
+        [
+          '1',
+          pJenis.isNotEmpty ? pJenis : '-',
+          pVolume.isNotEmpty ? pVolume : '-',
+          pLokasi.isNotEmpty ? pLokasi : lokasi,
+        ],
+      ];
+
+      final matRows = mats.isNotEmpty
+          ? mats.asMap().entries.map((mEntry) {
+              final m = mEntry.value is Map
+                  ? (mEntry.value as Map)
+                  : <String, dynamic>{};
+              return [
+                '${mEntry.key + 1}',
+                m['jenis']?.toString() ?? '-',
+                m['volume']?.toString() ?? '-',
+                m['lokasiAwal']?.toString() ?? '-',
+                m['lokasiTujuan']?.toString() ?? '-',
+              ];
+            }).toList()
+          : [
+              [
+                '1',
+                'Tidak ada penggunaan material pada pekerjaan ini',
+                '-',
+                '-',
+                '-',
+              ],
+            ];
+
+      final alatRows = alats.isNotEmpty
+          ? alats.asMap().entries.map((aEntry) {
+              final a = aEntry.value is Map
+                  ? (aEntry.value as Map)
+                  : <String, dynamic>{};
+              return [
+                '${aEntry.key + 1}',
+                a['jenis']?.toString() ?? '-',
+                a['cacahAktif']?.toString() ?? a['jumlah']?.toString() ?? '-',
+                a['jumlah']?.toString() ?? '-',
+                a['noRusak']?.toString().isNotEmpty == true
+                    ? a['noRusak'].toString()
+                    : (a['jenisRusak']?.toString().isNotEmpty == true
+                        ? '${aEntry.key + 1}'
+                        : '-'),
+                a['jenisRusak']?.toString().isNotEmpty == true
+                    ? a['jenisRusak'].toString()
+                    : '-',
+                a['kode']?.toString().isNotEmpty == true
+                    ? a['kode'].toString()
+                    : '-',
+                a['rusak']?.toString().isNotEmpty == true
+                    ? a['rusak'].toString()
+                    : '-',
+              ];
+            }).toList()
+          : [
+              [
+                '1',
+                'Pekerjaan manual / tanpa peralatan mekanis',
+                '-',
+                '-',
+                '-',
+                '-',
+                '-',
+                '-',
+              ],
+            ];
+
+      final persRows = DailyReportPersonilHelper.buildDetailRowsForPekerjaan(p);
+
+      // Partition Header + A. PEKERJAAN dijaga menyatu agar judul item tidak terpisah
+      detailPekerjaanWidgets.add(
+        pw.Inseparable(
+          canSpan: false,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              pw.Container(
+                padding:
+                    const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: const pw.BoxDecoration(
+                  color: PdfColor.fromInt(0xFFE2E8F0),
+                ),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Text(
+                        'ITEM #$pIdx: $pJenis',
+                        style: pw.TextStyle(
+                          fontWeight: pw.FontWeight.bold,
+                          fontSize: 8,
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 8),
+                    pw.Text(
+                      'Vol: $pVolume  |  Lokasi: $pLokasi',
+                      style: const pw.TextStyle(fontSize: 7.5),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 4),
+              _buildPdfDocSectionLabel('A.   PEKERJAAN'),
+              pw.SizedBox(height: 2),
+              _buildPdfDocTable(
+                colWidths: const {
+                  0: pw.FixedColumnWidth(20),
+                  1: pw.FlexColumnWidth(4),
+                  2: pw.FlexColumnWidth(2),
+                  3: pw.FlexColumnWidth(2.5),
+                },
+                headers: const ['No', 'JENIS PEKERJAAN', 'VOLUME', 'LOKASI'],
+                rows: jobRows,
+              ),
+            ],
+          ),
+        ),
+      );
+      detailPekerjaanWidgets.add(pw.SizedBox(height: 6));
+
+      // B. MATERIAL DIGUNAKAN
+      detailPekerjaanWidgets.addAll(
+        _buildFlowTableSection(
+          label: 'B.   MATERIAL DIGUNAKAN',
+          colWidths: const {
+            0: pw.FixedColumnWidth(20),
+            1: pw.FlexColumnWidth(3),
+            2: pw.FlexColumnWidth(2),
+            3: pw.FlexColumnWidth(2),
+            4: pw.FlexColumnWidth(2),
+          },
+          headers: const [
+            'No',
+            'Jenis',
+            'Cacah Volume',
+            'Lokasi Awal',
+            'Lokasi Tujuan',
+          ],
+          rows: matRows,
+        ),
+      );
+      detailPekerjaanWidgets.add(pw.SizedBox(height: 6));
+
+      // C. JENIS PERALATAN YANG DIGUNAKAN
+      detailPekerjaanWidgets.addAll(
+        _buildFlowTableSection(
+          label: 'C.   JENIS PERALATAN YANG DIGUNAKAN',
+          colWidths: const {
+            0: pw.FixedColumnWidth(16),
+            1: pw.FlexColumnWidth(2.6),
+            2: pw.FlexColumnWidth(1.4),
+            3: pw.FlexColumnWidth(1.2),
+            4: pw.FixedColumnWidth(16),
+            5: pw.FlexColumnWidth(1.8),
+            6: pw.FlexColumnWidth(1.2),
+            7: pw.FlexColumnWidth(1.4),
+          },
+          headers: const [
+            'No',
+            'Jenis Peralatan',
+            'Cacah aktif',
+            'Jumlah',
+            'No',
+            'Jenis',
+            'Kode',
+            'Rusak',
+          ],
+          rows: alatRows,
+        ),
+      );
+      detailPekerjaanWidgets.add(pw.SizedBox(height: 6));
+
+      // D. PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR
+      detailPekerjaanWidgets.addAll(
+        _buildFlowTableSection(
+          label: 'D.   PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR',
+          colWidths: const {
+            0: pw.FixedColumnWidth(20),
+            1: pw.FlexColumnWidth(4),
+            2: pw.FlexColumnWidth(2),
+            3: pw.FlexColumnWidth(2.5),
+          },
+          headers: const ['No', 'Personil proyek', 'Cacah', 'Lokasi'],
+          rows: persRows,
+        ),
+      );
+      detailPekerjaanWidgets.add(pw.SizedBox(height: 10));
+    }
+
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        footer: (context) => pw.Container(
-          margin: const pw.EdgeInsets.only(top: 6),
-          child: pw.Column(
-            children: [
-              pw.Divider(thickness: 0.6, color: PdfColors.black),
-              pw.SizedBox(height: 2),
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text('BUKU HARIAN STANDAR - RINCIAN OPERASIONAL', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                  pw.Text('Halaman 2 dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                ],
-              ),
-            ],
-          ),
+        maxPages: 100,
+        footer: (context) => _buildBukuHarianFooter(
+          'BUKU HARIAN STANDAR - RINCIAN OPERASIONAL',
+          context,
         ),
         build: (context) => [
           // KOP DOKUMEN LEMBAR 2
@@ -611,170 +746,14 @@ class PdfReportService {
           ),
           pw.SizedBox(height: 8),
 
-          // RINCIAN SETIAP ITEM PEKERJAAN
-          ...pekList.asMap().entries.map((entry) {
-            final index = entry.key;
-            final p = entry.value is Map ? entry.value : {};
-            final pIdx = index + 1;
-            final pJenis = (p['jenis'] ?? p['uraian'] ?? 'Pekerjaan #$pIdx').toString();
-            final pVolume = (p['volume'] ?? '-').toString();
-            final pLokasi = (p['lokasi'] ?? lokasi).toString();
-
-            final mats = (p['materials'] as List<dynamic>?) ?? [];
-            final alats = (p['peralatans'] as List<dynamic>?) ?? [];
-            final pers = (p['personils'] as List<dynamic>?) ?? [];
-
-            final jobRows = [
-              ['1', pJenis.isNotEmpty ? pJenis : '-', pVolume.isNotEmpty ? pVolume : '-', pLokasi.isNotEmpty ? pLokasi : lokasi],
-            ];
-
-            final matRows = mats.isNotEmpty
-                ? mats.asMap().entries.map((mEntry) {
-                    final m = mEntry.value is Map ? (mEntry.value as Map) : <String, dynamic>{};
-                    return [
-                      '${mEntry.key + 1}',
-                      m['jenis']?.toString() ?? '-',
-                      m['volume']?.toString() ?? '-',
-                      m['lokasiAwal']?.toString() ?? '-',
-                      m['lokasiTujuan']?.toString() ?? '-',
-                    ];
-                  }).toList()
-                : [
-                    ['1', 'Tidak ada penggunaan material pada pekerjaan ini', '-', '-', '-']
-                  ];
-
-            final alatRows = alats.isNotEmpty
-                ? alats.asMap().entries.map((aEntry) {
-                    final a = aEntry.value is Map ? (aEntry.value as Map) : <String, dynamic>{};
-                    return [
-                      '${aEntry.key + 1}',
-                      a['jenis']?.toString() ?? '-',
-                      a['cacahAktif']?.toString() ?? a['jumlah']?.toString() ?? '-',
-                      a['jumlah']?.toString() ?? '-',
-                      a['noRusak']?.toString().isNotEmpty == true
-                          ? a['noRusak'].toString()
-                          : (a['jenisRusak']?.toString().isNotEmpty == true ? '${aEntry.key + 1}' : '-'),
-                      a['jenisRusak']?.toString().isNotEmpty == true ? a['jenisRusak'].toString() : '-',
-                      a['kode']?.toString().isNotEmpty == true ? a['kode'].toString() : '-',
-                      a['rusak']?.toString().isNotEmpty == true ? a['rusak'].toString() : '-',
-                    ];
-                  }).toList()
-                : [
-                    ['1', 'Pekerjaan manual / tanpa peralatan mekanis', '-', '-', '-', '-', '-', '-']
-                  ];
-
-            final persRows = pers.isNotEmpty
-                ? pers.asMap().entries.map((prEntry) {
-                    final pr = prEntry.value is Map ? (prEntry.value as Map) : <String, dynamic>{};
-                    return [
-                      '${prEntry.key + 1}',
-                      pr['role']?.toString() ?? '-',
-                      '${pr['cacah'] ?? pr['count'] ?? '-'}',
-                      pr['lokasi']?.toString() ?? pLokasi,
-                    ];
-                  }).toList()
-                : [
-                    ['1', 'Personil proyek umum / terpadu', '-', pLokasi]
-                  ];
-
-            return pw.Container(
-              margin: const pw.EdgeInsets.only(bottom: 10),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                children: [
-                  // Partition Header
-                  pw.Container(
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE2E8F0)),
-                    child: pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Text(
-                          'ITEM #$pIdx: $pJenis',
-                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
-                        ),
-                        pw.Text(
-                          'Vol: $pVolume  |  Lokasi: $pLokasi',
-                          style: const pw.TextStyle(fontSize: 7.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  pw.SizedBox(height: 4),
-
-                  // A. PEKERJAAN
-                  _buildPdfDocSectionLabel('A.   PEKERJAAN'),
-                  pw.SizedBox(height: 2),
-                  _buildPdfDocTable(
-                    colWidths: const {
-                      0: pw.FixedColumnWidth(20),
-                      1: pw.FlexColumnWidth(4),
-                      2: pw.FlexColumnWidth(2),
-                      3: pw.FlexColumnWidth(2.5),
-                    },
-                    headers: ['No', 'JENIS PEKERJAAN', 'VOLUME', 'LOKASI'],
-                    rows: jobRows,
-                  ),
-                  pw.SizedBox(height: 6),
-
-                  // B. MATERIAL DIGUNAKAN
-                  _buildPdfDocSectionLabel('B.   MATERIAL DIGUNAKAN'),
-                  pw.SizedBox(height: 2),
-                  _buildPdfDocTable(
-                    colWidths: const {
-                      0: pw.FixedColumnWidth(20),
-                      1: pw.FlexColumnWidth(3),
-                      2: pw.FlexColumnWidth(2),
-                      3: pw.FlexColumnWidth(2),
-                      4: pw.FlexColumnWidth(2),
-                    },
-                    headers: ['No', 'Jenis', 'Cacah Volume', 'Lokasi Awal', 'Lokasi Tujuan'],
-                    rows: matRows,
-                  ),
-                  pw.SizedBox(height: 6),
-
-                  // C. JENIS PERALATAN
-                  _buildPdfDocSectionLabel('C.   JENIS PERALATAN YANG DIGUNAKAN'),
-                  pw.SizedBox(height: 2),
-                  _buildPdfDocTable(
-                    colWidths: const {
-                      0: pw.FixedColumnWidth(16),
-                      1: pw.FlexColumnWidth(2.6),
-                      2: pw.FlexColumnWidth(1.4),
-                      3: pw.FlexColumnWidth(1.2),
-                      4: pw.FixedColumnWidth(16),
-                      5: pw.FlexColumnWidth(1.8),
-                      6: pw.FlexColumnWidth(1.2),
-                      7: pw.FlexColumnWidth(1.4),
-                    },
-                    headers: ['No', 'Jenis Peralatan', 'Cacah aktif', 'Jumlah', 'No', 'Jenis', 'Kode', 'Rusak'],
-                    rows: alatRows,
-                  ),
-                  pw.SizedBox(height: 6),
-
-                  // D. PERSONAL PROYEK
-                  _buildPdfDocSectionLabel('D.   PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR'),
-                  pw.SizedBox(height: 2),
-                  _buildPdfDocTable(
-                    colWidths: const {
-                      0: pw.FixedColumnWidth(20),
-                      1: pw.FlexColumnWidth(4),
-                      2: pw.FlexColumnWidth(2),
-                      3: pw.FlexColumnWidth(2.5),
-                    },
-                    headers: ['No', 'Personil proyek', 'Cacah', 'Lokasi'],
-                    rows: persRows,
-                  ),
-                ],
-              ),
-            );
-          }),
+          // RINCIAN SETIAP ITEM PEKERJAAN (FLOW PAGINATION PER SECTION)
+          ...detailPekerjaanWidgets,
 
           // E. CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN
           pw.SizedBox(height: 4),
-          _buildPdfDocSectionLabel('E.   CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN'),
-          pw.SizedBox(height: 3),
-          _buildPdfDocTable(
+          ..._buildFlowTableSection(
+            label: 'E.   CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN',
+            labelSpacing: 3,
             colWidths: const {
               0: pw.FixedColumnWidth(20),
               1: pw.FlexColumnWidth(1.8),
@@ -784,15 +763,21 @@ class PdfReportService {
               5: pw.FlexColumnWidth(2.0),
               6: pw.FlexColumnWidth(2.2),
             },
-            headers: ['No', 'Cuaca', 'Jenis Kejadian', 'Jam', 'Lokasi', 'Tanggung Jwb Kontraktor\n(Ya / Tidak)', 'Akibat'],
+            headers: const [
+              'No',
+              'Cuaca',
+              'Jenis Kejadian',
+              'Jam',
+              'Lokasi',
+              'Tanggung Jwb Kontraktor\n(Ya / Tidak)',
+              'Akibat',
+            ],
             rows: allCuacaRows,
           ),
           pw.SizedBox(height: 10),
 
-          // F. INSTRUKSI DAN SARAN-SARAN (DENGAN TTD RESMI KONSULTAN SUPERVISI)
-          _buildPdfDocSectionLabel('F.   INSTRUKSI DAN SARAN-SARAN'),
-          pw.SizedBox(height: 3),
-          _buildPdfDocTableSectionF(
+          // F. INSTRUKSI DAN SARAN-SARAN (UTUH BESERTA TTD KONSULTAN SUPERVISI)
+          ..._buildPdfDocSectionFWidgets(
             konsultan: konsultan,
             instruksi: instruksiKonsultan,
             resolvedSigners: resolvedSigners,
@@ -801,15 +786,15 @@ class PdfReportService {
 
           // FIELD TAMBAHAN / CATATAN KHUSUS (Jika Ada)
           if (customFields.isNotEmpty) ...[
-            _buildPdfDocSectionLabel('G.   FIELD TAMBAHAN / CATATAN KHUSUS'),
-            pw.SizedBox(height: 3),
-            _buildPdfDocTable(
+            ..._buildFlowTableSection(
+              label: 'G.   FIELD TAMBAHAN / CATATAN KHUSUS',
+              labelSpacing: 3,
               colWidths: const {
                 0: pw.FixedColumnWidth(20),
                 1: pw.FlexColumnWidth(3),
                 2: pw.FlexColumnWidth(7),
               },
-              headers: ['No', 'Nama Field', 'Keterangan / Uraian'],
+              headers: const ['No', 'Nama Field', 'Keterangan / Uraian'],
               rows: customFields.asMap().entries.map((e) => [
                 '${e.key + 1}',
                 e.value['nama']?.toString() ?? '',
@@ -821,6 +806,7 @@ class PdfReportService {
 
           // DOKUMENTASI FOTO LAPANGAN
           if (resolvedPhotos.isNotEmpty) ...[
+            pw.NewPage(freeSpace: 145),
             _buildPdfDocSectionLabel(customFields.isNotEmpty ? 'H.   DOKUMENTASI FOTO LAPANGAN' : 'G.   DOKUMENTASI FOTO LAPANGAN'),
             pw.SizedBox(height: 4),
             pw.Wrap(
@@ -903,56 +889,46 @@ class PdfReportService {
       }).toList();
 
       pdf.addPage(
-        pw.Page(
+        pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          build: (context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                      decoration: pw.TextDecoration.underline,
-                    ),
-                  ),
+          maxPages: 100,
+          footer: (context) => _buildBukuHarianFooter(
+            'REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN',
+            context,
+          ),
+          build: (context) => [
+            pw.Center(
+              child: pw.Text(
+                'REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 12,
+                  decoration: pw.TextDecoration.underline,
                 ),
-                pw.SizedBox(height: 10),
-                _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
-                _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
-                _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
-                pw.SizedBox(height: 8),
-                _buildPdfDocTable(
-                  colWidths: const {
-                    0: pw.FixedColumnWidth(18),
-                    1: pw.FlexColumnWidth(2.3),
-                    2: pw.FlexColumnWidth(1.8),
-                    3: pw.FlexColumnWidth(1.6),
-                    4: pw.FlexColumnWidth(1.6),
-                    5: pw.FlexColumnWidth(1.9),
-                    6: pw.FlexColumnWidth(1.9),
-                    7: pw.FlexColumnWidth(1.8),
-                    8: pw.FlexColumnWidth(1.8),
-                  },
-                  headers: headers,
-                  rows: tableRows,
-                ),
-                pw.Spacer(),
-                pw.Divider(thickness: 0.6, color: PdfColors.black),
-                pw.SizedBox(height: 2),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('REKAPITULASI WAKTU TEMPUH DT & SUHU DI LAPANGAN', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                    pw.Text('Halaman $suhuLapPage dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                  ],
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            pw.SizedBox(height: 10),
+            _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
+            _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
+            _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
+            pw.SizedBox(height: 8),
+            _buildPdfDocTable(
+              colWidths: const {
+                0: pw.FixedColumnWidth(18),
+                1: pw.FlexColumnWidth(2.3),
+                2: pw.FlexColumnWidth(1.8),
+                3: pw.FlexColumnWidth(1.6),
+                4: pw.FlexColumnWidth(1.6),
+                5: pw.FlexColumnWidth(1.9),
+                6: pw.FlexColumnWidth(1.9),
+                7: pw.FlexColumnWidth(1.8),
+                8: pw.FlexColumnWidth(1.8),
+              },
+              headers: headers,
+              rows: tableRows,
+            ),
+          ],
         ),
       );
     }
@@ -978,52 +954,42 @@ class PdfReportService {
       }).toList();
 
       pdf.addPage(
-        pw.Page(
+        pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          build: (context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                      decoration: pw.TextDecoration.underline,
-                    ),
-                  ),
+          maxPages: 100,
+          footer: (context) => _buildBukuHarianFooter(
+            'REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP',
+            context,
+          ),
+          build: (context) => [
+            pw.Center(
+              child: pw.Text(
+                'REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 12,
+                  decoration: pw.TextDecoration.underline,
                 ),
-                pw.SizedBox(height: 10),
-                _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
-                _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
-                _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
-                pw.SizedBox(height: 8),
-                _buildPdfDocTable(
-                  colWidths: const {
-                    0: pw.FixedColumnWidth(20),
-                    1: pw.FlexColumnWidth(2.8),
-                    2: pw.FlexColumnWidth(2.2),
-                    3: pw.FlexColumnWidth(2.0),
-                    4: pw.FlexColumnWidth(2.2),
-                  },
-                  headers: headers,
-                  rows: tableRows,
-                ),
-                pw.Spacer(),
-                pw.Divider(thickness: 0.6, color: PdfColors.black),
-                pw.SizedBox(height: 2),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('REKAPITULASI WAKTU TEMPUH DT & SUHU DI AMP', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                    pw.Text('Halaman $suhuAmpPage dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                  ],
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            pw.SizedBox(height: 10),
+            _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
+            _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
+            _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
+            pw.SizedBox(height: 8),
+            _buildPdfDocTable(
+              colWidths: const {
+                0: pw.FixedColumnWidth(20),
+                1: pw.FlexColumnWidth(2.8),
+                2: pw.FlexColumnWidth(2.2),
+                3: pw.FlexColumnWidth(2.0),
+                4: pw.FlexColumnWidth(2.2),
+              },
+              headers: headers,
+              rows: tableRows,
+            ),
+          ],
         ),
       );
     }
@@ -1047,51 +1013,41 @@ class PdfReportService {
       }).toList();
 
       pdf.addPage(
-        pw.Page(
+        pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          build: (context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'REKAPITULASI TONASE ASPAL',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                      decoration: pw.TextDecoration.underline,
-                    ),
-                  ),
+          maxPages: 100,
+          footer: (context) => _buildBukuHarianFooter(
+            'REKAPITULASI TONASE ASPAL',
+            context,
+          ),
+          build: (context) => [
+            pw.Center(
+              child: pw.Text(
+                'REKAPITULASI TONASE ASPAL',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 12,
+                  decoration: pw.TextDecoration.underline,
                 ),
-                pw.SizedBox(height: 10),
-                _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
-                _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
-                _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
-                pw.SizedBox(height: 8),
-                _buildPdfDocTable(
-                  colWidths: const {
-                    0: pw.FixedColumnWidth(24),
-                    1: pw.FlexColumnWidth(3.5),
-                    2: pw.FlexColumnWidth(2.5),
-                    3: pw.FlexColumnWidth(2.5),
-                  },
-                  headers: headers,
-                  rows: tableRows,
-                ),
-                pw.Spacer(),
-                pw.Divider(thickness: 0.6, color: PdfColors.black),
-                pw.SizedBox(height: 2),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('REKAPITULASI TONASE ASPAL', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                    pw.Text('Halaman $tonasePage dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                  ],
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            pw.SizedBox(height: 10),
+            _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
+            _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
+            _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
+            pw.SizedBox(height: 8),
+            _buildPdfDocTable(
+              colWidths: const {
+                0: pw.FixedColumnWidth(24),
+                1: pw.FlexColumnWidth(3.5),
+                2: pw.FlexColumnWidth(2.5),
+                3: pw.FlexColumnWidth(2.5),
+              },
+              headers: headers,
+              rows: tableRows,
+            ),
+          ],
         ),
       );
     }
@@ -1177,64 +1133,54 @@ class PdfReportService {
       }).toList();
 
       pdf.addPage(
-        pw.Page(
+        pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
           margin: const pw.EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          build: (context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'DATA PERJALANAN DUMP TRUCK (DT)',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                      decoration: pw.TextDecoration.underline,
-                    ),
-                  ),
+          maxPages: 100,
+          footer: (context) => _buildBukuHarianFooter(
+            'DATA PERJALANAN DUMP TRUCK',
+            context,
+          ),
+          build: (context) => [
+            pw.Center(
+              child: pw.Text(
+                'DATA PERJALANAN DUMP TRUCK (DT)',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 12,
+                  decoration: pw.TextDecoration.underline,
                 ),
-                pw.SizedBox(height: 6),
-                _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan', fontSize: 7.5),
-                _buildDocMetaRow('KONTRAKTOR', ':  $kontraktor', fontSize: 7.5),
-                pw.SizedBox(height: 6),
-                _buildPdfDocTable(
-                  colWidths: const {
-                    0: pw.FixedColumnWidth(16),
-                    1: pw.FixedColumnWidth(24),
-                    2: pw.FixedColumnWidth(30),
-                    3: pw.FixedColumnWidth(24),
-                    4: pw.FlexColumnWidth(1.2),
-                    5: pw.FlexColumnWidth(1.0),
-                    6: pw.FlexColumnWidth(1.2),
-                    7: pw.FlexColumnWidth(1.0),
-                    8: pw.FlexColumnWidth(1.2),
-                    9: pw.FlexColumnWidth(1.2),
-                    10: pw.FlexColumnWidth(1.0),
-                    11: pw.FlexColumnWidth(1.0),
-                    12: pw.FlexColumnWidth(1.2),
-                    13: pw.FlexColumnWidth(1.2),
-                    14: pw.FlexColumnWidth(1.2),
-                    15: pw.FlexColumnWidth(1.0),
-                  },
-                  headers: headers,
-                  rows: tableRows,
-                  headerFontSize: 6.0,
-                  cellFontSize: 6.0,
-                ),
-                pw.Spacer(),
-                pw.Divider(thickness: 0.6, color: PdfColors.black),
-                pw.SizedBox(height: 2),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('DATA PERJALANAN DUMP TRUCK', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                    pw.Text('Halaman $perjalananDtPage dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                  ],
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            pw.SizedBox(height: 6),
+            _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan', fontSize: 7.5),
+            _buildDocMetaRow('KONTRAKTOR', ':  $kontraktor', fontSize: 7.5),
+            pw.SizedBox(height: 6),
+            _buildPdfDocTable(
+              colWidths: const {
+                0: pw.FixedColumnWidth(16),
+                1: pw.FixedColumnWidth(24),
+                2: pw.FixedColumnWidth(30),
+                3: pw.FixedColumnWidth(24),
+                4: pw.FlexColumnWidth(1.2),
+                5: pw.FlexColumnWidth(1.0),
+                6: pw.FlexColumnWidth(1.2),
+                7: pw.FlexColumnWidth(1.0),
+                8: pw.FlexColumnWidth(1.2),
+                9: pw.FlexColumnWidth(1.2),
+                10: pw.FlexColumnWidth(1.0),
+                11: pw.FlexColumnWidth(1.0),
+                12: pw.FlexColumnWidth(1.2),
+                13: pw.FlexColumnWidth(1.2),
+                14: pw.FlexColumnWidth(1.2),
+                15: pw.FlexColumnWidth(1.0),
+              },
+              headers: headers,
+              rows: tableRows,
+              headerFontSize: 6.0,
+              cellFontSize: 6.0,
+            ),
+          ],
         ),
       );
     }
@@ -1278,56 +1224,46 @@ class PdfReportService {
       }).toList();
 
       pdf.addPage(
-        pw.Page(
+        pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          build: (context) {
-            return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Center(
-                  child: pw.Text(
-                    'REKAPITULASI PENGECORAN BETON READY MIX',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 12,
-                      decoration: pw.TextDecoration.underline,
-                    ),
-                  ),
+          maxPages: 100,
+          footer: (context) => _buildBukuHarianFooter(
+            'REKAPITULASI PENGECORAN BETON READY MIX',
+            context,
+          ),
+          build: (context) => [
+            pw.Center(
+              child: pw.Text(
+                'REKAPITULASI PENGECORAN BETON READY MIX',
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 12,
+                  decoration: pw.TextDecoration.underline,
                 ),
-                pw.SizedBox(height: 10),
-                _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
-                _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
-                _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
-                pw.SizedBox(height: 8),
-                _buildPdfDocTable(
-                  colWidths: const {
-                    0: pw.FixedColumnWidth(16),
-                    1: pw.FlexColumnWidth(2.2),
-                    2: pw.FlexColumnWidth(2.4),
-                    3: pw.FlexColumnWidth(1.8),
-                    4: pw.FlexColumnWidth(1.8),
-                    5: pw.FlexColumnWidth(1.8),
-                    6: pw.FlexColumnWidth(1.8),
-                    7: pw.FlexColumnWidth(1.5),
-                    8: pw.FlexColumnWidth(1.5),
-                  },
-                  headers: headers,
-                  rows: tableRows,
-                ),
-                pw.Spacer(),
-                pw.Divider(thickness: 0.6, color: PdfColors.black),
-                pw.SizedBox(height: 2),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('REKAPITULASI PENGECORAN BETON READY MIX', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700)),
-                    pw.Text('Halaman $betonPage dari $totalPages', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColors.black)),
-                  ],
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            pw.SizedBox(height: 10),
+            _buildDocMetaRow('KEGIATAN', ':  $namaKegiatan'),
+            _buildDocMetaRow('PENYEDIA JASA', ':  $kontraktor'),
+            _buildDocMetaRow('KONSULTAN PENGAWAS', ':  ${konsultan.isNotEmpty ? konsultan : '-'}'),
+            pw.SizedBox(height: 8),
+            _buildPdfDocTable(
+              colWidths: const {
+                0: pw.FixedColumnWidth(16),
+                1: pw.FlexColumnWidth(2.2),
+                2: pw.FlexColumnWidth(2.4),
+                3: pw.FlexColumnWidth(1.8),
+                4: pw.FlexColumnWidth(1.8),
+                5: pw.FlexColumnWidth(1.8),
+                6: pw.FlexColumnWidth(1.8),
+                7: pw.FlexColumnWidth(1.5),
+                8: pw.FlexColumnWidth(1.5),
+              },
+              headers: headers,
+              rows: tableRows,
+            ),
+          ],
         ),
       );
     }
@@ -2599,6 +2535,255 @@ class PdfReportService {
     );
   }
 
+  static pw.Widget _buildBukuHarianFooter(String title, pw.Context context) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 6),
+      child: pw.Column(
+        children: [
+          pw.Divider(thickness: 0.6, color: PdfColors.black),
+          pw.SizedBox(height: 2),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                title,
+                style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700),
+              ),
+              pw.Text(
+                'Halaman ${context.pageNumber} dari ${context.pagesCount}',
+                style: pw.TextStyle(
+                  fontSize: 7.5,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.black,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static List<pw.Widget> _buildFlowTableSection({
+    required String label,
+    required Map<int, pw.TableColumnWidth> colWidths,
+    required List<String> headers,
+    required List<List<String>> rows,
+    double labelSpacing = 2,
+    double headerFontSize = 6.0,
+    double cellFontSize = 6.0,
+  }) {
+    // Tabel kecil (<= 4 baris) dijaga utuh bersama labelnya agar tidak terpotong.
+    // Tabel panjang (> 4 baris) mengalir lintas halaman dengan anti-orphan header
+    // dan header kolom otomatis berulang di setiap halaman baru.
+    if (rows.length <= 4) {
+      return [
+        pw.Inseparable(
+          canSpan: false,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              _buildPdfDocSectionLabel(label),
+              pw.SizedBox(height: labelSpacing),
+              _buildPdfDocTable(
+                colWidths: colWidths,
+                headers: headers,
+                rows: rows,
+                headerFontSize: headerFontSize,
+                cellFontSize: cellFontSize,
+              ),
+            ],
+          ),
+        ),
+      ];
+    }
+
+    return [
+      pw.NewPage(freeSpace: 55),
+      _buildPdfDocSectionLabel(label),
+      pw.SizedBox(height: labelSpacing),
+      _buildPdfDocTable(
+        colWidths: colWidths,
+        headers: headers,
+        rows: rows,
+        headerFontSize: headerFontSize,
+        cellFontSize: cellFontSize,
+        repeatHeader: true,
+      ),
+    ];
+  }
+
+  static List<pw.Widget> _buildPdfDocSectionFWidgets({
+    required String konsultan,
+    required String instruksi,
+    required List<Map<String, dynamic>> resolvedSigners,
+  }) {
+    final trimmedInstruksi = instruksi.trim();
+    final bool keepTogether =
+        trimmedInstruksi.length <= 1800 && resolvedSigners.length <= 8;
+
+    if (keepTogether) {
+      return [
+        pw.Inseparable(
+          canSpan: false,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              _buildPdfDocSectionLabel('F.   INSTRUKSI DAN SARAN-SARAN'),
+              pw.SizedBox(height: 3),
+              _buildPdfDocTableSectionF(
+                konsultan: konsultan,
+                instruksi: instruksi,
+                resolvedSigners: resolvedSigners,
+              ),
+            ],
+          ),
+        ),
+      ];
+    }
+
+    // Fallback aman untuk instruksi super panjang (> 1800 karakter):
+    // pecah teks per paragraf/potongan agar tabel tetap bisa berpindah halaman
+    // tanpa melampaui tinggi satu halaman A4.
+    final List<String> chunks = [];
+    final paragraphs = trimmedInstruksi.split(RegExp(r'\r?\n'));
+    for (final para in paragraphs) {
+      if (para.length <= 600) {
+        chunks.add(para);
+      } else {
+        for (int offset = 0; offset < para.length; offset += 600) {
+          final end = (offset + 600 < para.length) ? offset + 600 : para.length;
+          chunks.add(para.substring(offset, end));
+        }
+      }
+    }
+    if (chunks.isEmpty) chunks.add('-');
+
+    return [
+      pw.NewPage(freeSpace: 90),
+      _buildPdfDocSectionLabel('F.   INSTRUKSI DAN SARAN-SARAN'),
+      pw.SizedBox(height: 3),
+      pw.Table(
+        columnWidths: const {
+          0: pw.FlexColumnWidth(3.8),
+          1: pw.FlexColumnWidth(5.8),
+          2: pw.FlexColumnWidth(3.4),
+        },
+        border: pw.TableBorder.all(color: PdfColors.black, width: 0.8),
+        defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE2E8F0)),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(3),
+                child: pw.Text('', textAlign: pw.TextAlign.center),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(3),
+                child: pw.Text(
+                  'Uraian dan Saran - Saran',
+                  textAlign: pw.TextAlign.center,
+                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(3),
+                child: pw.Text(
+                  'ttd',
+                  textAlign: pw.TextAlign.center,
+                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5),
+                ),
+              ),
+            ],
+          ),
+          ...chunks.asMap().entries.map((entry) {
+            final isFirst = entry.key == 0;
+            final isLast = entry.key == chunks.length - 1;
+            return pw.TableRow(
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(5),
+                  child: isFirst
+                      ? pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text('Konsultan Supervisi', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5)),
+                            pw.SizedBox(height: 2),
+                            pw.Text(konsultan, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7)),
+                          ],
+                        )
+                      : pw.SizedBox.shrink(),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(5),
+                  child: pw.Text(
+                    entry.value.isNotEmpty ? entry.value : ' ',
+                    style: const pw.TextStyle(fontSize: 7.5),
+                  ),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(3),
+                  child: isLast
+                      ? _buildSectionFSignersColumn(resolvedSigners)
+                      : pw.SizedBox.shrink(),
+                ),
+              ],
+            );
+          }),
+        ],
+      ),
+    ];
+  }
+
+  static pw.Widget _buildSectionFSignersColumn(
+    List<Map<String, dynamic>> resolvedSigners,
+  ) {
+    return pw.Column(
+      children: resolvedSigners.asMap().entries.map((entry) {
+        final idx = entry.key;
+        final s = entry.value;
+        final nama = (s['nama'] ?? '').toString();
+        final jabatan = (s['jabatan'] ?? '').toString();
+        final bytes = s['bytes'] as Uint8List?;
+
+        return pw.Column(
+          children: [
+            if (idx > 0) ...[
+              pw.SizedBox(height: 3),
+              pw.Divider(thickness: 0.5, color: PdfColors.grey500),
+              pw.SizedBox(height: 2),
+            ],
+            if (bytes != null)
+              pw.Container(
+                height: 28,
+                child: pw.Image(pw.MemoryImage(bytes), fit: pw.BoxFit.contain),
+              )
+            else
+              pw.SizedBox(height: 20),
+            if (nama.isNotEmpty)
+              pw.Text(
+                nama,
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 7,
+                  decoration: pw.TextDecoration.underline,
+                ),
+              ),
+            if (jabatan.isNotEmpty)
+              pw.Text(
+                jabatan,
+                textAlign: pw.TextAlign.center,
+                style: const pw.TextStyle(fontSize: 6.5),
+              ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+
   static pw.Widget _buildPdfDocTable({
     required Map<int, pw.TableColumnWidth> colWidths,
     required List<String> headers,
@@ -2606,6 +2791,7 @@ class PdfReportService {
     double headerFontSize = 6.0,
     double cellFontSize = 6.0,
     pw.EdgeInsets cellPadding = const pw.EdgeInsets.symmetric(horizontal: 2.5, vertical: 2),
+    bool repeatHeader = true,
   }) {
     return pw.Table(
       columnWidths: colWidths,
@@ -2613,6 +2799,7 @@ class PdfReportService {
       defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
       children: [
         pw.TableRow(
+          repeat: repeatHeader,
           decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE2E8F0)),
           children: headers.asMap().entries.map((e) {
             return pw.Padding(
@@ -2666,6 +2853,7 @@ class PdfReportService {
       defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
       children: [
         pw.TableRow(
+          repeat: true,
           decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE2E8F0)),
           children: [
             pw.Padding(
@@ -2712,48 +2900,7 @@ class PdfReportService {
             ),
             pw.Padding(
               padding: const pw.EdgeInsets.all(3),
-              child: pw.Column(
-                children: resolvedSigners.asMap().entries.map((entry) {
-                  final idx = entry.key;
-                  final s = entry.value;
-                  final nama = (s['nama'] ?? '').toString();
-                  final jabatan = (s['jabatan'] ?? '').toString();
-                  final bytes = s['bytes'] as Uint8List?;
-
-                  return pw.Column(
-                    children: [
-                      if (idx > 0) ...[
-                        pw.SizedBox(height: 3),
-                        pw.Divider(thickness: 0.5, color: PdfColors.grey500),
-                        pw.SizedBox(height: 2),
-                      ],
-                      if (bytes != null)
-                        pw.Container(
-                          height: 28,
-                          child: pw.Image(pw.MemoryImage(bytes), fit: pw.BoxFit.contain),
-                        )
-                      else
-                        pw.SizedBox(height: 20),
-                      if (nama.isNotEmpty)
-                        pw.Text(
-                          nama,
-                          textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 7,
-                            decoration: pw.TextDecoration.underline,
-                          ),
-                        ),
-                      if (jabatan.isNotEmpty)
-                        pw.Text(
-                          jabatan,
-                          textAlign: pw.TextAlign.center,
-                          style: const pw.TextStyle(fontSize: 6.5),
-                        ),
-                    ],
-                  );
-                }).toList(),
-              ),
+              child: _buildSectionFSignersColumn(resolvedSigners),
             ),
           ],
         ),

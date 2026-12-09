@@ -10,6 +10,7 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/theme/app_colors.dart';
 import 'package:tata_saka_app/screens/buat_laporan_screen.dart';
+import 'package:tata_saka_app/utils/daily_report_personil_helper.dart';
 import 'package:tata_saka_app/utils/plat_nomor_util.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:pdf/pdf.dart';
@@ -539,7 +540,6 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
   // MODAL DETAIL LAPORAN: SEMIRIP MUNGKIN DENGAN LEMBAR DOKUMEN FISIK GAMBAR 2
   void _showDetailLaporanModal(Map<String, dynamic> report) {
-    final pekerjaanList = (report['pekerjaanList'] as List<dynamic>?) ?? [];
     final materialList = (report['materialList'] as List<dynamic>?) ?? [];
     final peralatanList = (report['peralatanList'] as List<dynamic>?) ?? [];
     final personilList = (report['personilList'] as List<dynamic>?) ?? [];
@@ -553,46 +553,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     final String kontraktor = report['kontraktor'] ?? _currentKegiatan?['kontraktor'] ?? 'CV. LANGGENG';
 
     // Build Normalized Pekerjaan List with their own Materials, Peralatans, and Personils
-    final List<Map<String, dynamic>> normalizedPekerjaanList = [];
-
-    if (pekerjaanList.isNotEmpty) {
-      for (int i = 0; i < pekerjaanList.length; i++) {
-        final rawItem = pekerjaanList[i];
-        if (rawItem is Map) {
-          final pMap = Map<String, dynamic>.from(rawItem);
-          final pIdx = i + 1;
-
-          // Extract nested materials or fallback to flat list matching pIdx
-          List<dynamic> mats = [];
-          if (pMap['materials'] is List) {
-            mats = List<dynamic>.from(pMap['materials'] as List);
-          } else {
-            mats = materialList.where((m) => m is Map && (m['pekerjaanIdx'] == pIdx || (i == 0 && m['pekerjaanIdx'] == null))).toList();
-          }
-
-          // Extract nested peralatans or fallback to flat list matching pIdx
-          List<dynamic> alats = [];
-          if (pMap['peralatans'] is List) {
-            alats = List<dynamic>.from(pMap['peralatans'] as List);
-          } else {
-            alats = peralatanList.where((a) => a is Map && (a['pekerjaanIdx'] == pIdx || (i == 0 && a['pekerjaanIdx'] == null))).toList();
-          }
-
-          // Extract nested personils or fallback to flat list matching pIdx
-          List<dynamic> pers = [];
-          if (pMap['personils'] is List) {
-            pers = List<dynamic>.from(pMap['personils'] as List);
-          } else {
-            pers = personilList.where((pr) => pr is Map && (pr['pekerjaanIdx'] == pIdx || (i == 0 && pr['pekerjaanIdx'] == null))).toList();
-          }
-
-          pMap['materials'] = mats;
-          pMap['peralatans'] = alats;
-          pMap['personils'] = pers;
-          normalizedPekerjaanList.add(pMap);
-        }
-      }
-    }
+    final List<Map<String, dynamic>> normalizedPekerjaanList =
+        DailyReportPersonilHelper.normalizePekerjaanList(report: report);
 
     if (normalizedPekerjaanList.isEmpty) {
       normalizedPekerjaanList.add({
@@ -911,7 +873,6 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
 
                           final mats = (p['materials'] as List<dynamic>?) ?? [];
                           final alats = (p['peralatans'] as List<dynamic>?) ?? [];
-                          final pers = (p['personils'] as List<dynamic>?) ?? [];
 
                           final List<List<String>> jobRows = [
                             [
@@ -957,19 +918,8 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                                   ['1', 'Pekerjaan manual / tanpa peralatan mekanis', '-', '-', '-', '-', '-', '-']
                                 ];
 
-                          final List<List<String>> persRows = pers.isNotEmpty
-                              ? pers.asMap().entries.map((prEntry) {
-                                  final pr = prEntry.value is Map ? (prEntry.value as Map) : <String, dynamic>{};
-                                  return [
-                                    '${prEntry.key + 1}',
-                                    pr['role']?.toString() ?? '-',
-                                    '${pr['cacah'] ?? pr['count'] ?? '-'}',
-                                    pr['lokasi']?.toString() ?? pLokasi,
-                                  ];
-                                }).toList()
-                              : [
-                                  ['1', 'Personil proyek umum / terpadu', '-', pLokasi]
-                                ];
+                          final List<List<String>> persRows =
+                              DailyReportPersonilHelper.buildDetailRowsForPekerjaan(p);
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 12),
@@ -1409,48 +1359,12 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     }
 
     // 4. D. PERSONAL PROYEK PENGAWAS DAN KONTRAKTOR
-    final List<List<String>> allPersRows = [];
-    final Map<String, int> roleMap = {};
-    final Map<String, String> roleLokMap = {};
-
-    for (final p in normalizedPekerjaanList) {
-      final pers = (p is Map ? p['personils'] : null) as List<dynamic>? ?? [];
-      final pLok = (p is Map ? p['lokasi'] : null)?.toString() ?? defaultLokasi;
-      for (final pr in pers) {
-        if (pr is Map) {
-          final role = (pr['role'] ?? '-').toString().trim();
-          final cnt = int.tryParse(pr['cacah']?.toString() ?? pr['count']?.toString() ?? '') ?? 1;
-          roleMap[role] = (roleMap[role] ?? 0) + cnt;
-          roleLokMap[role] = (pr['lokasi'] ?? pLok).toString();
-        }
-      }
-    }
-
-    if (roleMap.isNotEmpty) {
-      int pCount = 1;
-      roleMap.forEach((role, count) {
-        allPersRows.add([
-          '$pCount',
-          role,
-          '$count',
-          roleLokMap[role] ?? defaultLokasi,
-        ]);
-        pCount++;
-      });
-    } else {
-      final defaultRoles = [
-        'Pengawas DPU',
-        'Konsultan Pengawas',
-        'Pelaksana',
-        'Logistik',
-        'Kepala Tukang',
-        'Tukang',
-        'Pekerja',
-      ];
-      for (int i = 0; i < defaultRoles.length; i++) {
-        allPersRows.add(['${i + 1}', defaultRoles[i], '-', defaultLokasi]);
-      }
-    }
+    final List<List<String>> allPersRows = DailyReportPersonilHelper.buildRecapRows(
+      normalizedPekerjaanList: normalizedPekerjaanList
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList(),
+    );
 
     // 5. E. CUACA/BENCANA/KEJADIAN PENGHAMBAT PEKERJAAN
     final List<List<String>> allCuacaRows = cuacaKejadianList.isNotEmpty
