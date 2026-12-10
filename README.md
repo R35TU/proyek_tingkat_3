@@ -82,3 +82,9 @@ Disusun oleh **Kelompok Tumbas Maem** (Telkom University):
 | `103122400014` | Aradea Satria Permana |
 | `103122400022` | Muhammad Restu Aditya |
 | `103122400032` | Jati Christanov Dite |
+
+## Informasi Repositori
+
+- Branch utama: `main`.
+- Branch pengembangan: `putra`.
+- Web (PWA) disajikan melalui Firebase Hosting.
