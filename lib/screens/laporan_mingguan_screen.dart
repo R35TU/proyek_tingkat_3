@@ -1421,18 +1421,20 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
 
                       final List<Widget> actionButtons = item.hasSavedReport
                           ? [
-                              WebActionButton(
-                                label: 'Edit',
-                                icon: Icons.edit_outlined,
-                                variant: WebButtonVariant.secondary,
-                                size: WebButtonSize.card,
-                                onPressed: () => _openFormForWeek(
-                                  item,
-                                  contract,
-                                  kegMap,
-                                  allWeeks,
+                              // Dinas bersifat pemantau: tanpa tombol Edit.
+                              if (!_isDinasViewer())
+                                WebActionButton(
+                                  label: 'Edit',
+                                  icon: Icons.edit_outlined,
+                                  variant: WebButtonVariant.secondary,
+                                  size: WebButtonSize.card,
+                                  onPressed: () => _openFormForWeek(
+                                    item,
+                                    contract,
+                                    kegMap,
+                                    allWeeks,
+                                  ),
                                 ),
-                              ),
                               WebActionButton(
                                 label: 'Buka Laporan',
                                 icon: Icons.open_in_new_rounded,
@@ -1548,28 +1550,31 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              OutlinedButton(
-                                onPressed: () => _openFormForWeek(
-                                    item, contract, kegMap, allWeeks),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                      color: colorScheme.primary),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
+                              // Dinas bersifat pemantau: tanpa tombol Edit.
+                              if (!_isDinasViewer())
+                                OutlinedButton(
+                                  onPressed: () => _openFormForWeek(
+                                      item, contract, kegMap, allWeeks),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                        color: colorScheme.primary),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  'Edit',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
+                                  child: Text(
+                                    'Edit',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
                                   ),
                                 ),
-                              ),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
