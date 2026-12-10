@@ -29,6 +29,7 @@ class _FaqItem {
 class _RoleContent {
   final String key;
   final String tabLabel;
+  final String badgeLabel;
   final IconData icon;
   final String title;
   final String subtitle;
@@ -37,12 +38,25 @@ class _RoleContent {
   const _RoleContent(
     this.key,
     this.tabLabel,
+    this.badgeLabel,
     this.icon,
     this.title,
     this.subtitle,
     this.sections,
     this.faqs,
   );
+}
+
+/// Palet aksen adaptif (Light & Dark) untuk satu peran.
+class _RolePalette {
+  final Color primary;
+  final Color container;
+  final Color onPrimary;
+  const _RolePalette({
+    required this.primary,
+    required this.container,
+    required this.onPrimary,
+  });
 }
 
 /// Halaman Panduan & FAQ — konten disusun dari Manual Book SAKA-REP terbaru
@@ -53,14 +67,22 @@ class _RoleContent {
 /// hanya menampilkan panduan peran tersebut tanpa tab. Jika `null` atau peran
 /// tak dikenal (mis. dari Landing Page `/panduan-umum`), halaman menampilkan
 /// 4 tab peran.
-class PanduanFaqScreen extends StatelessWidget {
+class PanduanFaqScreen extends StatefulWidget {
   const PanduanFaqScreen({super.key, this.role});
 
   /// 'konsultan' | 'kontraktor' | 'dinas' | 'admin'; null/lainnya → 4 tab.
   final String? role;
 
+  @override
+  State<PanduanFaqScreen> createState() => _PanduanFaqScreenState();
+}
+
+class _PanduanFaqScreenState extends State<PanduanFaqScreen>
+    with SingleTickerProviderStateMixin {
+  TabController? _tabController;
+
   bool get _isSingleRole {
-    final r = role?.toLowerCase();
+    final r = widget.role?.toLowerCase();
     return r == 'konsultan' ||
         r == 'kontraktor' ||
         r == 'dinas' ||
@@ -69,8 +91,77 @@ class PanduanFaqScreen extends StatelessWidget {
 
   _RoleContent? get _singleRoleContent {
     if (!_isSingleRole) return null;
-    final r = role!.toLowerCase();
+    final r = widget.role!.toLowerCase();
     return _roleContents.firstWhere((c) => c.key == r);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTabController();
+  }
+
+  @override
+  void didUpdateWidget(covariant PanduanFaqScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.role != widget.role) {
+      _syncTabController();
+    }
+  }
+
+  void _syncTabController() {
+    if (_isSingleRole) {
+      _tabController?.removeListener(_handleTabChanged);
+      _tabController?.dispose();
+      _tabController = null;
+    } else if (_tabController == null) {
+      _tabController = TabController(
+        length: _roleContents.length,
+        vsync: this,
+      )..addListener(_handleTabChanged);
+    }
+  }
+
+  void _handleTabChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_handleTabChanged);
+    _tabController?.dispose();
+    super.dispose();
+  }
+
+  _RolePalette _paletteFor(BuildContext context, String roleKey) {
+    final semantic = context.semantic;
+    switch (roleKey) {
+      case 'kontraktor':
+        return _RolePalette(
+          primary: semantic.warning,
+          container: semantic.warningContainer,
+          onPrimary: semantic.onWarning,
+        );
+      case 'dinas':
+        return _RolePalette(
+          primary: semantic.success,
+          container: semantic.successContainer,
+          onPrimary: semantic.onSuccess,
+        );
+      case 'admin':
+        return _RolePalette(
+          primary: semantic.info,
+          container: semantic.infoContainer,
+          onPrimary: semantic.onInfo,
+        );
+      case 'konsultan':
+      default:
+        return _RolePalette(
+          primary: semantic.accent,
+          container: semantic.accentContainer,
+          onPrimary: semantic.onAccent,
+        );
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -148,7 +239,7 @@ class PanduanFaqScreen extends StatelessWidget {
         isSub: true,
       ),
       _GuideStep(
-        'BANTUAN: Panduan & FAQ, serta tombol Keluar / Logout di bagian bawah.',
+        'BANTUAN: Panduan & FAQ, serta tombol Keluar Akun di bagian bawah.',
         isSub: true,
       ),
     ]),
@@ -187,7 +278,7 @@ class PanduanFaqScreen extends StatelessWidget {
         'diperlukan), dan Administrasi.',
         isSub: true,
       ),
-      _GuideStep('Klik Simpan untuk menyimpan kontrak.'),
+      _GuideStep('Klik Simpan Kontrak untuk menyimpan kontrak baru.'),
       _GuideStep(
         'Mengedit atau Menghapus Kontrak: klik ikon titik tiga (⋮) atau tekan '
         'lama kartu kontrak pada Daftar Kontrak (atau ikon ⋮ di pojok kanan '
@@ -401,7 +492,7 @@ class PanduanFaqScreen extends StatelessWidget {
         'format JPG/PNG, maks. 2MB).',
       ),
       _GuideStep(
-        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        'Keluar Akun (Logout): klik Keluar Akun di bagian bawah sidebar kiri '
         '(atau menu Keluar di halaman Akun), lalu konfirmasi Keluar.',
       ),
     ]),
@@ -467,7 +558,7 @@ class PanduanFaqScreen extends StatelessWidget {
         isSub: true,
       ),
       _GuideStep(
-        'BANTUAN: Panduan & FAQ, serta tombol Keluar / Logout di bagian bawah.',
+        'BANTUAN: Panduan & FAQ, serta tombol Keluar Akun di bagian bawah.',
         isSub: true,
       ),
     ]),
@@ -482,7 +573,7 @@ class PanduanFaqScreen extends StatelessWidget {
         'dari satu kegiatan, lalu klik kartu kegiatan untuk membuka halaman '
         'Detail Kegiatan.',
       ),
-      _GuideStep('B. Meninjau Detail Kegiatan, RKK & Addendum (View Only)',
+      _GuideStep('B. Meninjau Detail Kegiatan & Folder Administrasi (View Only)',
           isHeading: true),
       _GuideStep(
         'Informasi Umum & Struktur Organisasi: tinjau data lokasi, sumber '
@@ -490,21 +581,11 @@ class PanduanFaqScreen extends StatelessWidget {
         '(Direktur, Pelaksana Lapangan, Ahli/Petugas K3), dan Progres Fisik.',
       ),
       _GuideStep(
-        'Tabel Rincian Kuantitas Kontrak (RAB / Addendum aktif): ringkasan '
+        'Tabel Rincian Kuantitas Kontrak (RAB / Addendum aktif): tampil '
+        'langsung pada halaman Detail Kegiatan dalam mode lihat (ringkasan '
         'divisi, item pekerjaan, satuan, harga satuan, volume, total harga, '
-        'dan bobot.',
-      ),
-      _GuideStep(
-        'Lihat Rincian Pekerjaan (RKK): klik tombol ini untuk meninjau daftar '
-        'divisi, item pekerjaan, volume, harga satuan, total harga, serta '
-        'bobot kontrak dalam mode read-only.',
-      ),
-      _GuideStep(
-        'Lihat Addendum & Tambah Kurang: klik tombol ini (tersedia apabila '
-        'kegiatan telah memiliki RKK/Addendum) untuk meninjau kontrak awal '
-        '(baseline) dan daftar Addendum (CCO). Klik Buka Lembar Tambah Kurang '
-        'untuk melihat tabel perbandingan dan klik Export PDF untuk '
-        'mengunduhnya.',
+        'dan bobot). Pengelolaan halaman RKK dan Addendum (CCO) dibatasi '
+        'khusus untuk Konsultan Pengawas.',
       ),
       _GuideStep(
         'Folder Administrasi: menampilkan folder dokumen administrasi kegiatan '
@@ -544,7 +625,7 @@ class PanduanFaqScreen extends StatelessWidget {
       ),
       _GuideStep('Edit Profil: memperbarui Nama Lengkap dan foto profil.'),
       _GuideStep(
-        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        'Keluar Akun (Logout): klik Keluar Akun di bagian bawah sidebar kiri '
         '(atau menu Keluar di halaman Akun), lalu klik Keluar pada jendela '
         'Konfirmasi Keluar.',
       ),
@@ -609,7 +690,7 @@ class PanduanFaqScreen extends StatelessWidget {
         isSub: true,
       ),
       _GuideStep(
-        'BANTUAN: Panduan & FAQ, serta Keluar / Logout di bagian bawah '
+        'BANTUAN: Panduan & FAQ, serta tombol Keluar Akun di bagian bawah '
         '(di mobile tersedia Bottom Navigation Bar: Dashboard, Kontrak, '
         'Laporan, Timeline, Akun).',
         isSub: true,
@@ -638,7 +719,8 @@ class PanduanFaqScreen extends StatelessWidget {
         'hapus).',
         isSub: true,
       ),
-      _GuideStep('B. Melihat Detail Kegiatan, RKK & Addendum', isHeading: true),
+      _GuideStep('B. Melihat Detail Kegiatan & Dokumen (Hanya Lihat)',
+          isHeading: true),
       _GuideStep(
         'Pada Tab Umum halaman Detail Kontrak, klik salah satu item kegiatan '
         'untuk masuk ke Detail Kegiatan.',
@@ -646,23 +728,20 @@ class PanduanFaqScreen extends StatelessWidget {
       _GuideStep('Anda dapat meninjau:'),
       _GuideStep(
         'Informasi umum, struktur organisasi kegiatan & penyedia jasa, progres '
-        'fisik, serta tabel Rincian Kuantitas Kontrak (RAB).',
-        isSub: true,
-      ),
-      _GuideStep(
-        'Lihat Rincian Pekerjaan (RKK): melihat seluruh divisi dan item '
-        'pekerjaan dalam mode read-only.',
-        isSub: true,
-      ),
-      _GuideStep(
-        'Lihat Addendum & Tambah Kurang: meninjau riwayat addendum, membuka '
-        'Lembar Perhitungan Tambah Kurang, dan klik Export PDF.',
+        'fisik, serta Tabel Rincian Kuantitas Kontrak (RAB) langsung pada '
+        'halaman Detail Kegiatan dalam mode read-only.',
         isSub: true,
       ),
       _GuideStep(
         'Folder Administrasi: membuka dan meninjau dokumen administrasi '
         'kegiatan secara read-only (tanpa tombol buat folder, unggah, atau '
         'hapus).',
+        isSub: true,
+      ),
+      _GuideStep(
+        'Catatan batasan akses: halaman penambahan/pengubahan kontrak serta '
+        'pengelolaan halaman RKK dan Addendum (CCO) dibatasi khusus untuk '
+        'Konsultan Pengawas.',
         isSub: true,
       ),
     ]),
@@ -741,7 +820,7 @@ class PanduanFaqScreen extends StatelessWidget {
       ),
       _GuideStep('Edit Profil: perbarui Nama Lengkap dan foto profil.'),
       _GuideStep(
-        'Keluar / Logout: klik Keluar / Logout di bagian bawah sidebar kiri '
+        'Keluar Akun (Logout): klik Keluar Akun di bagian bawah sidebar kiri '
         '(atau menu Keluar di halaman Akun), lalu klik Keluar pada konfirmasi '
         'keluar.',
       ),
@@ -877,8 +956,8 @@ class PanduanFaqScreen extends StatelessWidget {
   // DATA FAQ
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// FAQ umum — tampil di semua peran.
-  static const List<_FaqItem> _faqUmum = [
+  /// FAQ umum untuk pengguna aplikasi proyek (Konsultan, Kontraktor, Dinas).
+  static const List<_FaqItem> _faqUmumPengguna = [
     _FaqItem(
       'Akun saya tidak bisa login, apa yang harus dilakukan?',
       'Periksa kembali penulisan Username atau Email dan Password Anda '
@@ -904,8 +983,31 @@ class PanduanFaqScreen extends StatelessWidget {
     ),
     _FaqItem(
       'Kontak Bantuan & Layanan Teknis',
-      'Email: support@tatasaka.com\n'
-      'Telepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+      'Email: tatasaka.consultant@gmail.com\n'
+      'Telepon/WA: +62 813-2744-2266 (Hari Kerja 08:00 - 17:00 WIB)',
+    ),
+  ];
+
+  /// FAQ umum khusus peran Admin (tanpa menu Akun & Pengaturan / sidebar proyek).
+  static const List<_FaqItem> _faqUmumAdmin = [
+    _FaqItem(
+      'Akun Admin tidak bisa login, apa yang harus dilakukan?',
+      'Periksa kembali penulisan Username atau Email dan Password Admin Anda '
+      '(gunakan ikon mata untuk mengecek kata sandi). Sistem mengenali peran '
+      'Admin secara otomatis dan mengarahkan langsung ke Dashboard Admin. Jika '
+      'masih terkendala, hubungi layanan teknis.',
+    ),
+    _FaqItem(
+      'Apakah SAKA-REP tersedia untuk perangkat Android?',
+      'Ya. Klik tombol Download Aplikasi pada halaman utama (Landing Page) '
+      'untuk mengunduh berkas SAKA-REP.apk. Jika perangkat Android meminta '
+      'izin pemasangan dari sumber luar, izinkan instalasi pada pengaturan '
+      'perangkat lalu selesaikan pemasangan.',
+    ),
+    _FaqItem(
+      'Kontak Bantuan & Layanan Teknis',
+      'Email: tatasaka.consultant@gmail.com\n'
+      'Telepon/WA: +62 813-2744-2266 (Hari Kerja 08:00 - 17:00 WIB)',
     ),
   ];
 
@@ -966,18 +1068,20 @@ class PanduanFaqScreen extends StatelessWidget {
       'tersebut.',
     ),
     _FaqItem(
-      'Mengapa saya tidak dapat membuat laporan atau mengedit RKK/Addendum?',
-      'Peran Kontraktor dirancang untuk memantau kegiatan pelaksanaan yang '
-      'ditugaskan dalam mode lihat (read-only), meliputi Detail Kegiatan, '
-      'RKK (RAB/BoQ), Addendum & Tambah Kurang (dapat diekspor PDF), Folder '
-      'Administrasi, serta Timeline & Histori. Pembuatan dan pengeditan '
-      'laporan proyek dilakukan oleh Konsultan Pengawas.',
+      'Mengapa saya tidak dapat mengakses menu Kontrak, Pelaporan, RKK, atau Addendum?',
+      'Sesuai batasan hak akses peran Kontraktor, akun Kontraktor hanya '
+      'memiliki akses pemantauan pada kegiatan yang ditugaskan (Dashboard, '
+      'Kegiatan Saya, Detail Kegiatan beserta tabel ringkasan RAB dan Folder '
+      'Administrasi read-only, serta Timeline & Histori). Pengelolaan kontrak, '
+      'halaman RKK & Addendum (CCO), serta pelaporan proyek dilakukan oleh '
+      'Konsultan Pengawas.',
     ),
     _FaqItem(
-      'Bagaimana cara mengunduh Lembar Perhitungan Tambah Kurang (Addendum CCO)?',
+      'Di mana saya bisa melihat daftar item pekerjaan dan bobot kegiatan saya?',
       'Buka menu Kegiatan Saya (atau klik Lihat Detail Kegiatan > dari '
-      'Dashboard) > pilih kegiatan > klik Lihat Addendum & Tambah Kurang > '
-      'Buka Lembar Tambah Kurang > klik Export PDF.',
+      'Dashboard) > pilih kegiatan > gulir ke bagian Tabel Rincian Kuantitas '
+      'Kontrak (RAB) untuk meninjau divisi, item pekerjaan, satuan, harga '
+      'satuan, volume, total harga, dan bobot dalam mode lihat (read-only).',
     ),
     _FaqItem(
       'Mengapa folder arsip laporan harian/mingguan tidak tampil di Folder Administrasi?',
@@ -996,12 +1100,13 @@ class PanduanFaqScreen extends StatelessWidget {
       'Hubungi Konsultan Pengawas jika kontrak instansi Anda belum tertaut.',
     ),
     _FaqItem(
-      'Mengapa tidak ada tombol Buat Laporan, Edit, atau Tanda Tangan di akun Dinas?',
-      'Peran Dinas (Owner Dinas) bersifat pemantau (view-only). Anda dapat '
-      'meninjau kontrak, kegiatan, RKK (RAB/BoQ), Addendum, folder '
-      'administrasi, Timeline & Histori, serta melihat dan mengekspor PDF '
-      'Laporan Harian, Mingguan, dan Bulanan, sedangkan pembuatan, pengeditan, '
-      'dan tanda tangan laporan dilakukan oleh Konsultan.',
+      'Mengapa tidak ada tombol Buat Laporan, Edit, Tanda Tangan, atau akses halaman RKK & Addendum?',
+      'Peran Dinas (Owner Dinas) bersifat pemantau (read-only). Anda dapat '
+      'meninjau kontrak, Detail Kegiatan beserta tabel ringkasan RAB, Folder '
+      'Administrasi, Timeline & Histori, serta melihat dan mengekspor PDF '
+      'Laporan Harian, Mingguan, dan Bulanan. Penambahan/pengubahan kontrak, '
+      'pengelolaan halaman RKK & Addendum (CCO), serta pembuatan, pengeditan, '
+      'dan tanda tangan laporan dilakukan oleh Konsultan Pengawas.',
     ),
     _FaqItem(
       'Bagaimana cara mengunduh Laporan Harian, Mingguan, atau Bulanan dalam format PDF?',
@@ -1025,8 +1130,9 @@ class PanduanFaqScreen extends StatelessWidget {
     _FaqItem(
       'Apakah Admin dapat mengubah Username, Email, atau Password akun pengguna?',
       'Username dan Email tidak dapat diubah setelah akun dibuat. Password '
-      'juga tidak diubah dari halaman Admin — pengguna mengubah kata sandinya '
-      'sendiri melalui menu Keamanan & Sandi di akun masing-masing.',
+      'akun pengguna juga tidak diubah dari halaman Admin — masing-masing '
+      'pengguna (Konsultan, Kontraktor, dan Dinas) mengubah kata sandinya '
+      'sendiri melalui menu Akun & Pengaturan > Keamanan & Sandi.',
     ),
     _FaqItem(
       'Apa yang terjadi jika kolom Email Login dikosongkan saat menambah akun?',
@@ -1041,6 +1147,13 @@ class PanduanFaqScreen extends StatelessWidget {
       'dapat dihapus manual melalui Firebase Console > Authentication bila '
       'diperlukan.',
     ),
+    _FaqItem(
+      'Mengapa Admin tidak memiliki menu Dashboard proyek, Kontrak, atau Pengaturan Akun?',
+      'Sesuai batasan hak akses sistem, peran Admin dikhususkan untuk '
+      'manajemen akun pengguna pada halaman Dashboard Admin (/admin) sehingga '
+      'tidak mengakses halaman operasional proyek maupun menu Akun & '
+      'Pengaturan.',
+    ),
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1050,46 +1163,50 @@ class PanduanFaqScreen extends StatelessWidget {
     _RoleContent(
       'konsultan',
       'Konsultan',
+      'Akses Penuh',
       Icons.engineering_rounded,
       'Panduan Konsultan',
       'CV. Tata Saka Consultant — Konsultan Pengawas & Perencana. Kelola '
           'kontrak, kegiatan, RKK (RAB/BoQ) & addendum, susun laporan '
           'harian/mingguan/bulanan, serta pantau kronologi proyek.',
       _konsultanGuide,
-      [..._faqKonsultan, ..._faqUmum],
+      [..._faqKonsultan, ..._faqUmumPengguna],
     ),
     _RoleContent(
       'kontraktor',
       'Kontraktor',
+      'Mode Lihat',
       Icons.construction_rounded,
       'Panduan Kontraktor',
       'Penyedia Jasa / Kontraktor Pelaksana. Pantau kegiatan yang ditugaskan, '
-          'tinjau RKK (RAB/BoQ), Addendum (CCO) & dokumen administrasi '
+          'tinjau rincian RAB pada Detail Kegiatan & dokumen administrasi '
           '(mode lihat), serta kronologi proyek.',
       _kontraktorGuide,
-      [..._faqKontraktor, ..._faqUmum],
+      [..._faqKontraktor, ..._faqUmumPengguna],
     ),
     _RoleContent(
       'dinas',
       'Dinas',
+      'Pemantau & PDF',
       Icons.account_balance_rounded,
       'Panduan Dinas',
-      'Pengawas Pemilik Pekerjaan (Owner Dinas). Pantau kontrak, kegiatan, '
-          'RKK & addendum, serta tinjau dan ekspor PDF laporan harian, '
-          'mingguan, dan bulanan instansi Anda (mode lihat).',
+      'Pengawas Pemilik Pekerjaan (Owner Dinas). Pantau kontrak, kegiatan & '
+          'dokumen (mode lihat), serta tinjau dan ekspor PDF laporan harian, '
+          'mingguan, dan bulanan instansi Anda.',
       _dinasGuide,
-      [..._faqDinas, ..._faqUmum],
+      [..._faqDinas, ..._faqUmumPengguna],
     ),
     _RoleContent(
       'admin',
       'Admin',
+      'Manajemen Akun',
       Icons.admin_panel_settings_rounded,
       'Panduan Admin',
       'Manajemen Akun. Kelola seluruh akun pengguna Konsultan, Kontraktor, '
           'dan Dinas di Firebase Authentication & Firestore: tambah, edit, '
           'nonaktifkan, atau hapus akun.',
       _adminGuide,
-      [..._faqAdmin, ..._faqUmum],
+      [..._faqAdmin, ..._faqUmumAdmin],
     ),
   ];
 
@@ -1101,66 +1218,68 @@ class PanduanFaqScreen extends StatelessWidget {
     // Mode single-role (dari sidebar/header sesuai peran login): tanpa tab.
     final single = _singleRoleContent;
     if (single != null) {
+      final palette = _paletteFor(context, single.key);
       return Scaffold(
         backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: _buildAppBar(context),
+        appBar: _buildAppBar(context, accentColor: palette.primary),
         body: _buildRoleTab(
           context,
-          icon: single.icon,
-          title: single.title,
-          subtitle: single.subtitle,
-          sections: single.sections,
-          faqs: single.faqs,
+          content: single,
+          palette: palette,
         ),
       );
     }
 
     // Mode default (halaman umum dari Landing Page): 4 tab peran.
-    return DefaultTabController(
-      length: _roleContents.length,
-      child: Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: _buildAppBar(
-          context,
-          bottom: TabBar(
-            labelColor: colorScheme.primary,
-            unselectedLabelColor: semantic.textSecondary,
-            indicatorColor: colorScheme.primary,
-            dividerColor: colorScheme.outline,
-            indicatorWeight: 2.5,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
-            labelStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-            unselectedLabelStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-            tabs: [
-              for (final c in _roleContents) Tab(text: c.tabLabel),
-            ],
+    final controller = _tabController!;
+    final activeRole = _roleContents[controller.index.clamp(0, _roleContents.length - 1)];
+    final activePalette = _paletteFor(context, activeRole.key);
+
+    return Scaffold(
+      backgroundColor: colorScheme.surfaceContainerLowest,
+      appBar: _buildAppBar(
+        context,
+        accentColor: activePalette.primary,
+        bottom: TabBar(
+          controller: controller,
+          labelColor: activePalette.primary,
+          unselectedLabelColor: semantic.textSecondary,
+          indicatorColor: activePalette.primary,
+          dividerColor: colorScheme.outline,
+          indicatorWeight: 3,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
           ),
-        ),
-        body: TabBarView(
-          children: [
-            for (final c in _roleContents)
-              _buildRoleTab(
-                context,
-                icon: c.icon,
-                title: c.title,
-                subtitle: c.subtitle,
-                sections: c.sections,
-                faqs: c.faqs,
-              ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+          tabs: [
+            for (final c in _roleContents) Tab(text: c.tabLabel),
           ],
         ),
+      ),
+      body: TabBarView(
+        controller: controller,
+        children: [
+          for (final c in _roleContents)
+            _buildRoleTab(
+              context,
+              content: c,
+              palette: _paletteFor(context, c.key),
+            ),
+        ],
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context,
-      {PreferredSizeWidget? bottom}) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context, {
+    required Color accentColor,
+    PreferredSizeWidget? bottom,
+  }) {
     final colorScheme = context.colorScheme;
 
     return AppBar(
@@ -1198,8 +1317,19 @@ class PanduanFaqScreen extends StatelessWidget {
       centerTitle: true,
       bottom: bottom ??
           PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Divider(height: 1, color: colorScheme.outline),
+            preferredSize: const Size.fromHeight(2),
+            child: Container(
+              height: 2,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    accentColor.withValues(alpha: 0.15),
+                    accentColor.withValues(alpha: 0.75),
+                    accentColor.withValues(alpha: 0.15),
+                  ],
+                ),
+              ),
+            ),
           ),
     );
   }
@@ -1210,94 +1340,225 @@ class PanduanFaqScreen extends StatelessWidget {
 
   Widget _buildRoleTab(
     BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required List<_GuideSection> sections,
-    required List<_FaqItem> faqs,
+    required _RoleContent content,
+    required _RolePalette palette,
   }) {
-    final colorScheme = context.colorScheme;
-    final semantic = context.semantic;
+    final isWide = MediaQuery.sizeOf(context).width >= 760;
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: isWide ? 28 : 16,
+        vertical: 18,
+      ),
       children: [
-        // ─── Kartu intro peran ───
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colorScheme.outline),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: semantic.accentContainer,
-                  borderRadius: BorderRadius.circular(12),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 920),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ─── Kartu hero intro peran ───
+                _buildHeroCard(context, content: content, palette: palette),
+
+                const SizedBox(height: 20),
+                _buildSectionLabel(
+                  context,
+                  'LANGKAH PENGGUNAAN',
+                  icon: Icons.format_list_numbered_rounded,
+                  countLabel: '${content.sections.length} Bagian',
+                  palette: palette,
                 ),
-                child: Icon(icon, color: semantic.accent, size: 26),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: semantic.textSecondary,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
+                for (int i = 0; i < content.sections.length; i++) ...[
+                  _buildGuideCard(
+                    context,
+                    i + 1,
+                    content.sections[i],
+                    palette: palette,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                const SizedBox(height: 12),
+                _buildSectionLabel(
+                  context,
+                  'PERTANYAAN YANG SERING DIAJUKAN (FAQ)',
+                  icon: Icons.quiz_outlined,
+                  countLabel: '${content.faqs.length} Topik',
+                  palette: palette,
                 ),
-              ),
-            ],
+                _buildFaqCard(context, content.faqs, palette: palette),
+
+                const SizedBox(height: 28),
+              ],
+            ),
           ),
         ),
-
-        const SizedBox(height: 16),
-        _buildSectionLabel(context, 'LANGKAH PENGGUNAAN'),
-        for (int i = 0; i < sections.length; i++) ...[
-          _buildGuideCard(context, i + 1, sections[i]),
-          const SizedBox(height: 12),
-        ],
-
-        const SizedBox(height: 8),
-        _buildSectionLabel(context, 'PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
-        _buildFaqCard(context, faqs),
-
-        const SizedBox(height: 24),
       ],
     );
   }
 
-  Widget _buildSectionLabel(BuildContext context, String text) {
+  Widget _buildHeroCard(
+    BuildContext context, {
+    required _RoleContent content,
+    required _RolePalette palette,
+  }) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            palette.container.withValues(alpha: isDark ? 0.65 : 0.95),
+            colorScheme.surface,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: palette.primary.withValues(alpha: isDark ? 0.45 : 0.28),
+          width: 1.2,
+        ),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: palette.primary.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: palette.primary,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.primary.withValues(alpha: isDark ? 0.35 : 0.28),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(content.icon, color: palette.onPrimary, size: 26),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      content.title,
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.container,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: palette.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Text(
+                        content.badgeLabel,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: palette.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  content.subtitle,
+                  style: TextStyle(
+                    fontSize: 12.8,
+                    color: semantic.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionLabel(
+    BuildContext context,
+    String text, {
+    required IconData icon,
+    required String countLabel,
+    required _RolePalette palette,
+  }) {
+    final colorScheme = context.colorScheme;
     final semantic = context.semantic;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 10, top: 4),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1,
-          color: semantic.textSecondary,
-        ),
+      padding: const EdgeInsets.only(left: 2, right: 2, bottom: 10, top: 4),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: palette.container,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 15, color: palette.primary),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: semantic.surfaceVariant,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: colorScheme.outline),
+            ),
+            child: Text(
+              countLabel,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: semantic.textSecondary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1305,16 +1566,26 @@ class PanduanFaqScreen extends StatelessWidget {
   Widget _buildGuideCard(
     BuildContext context,
     int number,
-    _GuideSection section,
-  ) {
+    _GuideSection section, {
+    required _RolePalette palette,
+  }) {
     final colorScheme = context.colorScheme;
-    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.035),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1323,28 +1594,28 @@ class PanduanFaqScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 28,
-                height: 28,
+                width: 30,
+                height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: semantic.accentContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  color: palette.primary,
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(
                   '$number',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: semantic.accent,
+                    color: palette.onPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 11),
               Expanded(
                 child: Text(
                   section.title,
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 14.8,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onSurface,
                   ),
@@ -1353,29 +1624,51 @@ class PanduanFaqScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          ..._buildSteps(context, section.steps),
+          Divider(
+            height: 1,
+            color: colorScheme.outline.withValues(alpha: 0.65),
+          ),
+          const SizedBox(height: 6),
+          ..._buildSteps(context, section.steps, palette: palette),
         ],
       ),
     );
   }
 
-  List<Widget> _buildSteps(BuildContext context, List<_GuideStep> steps) {
+  List<Widget> _buildSteps(
+    BuildContext context,
+    List<_GuideStep> steps, {
+    required _RolePalette palette,
+  }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final widgets = <Widget>[];
     int no = 0;
     for (final step in steps) {
       if (step.isHeading) {
         no = 0;
         widgets.add(
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 4),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 12, bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: palette.container.withValues(alpha: isDark ? 0.38 : 0.6),
+              borderRadius: const BorderRadius.horizontal(
+                right: Radius.circular(8),
+                left: Radius.circular(4),
+              ),
+              border: Border(
+                left: BorderSide(color: palette.primary, width: 3.5),
+              ),
+            ),
             child: Text(
               step.text,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
+                color: palette.primary,
               ),
             ),
           ),
@@ -1383,7 +1676,7 @@ class PanduanFaqScreen extends StatelessWidget {
       } else if (step.isSub) {
         widgets.add(
           Padding(
-            padding: const EdgeInsets.only(left: 30, top: 3),
+            padding: const EdgeInsets.only(left: 32, top: 4),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1392,9 +1685,9 @@ class PanduanFaqScreen extends StatelessWidget {
                   child: Text(
                     '•',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: semantic.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: palette.primary,
                     ),
                   ),
                 ),
@@ -1417,25 +1710,28 @@ class PanduanFaqScreen extends StatelessWidget {
         no++;
         widgets.add(
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: 7),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 20,
-                  height: 20,
+                  width: 22,
+                  height: 22,
                   margin: const EdgeInsets.only(top: 1),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: semantic.surfaceVariant,
+                    color: palette.container,
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: palette.primary.withValues(alpha: 0.28),
+                    ),
                   ),
                   child: Text(
                     '$no',
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w800,
+                      color: palette.primary,
                     ),
                   ),
                 ),
@@ -1459,52 +1755,111 @@ class PanduanFaqScreen extends StatelessWidget {
     return widgets;
   }
 
-  Widget _buildFaqCard(BuildContext context, List<_FaqItem> faqs) {
+  Widget _buildFaqCard(
+    BuildContext context,
+    List<_FaqItem> faqs, {
+    required _RolePalette palette,
+  }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final isDark = context.isDarkMode;
 
-    return Material(
-      color: colorScheme.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outline),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: colorScheme.outline.withValues(alpha: 0.5),
-        ),
-        child: Column(
-          children: [
-            for (final faq in faqs)
-              ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                iconColor: colorScheme.primary,
-                collapsedIconColor: semantic.textSecondary,
-                title: Text(
-                  faq.question,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+        border: Border.all(color: colorScheme.outline),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.035),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
                 ),
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
+              ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: colorScheme.outline.withValues(alpha: 0.45),
+          ),
+          child: Column(
+            children: [
+              for (int i = 0; i < faqs.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    color: colorScheme.outline.withValues(alpha: 0.55),
+                  ),
+                ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 2,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  iconColor: palette.primary,
+                  collapsedIconColor: semantic.textSecondary,
+                  textColor: palette.primary,
+                  collapsedTextColor: colorScheme.onSurface,
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  leading: Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: palette.container,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: Text(
-                      faq.answer,
+                      'Q',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: semantic.textSecondary,
-                        height: 1.6,
+                        fontWeight: FontWeight.w800,
+                        color: palette.primary,
                       ),
                     ),
                   ),
-                ],
-              ),
-          ],
+                  title: Text(
+                    faqs[i].question,
+                    style: const TextStyle(
+                      fontSize: 13.2,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: palette.container.withValues(
+                          alpha: isDark ? 0.22 : 0.42,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border(
+                          left: BorderSide(
+                            color: palette.primary.withValues(alpha: 0.7),
+                            width: 3,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        faqs[i].answer,
+                        style: TextStyle(
+                          fontSize: 12.8,
+                          color: colorScheme.onSurface.withValues(alpha: 0.85),
+                          height: 1.6,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
