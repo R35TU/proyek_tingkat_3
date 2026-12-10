@@ -27,7 +27,9 @@ import 'package:tata_saka_app/screens/setting_screen.dart';
 import 'package:tata_saka_app/screens/splash_screen.dart';
 import 'package:tata_saka_app/screens/tambah_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/timeline_screen.dart';
+import 'package:tata_saka_app/utils/role_access.dart';
 import 'package:tata_saka_app/widgets/app_shell_layout.dart';
+import 'package:tata_saka_app/widgets/role_guard.dart';
 
 final List<String> _shellRouteHistory = <String>[];
 
@@ -232,6 +234,14 @@ GoRouter createAppRouter(
         return '/panduan';
       }
 
+      // Penjaga rute: URL yang tidak diizinkan untuk peran ini ditolak di sini,
+      // sebelum halaman dibuka. Berlaku juga untuk ketik URL manual, deep link,
+      // dan refresh browser. Admin & Konsultan tidak berubah.
+      if (!RoleAccess.canAccess(userProf.role, loc)) {
+        final fallback = RoleAccess.homeFor(userProf.role);
+        if (loc != fallback) return fallback;
+      }
+
       return null;
     },
     routes: [
@@ -267,7 +277,8 @@ GoRouter createAppRouter(
           recordShellRouteHistory(state.uri.toString());
           return AppShellLayout(
             routerState: state,
-            child: child,
+            // Lapisan kedua: halaman memeriksa ulang hak akses peran.
+            child: RoleGuard(child: child),
           );
         },
         routes: [
