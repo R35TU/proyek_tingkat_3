@@ -53,12 +53,6 @@ class _KeamananScreenState extends State<KeamananScreen> {
       return;
     }
 
-    final provider = context.read<UserProfileProvider>();
-    if (!provider.verifyCurrentPassword(currentPass)) {
-      _showErrorSnackBar('Password saat ini salah. Silakan periksa kembali.');
-      return;
-    }
-
     if (!_allRequirementsMet) {
       _showErrorSnackBar('Password baru belum memenuhi semua kriteria keamanan.');
       return;
@@ -74,8 +68,15 @@ class _KeamananScreenState extends State<KeamananScreen> {
       return;
     }
 
+    final provider = context.read<UserProfileProvider>();
     final success = await provider.changePassword(currentPass, newPass);
     if (!mounted) return;
+    if (!success) {
+      _showErrorSnackBar(
+        'Password gagal diubah. Password saat ini salah atau sesi login tidak aktif.',
+      );
+      return;
+    }
     if (success) {
       final semantic = context.semantic;
       _currentPasswordController.clear();

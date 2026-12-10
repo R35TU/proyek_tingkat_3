@@ -65,6 +65,13 @@ class LoginActivityItem {
 typedef AuthSessionResolver = Future<({bool enforceAuth, String? uid})>
     Function();
 
+/// Memverifikasi password pengguna tanpa membaca salinan lokal.
+typedef PasswordVerifier = Future<bool> Function(String password);
+
+/// Mengganti password pengguna (re-authentication + update di Firebase).
+typedef PasswordChanger = Future<void> Function(
+    String oldPassword, String newPassword);
+
 class UserProfileProvider with ChangeNotifier {
   static const String _prefProfileKey = 'user_profile_data';
   static const String _prefSettingsKey = 'app_settings_data';
@@ -83,13 +90,14 @@ class UserProfileProvider with ChangeNotifier {
   bool _isInitialized = false;
   bool _hasExplicitAuthMutation = false;
   final AuthSessionResolver _authSessionResolver;
+  final PasswordVerifier _passwordVerifier;
+  final PasswordChanger _passwordChanger;
   String _uid = '';
   String _namaLengkap = '';
   String _username = '';
   String _role = '';
   String _companyOrAgency = '';
   String? _profileImagePath;
-  String _currentPassword = '';
 
   // ─── 2. APP PREFERENCES ───
   String _themeMode = 'Terang'; // 'Terang', 'Gelap', 'Mengikuti Sistem'
@@ -124,7 +132,6 @@ class UserProfileProvider with ChangeNotifier {
     return _companyOrAgency;
   }
   String? get profileImagePath => _profileImagePath;
-  String get currentPassword => _currentPassword;
 
   /// Nama pelaku yang dicatat di timeline & histori. Bila profil belum
   /// termuat, pakai nama perusahaan agar jejak aksinya tetap jelas.
@@ -196,6 +203,17 @@ class UserProfileProvider with ChangeNotifier {
     return (enforceAuth: true, uid: user?.uid);
   }
 
+  /// Verifikasi password lewat Firebase Authentication (re-authentication).
+  static Future<bool> _defaultPasswordVerifier(String password) =>
+      AuthService.verifyPassword(password);
+
+  /// Ganti password lewat Firebase Authentication.
+  static Future<void> _defaultPasswordChanger(
+    String oldPassword,
+    String newPassword,
+  ) =>
+      AuthService.changePassword(oldPassword, newPassword);
+
   /// Membaca preferensi tema tersimpan dari SharedPreferences sebelum `runApp`
   /// agar tema langsung aktif sejak frame pertama tanpa kedipan warna.
   static Future<String?> loadSavedThemeMode() async {
@@ -218,9 +236,13 @@ class UserProfileProvider with ChangeNotifier {
 
   UserProfileProvider({
     @visibleForTesting AuthSessionResolver? authSessionResolver,
+    @visibleForTesting PasswordVerifier? passwordVerifier,
+    @visibleForTesting PasswordChanger? passwordChanger,
     String? initialThemeMode,
-  }) : _authSessionResolver =
-            authSessionResolver ?? _defaultAuthSessionResolver {
+  })  : _authSessionResolver =
+            authSessionResolver ?? _defaultAuthSessionResolver,
+        _passwordVerifier = passwordVerifier ?? _defaultPasswordVerifier,
+        _passwordChanger = passwordChanger ?? _defaultPasswordChanger {
     if (initialThemeMode != null && initialThemeMode.isNotEmpty) {
       _themeMode = initialThemeMode;
     }
@@ -255,7 +277,8 @@ class UserProfileProvider with ChangeNotifier {
             _companyOrAgency = p['companyOrAgency'] ?? _companyOrAgency;
           }
           _profileImagePath = p['profileImagePath'];
-          _currentPassword = p['currentPassword'] ?? _currentPassword;
+          // Password plaintext lama tidak pernah dibaca lagi. Bila masih ada
+          // di data tersimpan, migrasi penyimpanan lokal yang menghapusnya.
         } else if (!_hasExplicitAuthMutation) {
           await prefs.remove(_prefProfileKey);
         }
@@ -291,7 +314,6 @@ class UserProfileProvider with ChangeNotifier {
         'role': _role,
         'companyOrAgency': _companyOrAgency,
         'profileImagePath': _profileImagePath,
-        'currentPassword': _currentPassword,
       };
       await prefs.setString(_prefProfileKey, jsonEncode(profileMap));
 
@@ -346,7 +368,6 @@ class UserProfileProvider with ChangeNotifier {
       } else {
         _companyOrAgency = (doc['companyOrAgency'] ?? '').toString();
       }
-      _currentPassword = cleanPassword;
       _profileImagePath = null;
       notifyListeners();
       _saveToPreferences();
@@ -373,7 +394,6 @@ class UserProfileProvider with ChangeNotifier {
     _companyOrAgency = user.role.toLowerCase() == 'konsultan'
         ? 'CV. Tata Saka Consultant'
         : user.companyOrAgency;
-    _currentPassword = user.password;
     _profileImagePath = null;
 
     notifyListeners();
@@ -455,24 +475,38 @@ class UserProfileProvider with ChangeNotifier {
   }
 
   // ─── ACTIONS: KEAMANAN ───
-  bool verifyCurrentPassword(String input) {
-    return input.trim() == _currentPassword;
-  }
-
-  /// Ganti password: lewat Firebase Auth bila sesi aktif,
-  /// fallback ke penyimpanan lokal bila offline.
-  Future<bool> changePassword(String oldPassword, String newPassword) async {
-    if (!verifyCurrentPassword(oldPassword)) {
+  /// Verifikasi password saat ini lewat Firebase Authentication
+  /// (re-authentication). Tidak ada salinan password di perangkat.
+  ///
+  /// Mengembalikan `false` bila sesi tidak ada, password kosong, atau
+  /// re-authentication gagal — kegagalan tidak pernah dianggap berhasil.
+  Future<bool> verifyCurrentPassword(String input) async {
+    final password = input.trim();
+    if (password.isEmpty) return false;
+    try {
+      return await _passwordVerifier(password);
+    } catch (_) {
       return false;
     }
+  }
+
+  /// Ganti password lewat Firebase Authentication.
+  ///
+  /// Re-authentication dengan password lama terjadi di dalam Firebase; bila
+  /// gagal (password salah, sesi habis, offline) hasilnya `false` dan password
+  /// lama tetap berlaku. Tidak ada fallback ke penyimpanan lokal.
+  Future<bool> changePassword(String oldPassword, String newPassword) async {
+    if (oldPassword.trim().isEmpty || newPassword.trim().isEmpty) return false;
     try {
-      await AuthService.changePassword(oldPassword, newPassword);
-    } catch (_) {
-      // Offline / sesi Auth tidak ada → cukup simpan lokal.
+      await _passwordChanger(oldPassword, newPassword);
+    } catch (e) {
+      // Jangan cetak isi error: pesan SDK bisa memuat detail kredensial.
+      debugPrint(
+          '[UserProfileProvider] Ganti password gagal: ${e.runtimeType}');
+      return false;
     }
-    _currentPassword = newPassword;
     notifyListeners();
-    _saveToPreferences();
+    await _saveToPreferences();
     return true;
   }
 
@@ -488,7 +522,6 @@ class UserProfileProvider with ChangeNotifier {
     _namaLengkap = '';
     _companyOrAgency = '';
     _profileImagePath = null;
-    _currentPassword = '';
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_prefProfileKey);

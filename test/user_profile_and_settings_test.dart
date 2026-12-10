@@ -41,7 +41,8 @@ void main() {
       expect(provider.username, 'konsultan');
       expect(provider.role, 'Konsultan');
       expect(provider.profileImagePath, isNull);
-      expect(provider.verifyCurrentPassword('password123'), isTrue);
+      // Password tidak lagi disimpan lokal: tanpa sesi Firebase verifikasi gagal.
+      expect(await provider.verifyCurrentPassword('password123'), isFalse);
     });
 
     test('Updating namaLengkap works and preserves username & role', () async {
@@ -78,15 +79,35 @@ void main() {
       expect(provider.notifikasiLaporan, isFalse);
     });
 
-    test('Changing password validates old password and stores new password', () async {
-      final provider = UserProfileProvider()..loginAs(konsultanUser);
+    test('Changing password uses Firebase re-authentication and stores no password locally', () async {
+      String? seenOld;
+      String? seenNew;
+      final provider = UserProfileProvider(
+        passwordVerifier: (p) async => p == 'password123',
+        passwordChanger: (oldP, newP) async {
+          seenOld = oldP;
+          seenNew = newP;
+          if (oldP != 'password123') {
+            throw StateError('re-authentication gagal');
+          }
+        },
+      )..loginAs(konsultanUser);
+
       final failed = await provider.changePassword('wrongpass', 'NewPass123!');
       expect(failed, isFalse);
-      expect(provider.verifyCurrentPassword('password123'), isTrue);
+      expect(seenOld, 'wrongpass');
+      expect(await provider.verifyCurrentPassword('password123'), isTrue);
 
       final success = await provider.changePassword('password123', 'Secret2026#');
       expect(success, isTrue);
-      expect(provider.verifyCurrentPassword('Secret2026#'), isTrue);
+      expect(seenNew, 'Secret2026#');
+
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('user_profile_data') ?? '';
+      expect(raw.contains('currentPassword'), isFalse);
+      expect(raw.contains('Secret2026#'), isFalse);
+      // Field profil lain tetap tersimpan.
+      expect(raw.contains('konsultan'), isTrue);
     });
 
     test('Clearing cache resets cache size to 0 KB', () async {
@@ -333,7 +354,12 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final userProf = UserProfileProvider()..loginAs(konsultanUser);
+      final userProf = UserProfileProvider(
+        passwordVerifier: (p) async => p == 'password123',
+        passwordChanger: (oldP, newP) async {
+          if (oldP != 'password123') throw StateError('re-authentication gagal');
+        },
+      )..loginAs(konsultanUser);
       await tester.pumpWidget(buildTestApp(const KeamananScreen(), userProf: userProf));
       await tester.pumpAndSettle();
 
@@ -369,11 +395,58 @@ void main() {
       await tester.enterText(confirmPassField, 'SuperKuat2026!');
       await tester.pumpAndSettle();
 
+      // Tunggu SnackBar "Fitur ini belum tersedia." selesai agar SnackBar
+      // hasil ubah password tidak antre di belakangnya.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
       // Simpan password
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Simpan Password'),
+      );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Simpan Password'));
       await tester.pumpAndSettle();
 
-      expect(userProf.verifyCurrentPassword('SuperKuat2026!'), isTrue);
+      expect(find.text('Password berhasil diperbarui.'), findsOneWidget);
+    });
+
+    testWidgets('KeamananScreen menolak password salah lewat re-authentication gagal',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final userProf = UserProfileProvider(
+        passwordVerifier: (p) async => p == 'password123',
+        passwordChanger: (oldP, newP) async {
+          if (oldP != 'password123') throw StateError('re-authentication gagal');
+        },
+      )..loginAs(konsultanUser);
+      await tester.pumpWidget(buildTestApp(const KeamananScreen(), userProf: userProf));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Masukkan password saat ini'),
+        'salah-sekali',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Masukkan password baru'),
+        'SuperKuat2026!',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Masukkan kembali password baru'),
+        'SuperKuat2026!',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Simpan Password'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Password berhasil diperbarui.'), findsNothing);
+      expect(
+        find.textContaining('Password gagal diubah'),
+        findsOneWidget,
+      );
     });
   });
 }

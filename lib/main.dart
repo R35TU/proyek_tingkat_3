@@ -11,6 +11,8 @@ import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/services/local_storage_migration.dart';
+import 'package:tata_saka_app/widgets/app_update_banner.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 void main() async {
@@ -21,6 +23,11 @@ void main() async {
   );
 
   await initializeDateFormatting('id_ID', null);
+
+  // Periksa versi penyimpanan lokal. Tidak menghapus cache, tidak menyentuh
+  // sesi Firebase Auth, dan tidak berjalan ulang bila versi sudah terbaru.
+  await LocalStorageMigration().run();
+
   final savedThemeMode = await UserProfileProvider.loadSavedThemeMode();
 
   runApp(
@@ -76,7 +83,9 @@ class _TataSakaAppState extends State<TataSakaApp> {
           routerConfig: _router,
           builder: (context, child) => child == null
               ? const SizedBox.shrink()
-              : ResponsiveAppFrame(child: child),
+              : AppUpdateBanner(
+                  child: ResponsiveAppFrame(child: child),
+                ),
           themeMode: userProf.flutterThemeMode,
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,

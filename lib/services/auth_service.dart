@@ -223,7 +223,32 @@ class AuthService {
     await _db.collection('users').doc(uid).delete();
   }
 
+  /// Verifikasi password pengguna aktif dengan re-authentication Firebase.
+  ///
+  /// Ini satu-satunya cara aplikasi memeriksa password: tidak ada salinan
+  /// password di SharedPreferences. `false` berarti verifikasi gagal (password
+  /// salah, sesi tidak ada, atau jaringan bermasalah) — bukan berhasil.
+  static Future<bool> verifyPassword(String password) async {
+    if (password.isEmpty) return false;
+    final user = auth.currentUser;
+    if (user == null || user.email == null) return false;
+    try {
+      final cred = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(cred);
+      return true;
+    } catch (_) {
+      // Jangan cetak pesan error / kredensial ke log.
+      return false;
+    }
+  }
+
   /// Ganti password akun yang sedang login (perlu verifikasi password lama).
+  ///
+  /// Melempar error bila re-authentication atau pembaruan password gagal;
+  /// pemanggil harus memperlakukan error sebagai kegagalan, bukan sukses.
   static Future<void> changePassword(String oldPassword, String newPassword) async {
     final user = auth.currentUser;
     if (user == null || user.email == null) {

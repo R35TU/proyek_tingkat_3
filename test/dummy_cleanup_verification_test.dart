@@ -87,11 +87,14 @@ void main() {
         'PEMELIHARAAN BERKALA JL. MT HARYONO',
       );
 
+      // Cache Timeline lama di kunci bersama tidak punya pemilik, sehingga
+      // tidak boleh ditampilkan ke akun mana pun (migrasi memindahkannya ke
+      // kunci karantina, bukan menghapusnya).
       final timelineProv = TimelineProvider();
       await timelineProv.loadEvents();
       expect(
         timelineProv.allEvents.any((e) => e.contractId == 'kontrak_user_12345'),
-        isTrue,
+        isFalse,
       );
     });
 

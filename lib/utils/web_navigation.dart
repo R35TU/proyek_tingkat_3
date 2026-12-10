@@ -45,3 +45,10 @@ void disposePopState() {
     disposePopStateImpl();
   }
 }
+
+/// Muat ulang halaman web. Hanya dipanggil setelah pengguna setuju.
+void reloadWebPage() {
+  if (kIsWeb) {
+    reloadWebPageImpl();
+  }
+}

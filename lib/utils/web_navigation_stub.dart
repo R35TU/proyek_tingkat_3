@@ -10,3 +10,5 @@ String getInitialWebRouteImpl() => '/';
 void listenPopStateImpl(void Function(String route) callback) {}
 
 void disposePopStateImpl() {}
+
+void reloadWebPageImpl() {}

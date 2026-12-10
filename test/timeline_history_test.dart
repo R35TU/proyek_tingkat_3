@@ -225,7 +225,9 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      timelineProv = TimelineProvider();
+      // Cache Timeline kini per akun: beri UID agar mirror lokal dapat dibaca
+      // kembali oleh instance provider berikutnya.
+      timelineProv = TimelineProvider(uidProvider: () => 'uid-audit');
       await timelineProv.loadEvents();
       await _seedProjectAuditEvents(timelineProv);
       userProfileProv = UserProfileProvider();
@@ -243,7 +245,7 @@ void main() {
       }
 
       // Reload pada instance provider baru: histori tetap ada dan tidak hilang
-      final reloadedProv = TimelineProvider();
+      final reloadedProv = TimelineProvider(uidProvider: () => 'uid-audit');
       await reloadedProv.loadEvents();
       expect(reloadedProv.allEvents.length, 6);
       expect(
