@@ -21,11 +21,25 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # Nomor build deploy (monoton naik) dipakai dua tempat:
+      # 1. dibenamkan ke aplikasi lewat --dart-define=APP_BUILD
+      # 2. ditulis ke build/web/version.json sebagai pembanding versi
+      # Aplikasi hanya menampilkan tombol "Muat ulang" bila nomor di
+      # version.json lebih besar dari APP_BUILD miliknya.
       - name: Build web
         run: >
           flutter build web --release --no-tree-shake-icons
+          --build-number=${{ github.run_number }}
+          --dart-define=APP_BUILD=${{ github.run_number }}
           --dart-define=R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}
           --dart-define=R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      - name: Write version.json
+        run: |
+          mkdir -p build/web
+          printf '{"build": %s, "deployedAt": "%s"}\n' \
+            "${{ github.run_number }}" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build/web/version.json
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0

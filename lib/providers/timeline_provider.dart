@@ -13,17 +13,37 @@ import 'package:tata_saka_app/utils/contract_access.dart';
 typedef ActorNameLoader = Future<Map<String, String>> Function(List<String> uids);
 
 class TimelineProvider with ChangeNotifier {
+  /// Awalan kunci cache Timeline. Cache SELALU ditulis per akun
+  /// (`<awalan>_<uid>`), tidak pernah ke kunci bersama.
   static const String _storageKey = 'tata_saka_timeline_events_v1';
+
+  /// Kunci lama yang dipakai bersama semua akun. Provider TIDAK pernah
+  /// membacanya: isinya tidak menyimpan identitas pemilik, sehingga tidak
+  /// boleh ditampilkan ke akun mana pun. Migrasi penyimpanan lokal memindahkan
+  /// isinya ke kunci karantina sebagai cadangan.
+  static const String legacyGlobalStorageKey = _storageKey;
+
+  /// Kunci karantina untuk cache lama tanpa pemilik (hanya cadangan, tidak
+  /// ditampilkan). Harus sama dengan kunci di `LocalStorageMigration`.
+  static const String quarantinedLegacyStorageKey =
+      'saka_legacy_timeline_cache_unassigned';
+
+  /// Kunci cache Timeline milik satu akun.
+  static String cacheKeyForUid(String uid) => '${_storageKey}_$uid';
 
   /// Koleksi cloud: `timeline_events` (doc id = event id).
   /// Semua perangkat berbagi riwayat yang sama; SharedPreferences hanya
   /// fallback offline & mirror cadangan.
   static const String _cloudCollection = 'timeline_events';
 
+  final FirebaseFirestore? _injectedDb;
+  final String Function() _uidProvider;
+  final Stream<String?>? _injectedAuthUidStream;
+
   /// Firestore diakses lazy & aman (null saat Firebase belum init / test).
   FirebaseFirestore? get _db {
     try {
-      return FirebaseFirestore.instance;
+      return _injectedDb ?? FirebaseFirestore.instance;
     } catch (_) {
       return null;
     }
@@ -38,8 +58,15 @@ class TimelineProvider with ChangeNotifier {
 
   /// Future pemuatan yang sedang berjalan (dipakai `ensureLoaded`).
   Future<void>? _loadFuture;
-  StreamSubscription<User?>? _authSub;
+  StreamSubscription<String?>? _authSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _eventsSub;
+
+  /// UID pemilik langganan realtime yang sedang aktif. Snapshot yang datang
+  /// setelah akun berganti diabaikan agar data akun lama tidak masuk.
+  String _eventsSubUid = '';
+
+  /// UID pemilik data yang sedang ada di memori & di cache lokal.
+  String _cacheUid = '';
 
   /// UID yang timeline-nya sudah dimuat penuh pada sesi ini — mencegah
   /// pembacaan ulang seluruh koleksi `timeline_events`.
@@ -69,10 +96,18 @@ class TimelineProvider with ChangeNotifier {
   bool get hasMoreEvents => _hasMore;
   bool get isLoadingMoreEvents => _loadingMore;
 
+  static String _defaultUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   /// UID sesi Firebase Auth saat ini ('' bila belum login / belum init).
   String get _currentUid {
     try {
-      return FirebaseAuth.instance.currentUser?.uid ?? '';
+      return (_uidProvider() ).trim();
     } catch (_) {
       return '';
     }
@@ -84,26 +119,68 @@ class TimelineProvider with ChangeNotifier {
   TimelineProvider({
     bool seedDefaultIfEmpty = false,
     this.actorNameLoader,
-  }) {
+    @visibleForTesting FirebaseFirestore? db,
+    @visibleForTesting String Function()? uidProvider,
+    @visibleForTesting Stream<String?>? authUidStream,
+  })  : _injectedDb = db,
+        _uidProvider = uidProvider ?? _defaultUid,
+        _injectedAuthUidStream = authUidStream {
+    _cacheUid = _currentUid;
     _loadFuture = loadEvents(seedDefaultIfEmpty: seedDefaultIfEmpty);
     // Muat ulang & berlangganan realtime begitu sesi login Firebase Auth
     // tersedia (sebelum login, rules menolak baca → timeline hanya terisi lokal).
     try {
-      _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
-        if (user != null) {
-          // Tunggu pembacaan awal selesai agar tidak berjalan bersamaan.
-          if (_loadInFlight) await ensureLoaded();
-          _loadFuture = loadEvents();
-          _listenCloud();
-        } else {
-          // Logout → sesi berikutnya boleh memuat ulang timeline-nya sendiri.
-          _loadedUid = null;
-          _pageCursor = null;
-          _hasMore = true;
-        }
-      });
+      final stream = _injectedAuthUidStream ??
+          FirebaseAuth.instance.authStateChanges().map((u) => u?.uid);
+      _authSub = stream.listen(_handleAuthUidChanged);
     } catch (_) {
       // Firebase belum init (test) → abaikan.
+    }
+  }
+
+  /// Reaksi terhadap login, logout, dan pergantian akun.
+  ///
+  /// Data akun sebelumnya dibuang dari memori dan dari langganan realtime
+  /// sebelum akun baru dibaca, sehingga timeline satu akun tidak pernah tampil
+  /// di akun lain — termasuk saat perangkat sedang offline.
+  Future<void> _handleAuthUidChanged(String? rawUid) async {
+    final uid = (rawUid ?? '').trim();
+    final previous = _cacheUid;
+
+    if (uid.isEmpty) {
+      // Logout → kosongkan timeline akun sebelumnya; cache lokalnya tetap utuh
+      // di SharedPreferences untuk dipakai saat akun itu login kembali.
+      _dropInMemoryTimeline();
+      return;
+    }
+
+    if (previous.isNotEmpty && previous != uid) {
+      _dropInMemoryTimeline(clearActorNames: true);
+      if (!_disposed) notifyListeners();
+    }
+    _cacheUid = uid;
+
+    // Tunggu pembacaan awal selesai agar tidak berjalan bersamaan.
+    if (_loadInFlight) await ensureLoaded();
+    _loadFuture = loadEvents();
+    _listenCloud();
+  }
+
+  /// Bersihkan data timeline yang sedang dipegang memori, termasuk langganan
+  /// realtime ke koleksi cloud (agar snapshot akun lama tidak masuk).
+  void _dropInMemoryTimeline({bool clearActorNames = true}) {
+    _eventsSub?.cancel();
+    _eventsSub = null;
+    _eventsSubUid = '';
+    _loadedUid = null;
+    _cacheUid = '';
+    _pageCursor = null;
+    _hasMore = true;
+    _events = [];
+    _isLoading = false;
+    if (clearActorNames) {
+      _actorNamesByUid.clear();
+      _actorUidLookupDone.clear();
     }
   }
 
@@ -114,6 +191,7 @@ class TimelineProvider with ChangeNotifier {
     if (_eventsSub != null) return;
     final db = _db;
     if (db == null) return;
+    _eventsSubUid = _currentUid;
     try {
       _eventsSub = db
           .collection(_cloudCollection)
@@ -123,6 +201,7 @@ class TimelineProvider with ChangeNotifier {
           .listen(_onCloudSnapshot, onError: (e) {
         debugPrint('[TimelineProvider] Snapshot error: $e');
         _eventsSub = null;
+        _eventsSubUid = '';
       });
     } catch (e) {
       debugPrint('[TimelineProvider] Gagal berlangganan timeline: $e');
@@ -132,6 +211,8 @@ class TimelineProvider with ChangeNotifier {
   /// Gabungkan event dari cloud dengan yang sudah ada di memori (event lokal
   /// yang belum sempat terkirim tidak ikut terhapus).
   void _onCloudSnapshot(QuerySnapshot<Map<String, dynamic>> snap) {
+    // Langganan milik akun sebelumnya → abaikan, jangan campur dua akun.
+    if (_eventsSubUid != _currentUid) return;
     if (snap.docs.isEmpty) return;
     final merged = <String, TimelineEventModel>{
       for (final e in _events) e.id: e,
@@ -176,6 +257,15 @@ class TimelineProvider with ChangeNotifier {
       await ensureLoaded();
       return;
     }
+    // Pemilik data berubah (login pertama / pergantian akun) → jangan bawa
+    // event akun lain ke sesi ini, baik dari memori maupun dari cache lokal.
+    if (_cacheUid != uid) {
+      _events = [];
+      _loadedUid = null;
+      _pageCursor = null;
+      _hasMore = true;
+      _cacheUid = uid;
+    }
     // Sesi ini sudah dimuat penuh → cukup pastikan listener realtime hidup.
     if (uid.isNotEmpty && _loadedUid == uid) {
       if (_eventsSub == null) _listenCloud();
@@ -193,6 +283,8 @@ class TimelineProvider with ChangeNotifier {
             .orderBy('timestamp', descending: true)
             .limit(_pageSize)
             .get();
+        // Sesi berubah selama pembacaan → hasil ini bukan milik akun aktif.
+        if (_currentUid != uid) return;
         if (snap.docs.isNotEmpty) {
           var cloudEvents = snap.docs.map((d) {
             final data = Map<String, dynamic>.from(d.data());
@@ -213,7 +305,7 @@ class TimelineProvider with ChangeNotifier {
         }
       }
       // Cloud kosong / tidak tersedia → muat lokal (tanpa auto-seed dummy secara default)
-      await _loadFromLocal(seedDefaultIfEmpty: seedDefaultIfEmpty);
+      await _loadFromLocal(uid: uid, seedDefaultIfEmpty: seedDefaultIfEmpty);
       // Migrasikan isi lokal ke cloud agar lintas perangkat
       final db2 = _db;
       if (db2 != null && !seedDefaultIfEmpty) {
@@ -224,8 +316,12 @@ class TimelineProvider with ChangeNotifier {
       // Jangan kosongkan timeline hanya karena baca cloud gagal (offline /
       // rules menolak sebelum login) — pakai mirror lokal sebagai fallback.
       debugPrint('Error loading timeline events: $e');
+      if (_currentUid != uid) return;
       try {
-        await _loadFromLocal(seedDefaultIfEmpty: seedDefaultIfEmpty);
+        await _loadFromLocal(
+          uid: uid,
+          seedDefaultIfEmpty: seedDefaultIfEmpty,
+        );
       } catch (e2) {
         debugPrint('Error loading timeline local mirror: $e2');
         _events = seedDefaultIfEmpty ? _generateInitialSeedEvents() : [];
@@ -275,10 +371,22 @@ class TimelineProvider with ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// Muat dari SharedPreferences (perilaku lama).
-  Future<void> _loadFromLocal({bool seedDefaultIfEmpty = false}) async {
+  /// Muat mirror lokal milik [uid] saja.
+  ///
+  /// Tanpa sesi login (uid kosong) tidak ada mirror yang dibaca: kunci lama
+  /// bersama (`legacyGlobalStorageKey`) tidak punya pemilik sehingga tidak
+  /// boleh dipakai untuk akun mana pun.
+  Future<void> _loadFromLocal({
+    required String uid,
+    bool seedDefaultIfEmpty = false,
+  }) async {
+    if (uid.isEmpty) {
+      _events = seedDefaultIfEmpty ? _generateInitialSeedEvents() : [];
+      _sortEvents();
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
-    final rawData = prefs.getString(_storageKey);
+    final rawData = prefs.getString(cacheKeyForUid(uid));
     if (rawData != null && rawData.isNotEmpty) {
       final List<dynamic> decoded = jsonDecode(rawData);
       var loaded = decoded
@@ -298,12 +406,17 @@ class TimelineProvider with ChangeNotifier {
     _sortEvents();
   }
 
-  /// Mirror cadangan ke SharedPreferences (dipakai saat offline).
+  /// Mirror cadangan ke SharedPreferences milik akun yang sedang login.
+  ///
+  /// Tanpa UID tidak ada yang ditulis: cache tanpa pemilik adalah sumber
+  /// kebocoran data antar-akun di perangkat yang dipakai bergantian.
   Future<void> _saveEvents() async {
+    final uid = _currentUid;
+    if (uid.isEmpty) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(_events.map((e) => e.toJson()).toList());
-      await prefs.setString(_storageKey, encoded);
+      await prefs.setString(cacheKeyForUid(uid), encoded);
     } catch (e) {
       debugPrint('Error saving timeline events: $e');
     }

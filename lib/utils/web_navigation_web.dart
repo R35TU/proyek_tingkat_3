@@ -56,3 +56,10 @@ void disposePopStateImpl() {
   _popStateSub?.cancel();
   _popStateSub = null;
 }
+
+/// Memuat ulang halaman dari server sehingga aset versi baru dipakai.
+void reloadWebPageImpl() {
+  try {
+    html.window.location.reload();
+  } catch (_) {}
+}
