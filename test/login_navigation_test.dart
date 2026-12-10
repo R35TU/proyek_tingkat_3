@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
@@ -11,6 +12,7 @@ import 'package:tata_saka_app/screens/dashboard_screen.dart';
 import 'package:tata_saka_app/screens/login_screen.dart';
 import 'package:tata_saka_app/screens/splash_screen.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
+import 'package:tata_saka_app/widgets/landing_backgrounds.dart';
 
 class _TestAuthProfileProvider extends UserProfileProvider {
   _TestAuthProfileProvider(this._roleToAssign);
@@ -151,6 +153,63 @@ void main() {
       expect(find.byType(entry.$4), findsOneWidget);
 
       router.dispose();
+    }
+  });
+
+  testWidgets('LoginScreen split showcase, architectural background, password toggle & Dark Mode render cleanly without overflow', (tester) async {
+    for (final spec in <(Size, ThemeData, bool)>[
+      (const Size(1440, 900), AppTheme.lightTheme, true),
+      (const Size(900, 800), AppTheme.darkTheme, true),
+      (const Size(800, 600), AppTheme.lightTheme, false),
+      (const Size(320, 640), AppTheme.darkTheme, false),
+    ]) {
+      tester.view.physicalSize = spec.$1;
+      tester.view.devicePixelRatio = 1.0;
+
+      try {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => UserProfileProvider()),
+              ChangeNotifierProvider(create: (_) => ContractProvider()),
+              ChangeNotifierProvider(create: (_) => TimelineProvider()),
+            ],
+            child: MaterialApp(
+              theme: spec.$2,
+              home: LoginScreen(key: ValueKey(spec)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginArchitecturalBackground), findsOneWidget);
+        expect(find.text('Beranda'), findsOneWidget);
+        expect(find.text('Selamat Datang'), findsOneWidget);
+        expect(find.text('Ingat saya'), findsOneWidget);
+        expect(find.text('Tampilkan'), findsOneWidget);
+
+        if (spec.$3) {
+          expect(
+            find.text('Pantau progres, laporan, dan koordinasi proyek dalam satu sistem.'),
+            findsOneWidget,
+          );
+        } else {
+          expect(
+            find.text('Pantau progres, laporan, dan koordinasi proyek dalam satu sistem.'),
+            findsNothing,
+          );
+        }
+
+        await tester.ensureVisible(find.text('Tampilkan'));
+        await tester.tap(find.text('Tampilkan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sembunyi'), findsOneWidget);
+
+        expect(tester.takeException(), isNull);
+      } finally {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      }
     }
   });
 }

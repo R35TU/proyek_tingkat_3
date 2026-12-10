@@ -452,7 +452,7 @@ class _LandingScreenState extends State<LandingScreen> {
               const TextSpan(text: 'Ngrancang\n'),
               TextSpan(
                 text: 'Kanthi Titi.',
-                style: TextStyle(color: const Color(0xFF09239C)),
+                style: TextStyle(color: blue),
               ),
               const TextSpan(text: '\nNgawal\n'),
               TextSpan(
