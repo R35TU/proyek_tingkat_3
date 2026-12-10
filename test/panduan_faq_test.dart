@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/panduan_faq_screen.dart';
 
 void main() {
@@ -164,6 +165,28 @@ void main() {
       findsNothing,
     );
     expect(find.text('Panduan Konsultan'), findsNothing);
+
+    final verticalScrollable = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.text('PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
+      400,
+      scrollable: verticalScrollable,
+    );
+    await tester.pumpAndSettle();
+
+    // FAQ Kontraktor sesuai RoleAccess: tanpa instruksi buka halaman Addendum/RKK.
+    expect(
+      find.text(
+        'Mengapa saya tidak dapat mengakses menu Kontrak, Pelaporan, RKK, atau Addendum?',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Lihat Addendum & Tambah Kurang'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -188,10 +211,33 @@ void main() {
     );
     expect(find.text('Panduan Konsultan'), findsNothing);
     expect(find.text('Panduan Admin'), findsNothing);
+
+    final verticalScrollable = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.text('PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
+      400,
+      scrollable: verticalScrollable,
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Mengapa tidak ada tombol Buat Laporan, Edit, Tanda Tangan, atau akses halaman RKK & Addendum?',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Lihat Addendum & Tambah Kurang'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('panduan faq role admin: konten admin saja', (tester) async {
+  testWidgets('panduan faq role admin: konten & FAQ khusus admin saja', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -210,6 +256,62 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Panduan Konsultan'), findsNothing);
+
+    final verticalScrollable = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(
+      find.text('PERTANYAAN YANG SERING DIAJUKAN (FAQ)'),
+      400,
+      scrollable: verticalScrollable,
+    );
+    await tester.pumpAndSettle();
+
+    // Admin tidak mewarisi FAQ Akun & Pengaturan milik role proyek.
+    expect(
+      find.text('Bagaimana cara mengubah kata sandi (password) akun?'),
+      findsNothing,
+    );
+    expect(
+      find.text(
+        'Mengapa Admin tidak memiliki menu Dashboard proyek, Kontrak, atau Pengaturan Akun?',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('panduan faq tampil bersih di Dark Mode dan Light Mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: PanduanFaqScreen(key: ValueKey(theme.brightness)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Akses Penuh'), findsOneWidget);
+
+      await tester.tap(find.text('Kontraktor'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mode Lihat'), findsOneWidget);
+
+      await tester.tap(find.text('Dinas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pemantau & PDF'), findsOneWidget);
+
+      await tester.tap(find.text('Admin'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manajemen Akun'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 }

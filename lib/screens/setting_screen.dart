@@ -198,8 +198,8 @@ class _SettingScreenState extends State<SettingScreen> {
           'Pastikan Konsultan Pengawas telah menautkan akun Kontraktor Anda pada formulir kegiatan terkait.',
         ),
         (
-          'Bagaimana cara meninjau RKK & Addendum (CCO)?',
-          'Buka menu Kegiatan Saya > pilih kegiatan > klik Lihat Rincian Pekerjaan (RKK) atau Lihat Addendum & Tambah Kurang (dapat diekspor ke PDF).',
+          'Bagaimana cara melihat detail pekerjaan & RAB kegiatan saya?',
+          'Buka menu Kegiatan Saya > pilih kegiatan > tinjau informasi kegiatan, Tabel Rincian Kuantitas Kontrak (RAB), dan Folder Administrasi dalam mode lihat (read-only). Pengelolaan kontrak, RKK, Addendum, dan laporan dilakukan oleh Konsultan.',
         ),
         (
           'Bagaimana cara mengubah kata sandi akun?',
@@ -207,7 +207,7 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
         (
           'Kontak Bantuan & Layanan Teknis',
-          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+          'Email: tatasaka.consultant@gmail.com\nTelepon/WA: +62 813-2744-2266 (Hari Kerja 08:00 - 17:00 WIB)',
         ),
       ];
     } else if (userProf.isDinas) {
@@ -222,12 +222,12 @@ class _SettingScreenState extends State<SettingScreen> {
           'Buka menu Laporan > pilih Laporan Harian, Mingguan, atau Bulanan > buka pratinjau dokumen > klik tombol PDF atau Export PDF.',
         ),
         (
-          'Mengapa tidak ada tombol Buat Laporan atau Edit?',
-          'Peran Dinas (Owner Dinas) bersifat pemantau (view-only); pembuatan, pengeditan, dan tanda tangan laporan dilakukan oleh Konsultan.',
+          'Mengapa tidak ada tombol Buat Laporan, Edit, atau akses halaman RKK & Addendum?',
+          'Peran Dinas (Owner Dinas) bersifat pemantau (view-only); penambahan/pengubahan kontrak, halaman RKK & Addendum, serta pembuatan, pengeditan, dan tanda tangan laporan dilakukan oleh Konsultan.',
         ),
         (
           'Kontak Bantuan & Layanan Teknis',
-          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+          'Email: tatasaka.consultant@gmail.com\nTelepon/WA: +62 813-2744-2266 (Hari Kerja 08:00 - 17:00 WIB)',
         ),
       ];
     } else {
@@ -247,7 +247,7 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
         (
           'Kontak Bantuan & Layanan Teknis',
-          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+          'Email: tatasaka.consultant@gmail.com\nTelepon/WA: +62 813-2744-2266 (Hari Kerja 08:00 - 17:00 WIB)',
         ),
       ];
     }
