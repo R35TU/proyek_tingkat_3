@@ -40,6 +40,12 @@ class TimelineProvider with ChangeNotifier {
   final String Function() _uidProvider;
   final Stream<String?>? _injectedAuthUidStream;
 
+  /// Penghapus dokumen cloud milik SATU UID. Disuntik hanya oleh test agar
+  /// penghapusan dapat dibuktikan tanpa Firebase; `null` berarti memakai
+  /// kueri Firestore `where('actorUid', isEqualTo: uid)`.
+  @visibleForTesting
+  final Future<int> Function(String uid)? cloudOwnedDeleter;
+
   /// Firestore diakses lazy & aman (null saat Firebase belum init / test).
   FirebaseFirestore? get _db {
     try {
@@ -119,6 +125,7 @@ class TimelineProvider with ChangeNotifier {
   TimelineProvider({
     bool seedDefaultIfEmpty = false,
     this.actorNameLoader,
+    @visibleForTesting this.cloudOwnedDeleter,
     @visibleForTesting FirebaseFirestore? db,
     @visibleForTesting String Function()? uidProvider,
     @visibleForTesting Stream<String?>? authUidStream,
@@ -445,19 +452,50 @@ class TimelineProvider with ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Hapus seluruh koleksi cloud (untuk reset/clear).
-  Future<void> _wipeCloud() async {
+  /// True bila [event] tercatat sebagai milik [uid]. Event lama tanpa UID
+  /// pelaku tidak pernah dianggap milik siapa pun.
+  static bool isEventOwnedBy(TimelineEventModel event, String uid) {
+    final owner = event.actorUid.trim();
+    final who = uid.trim();
+    return who.isNotEmpty && owner == who;
+  }
+
+  /// Hapus dokumen `timeline_events` milik [uid] SAJA.
+  ///
+  /// Kueri memakai field `actorUid` yang sudah ada di setiap dokumen event
+  /// baru, sehingga event akun lain tidak tersentuh. UID kosong → tidak ada
+  /// yang dihapus (tidak pernah ada penghapusan massal tanpa pemilik).
+  Future<int> _deleteOwnCloudEvents(String uid) async {
+    final owner = uid.trim();
+    if (owner.isEmpty) return 0;
+    final custom = cloudOwnedDeleter;
+    if (custom != null) {
+      try {
+        return await custom(owner);
+      } catch (e) {
+        debugPrint('[TimelineProvider] Gagal hapus event cloud: $e');
+        return 0;
+      }
+    }
     final db = _db;
-    if (db == null) return;
+    if (db == null) return 0;
     try {
-      final snap = await db.collection(_cloudCollection).get();
-      if (snap.docs.isEmpty) return;
+      final snap = await db
+          .collection(_cloudCollection)
+          .where('actorUid', isEqualTo: owner)
+          .get();
+      if (snap.docs.isEmpty) return 0;
       final batch = db.batch();
       for (final d in snap.docs) {
         batch.delete(d.reference);
       }
       await batch.commit();
-    } catch (_) {}
+      return snap.docs.length;
+    } catch (e) {
+      debugPrint(
+          '[TimelineProvider] Gagal hapus event cloud milik akun: $e');
+      return 0;
+    }
   }
 
   /// Urutkan timeline dari yang paling baru ke paling lama
@@ -657,29 +695,47 @@ class TimelineProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hapus event tertentu (dari memori, mirror lokal, dan cloud)
+  /// Hapus event tertentu (dari memori, mirror lokal, dan cloud).
+  ///
+  /// Dokumen cloud hanya dihapus bila event tercatat milik akun aktif. Event
+  /// milik akun lain dan event lama tanpa UID pemilik dibiarkan di cloud.
   Future<void> deleteEvent(String id) async {
+    final uid = _currentUid;
+    final index = _events.indexWhere((e) => e.id == id);
+    final event = index >= 0 ? _events[index] : null;
+    final owned = event != null && isEventOwnedBy(event, uid);
     _events.removeWhere((e) => e.id == id);
     await _saveEvents();
-    await _deleteEventFromCloud(id);
+    if (owned) await _deleteEventFromCloud(id);
     notifyListeners();
   }
 
-  /// Reset timeline ke seed default bawaan
+  /// Kembalikan timeline ke daftar bawaan.
+  ///
+  /// Hanya event milik akun aktif yang dihapus; cloud tidak lagi dikosongkan
+  /// seluruhnya. Seeder bawaan mengembalikan daftar kosong, jadi tidak ada
+  /// event lama yang ditulis ulang.
   Future<void> resetToDefaultEvents() async {
-    _events = _generateInitialSeedEvents();
+    final uid = _currentUid;
+    if (uid.isEmpty) return; // tanpa sesi tidak ada yang boleh dihapus
+    _events.removeWhere((e) => isEventOwnedBy(e, uid));
+    _events.addAll(_generateInitialSeedEvents());
     _sortEvents();
     await _saveEvents();
-    await _wipeCloud();
-    await _pushEventsToCloud(_events);
+    await _deleteOwnCloudEvents(uid);
     notifyListeners();
   }
 
-  /// Hapus semua event
+  /// Hapus semua event milik akun aktif (memori, mirror lokal, dan cloud).
+  ///
+  /// Aman terhadap akun lain: tanpa sesi login tidak ada yang dihapus, dan
+  /// event milik akun lain atau event lama tanpa UID pemilik tetap utuh.
   Future<void> clearEvents() async {
-    _events.clear();
+    final uid = _currentUid;
+    if (uid.isEmpty) return; // tanpa sesi tidak ada yang boleh dihapus
+    _events.removeWhere((e) => isEventOwnedBy(e, uid));
     await _saveEvents();
-    await _wipeCloud();
+    await _deleteOwnCloudEvents(uid);
     notifyListeners();
   }
 

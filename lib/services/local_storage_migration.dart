@@ -64,26 +64,44 @@ class LocalStorageMigration {
         );
 
   /// Versi struktur penyimpanan lokal yang dipakai build ini.
-  static const int defaultCurrentVersion = 3;
+  static const int defaultCurrentVersion = 5;
 
   /// Kunci cache Timeline lama yang dipakai bersama semua akun.
   static const String legacyTimelineKey = 'tata_saka_timeline_events_v1';
 
   /// Kunci karantina cache Timeline lama tanpa pemilik. Isinya TIDAK pernah
-  /// ditampilkan aplikasi; hanya disimpan sebagai cadangan.
+  /// ditampilkan aplikasi. Sejak v5 kunci ini dihapus: tidak ada bagian
+  /// aplikasi yang membacanya, dan datanya tidak dapat dipetakan ke akun mana
+  /// pun tanpa menebak pemilik.
   static const String quarantinedTimelineKey =
       'saka_legacy_timeline_cache_unassigned';
 
-  /// Kunci profil lokal (sumber field password plaintext versi lama).
+  /// Kunci profil lokal lama (dipakai bersama semua akun).
   static const String profileKey = 'user_profile_data';
+
+  /// Kunci profil milik satu akun (format terbaru).
+  static String profileKeyForUid(String uid) =>
+      '${profileKey}_${uid.trim()}';
+
+  /// Karantina profil lama yang pemiliknya tidak dapat diverifikasi. Tidak
+  /// pernah dipakai akun mana pun.
+  static const String quarantinedProfileKey =
+      'saka_legacy_user_profile_unassigned';
+
+  /// Awalan seluruh kunci profil per akun.
+  static const String profileKeyPrefix = '${profileKey}_';
 
   /// Kunci versi penyimpanan. Bukan kunci autentikasi.
   static const String versionKey = 'saka_local_storage_version';
 
-  /// Kunci yang tidak boleh dihapus atau ditimpa oleh langkah migrasi mana pun:
-  /// profil pengguna, preferensi aplikasi, dan sesi login Firebase Auth
-  /// (disimpan di luar SharedPreferences, tetapi daftar ini tetap dipakai
-  /// sebagai pengaman bila ada kunci baru yang mirip).
+  /// Kunci yang tidak boleh dihapus oleh pembersihan umum: profil pengguna,
+  /// preferensi aplikasi, dan sesi login Firebase Auth (disimpan di luar
+  /// SharedPreferences, tetapi daftar ini tetap dipakai sebagai pengaman bila
+  /// ada kunci baru yang mirip).
+  ///
+  /// Pengecualian: langkah v4 memindahkan `user_profile_data` ke kunci per akun
+  /// SETELAH salinannya tersimpan, lalu menghapus kunci lama itu. Tidak ada
+  /// langkah lain yang boleh menyentuh profil.
   static const List<String> protectedKeys = <String>[
     'user_profile_data',
     'app_settings_data',
@@ -98,9 +116,16 @@ class LocalStorageMigration {
   ///      tidak diketahui.
   /// v3 = field `currentPassword` (password plaintext) dihapus dari profil
   ///      lokal. Autentikasi memakai re-authentication Firebase Auth.
+  /// v4 = profil lokal dipindah ke kunci per akun (`user_profile_data_<uid>`).
+  ///      Profil lama tanpa UID yang dapat diverifikasi masuk karantina, tidak
+  ///      dipetakan ke akun mana pun.
+  /// v5 = cache Timeline karantina tanpa pemilik dihapus. Cache per akun, profil
+  ///      per akun, dan preferensi aplikasi tidak disentuh.
   static const Map<int, MigrationStep> defaultSteps = <int, MigrationStep>{
     2: quarantineLegacyTimelineCache,
     3: stripPlaintextPassword,
+    4: migrateProfileToPerUidKey,
+    5: removeQuarantinedTimelineCache,
   };
 
   /// Pindahkan cache Timeline lama (kunci bersama) ke kunci karantina.
@@ -138,6 +163,71 @@ class LocalStorageMigration {
     if (!map.containsKey('currentPassword')) return;
     map.remove('currentPassword');
     await prefs.setString(profileKey, jsonEncode(map));
+  }
+
+  /// Pindahkan profil dari kunci bersama ke kunci milik UID yang tercatat di
+  /// dalam data profil.
+  ///
+  /// Urutan aman: baca → siapkan isi tanpa password → tulis kunci baru →
+  /// verifikasi tulisan → baru hapus kunci lama. Bila aplikasi tertutup di
+  /// tengah proses, kunci lama masih ada dan langkah ini diulang pada
+  /// pembukaan berikutnya (idempotent, isi kunci baru tidak ditimpa).
+  ///
+  /// Profil tanpa UID yang dapat diverifikasi TIDAK dipetakan ke akun mana
+  /// pun. Isinya dipindah ke kunci karantina supaya tidak terbaca aplikasi.
+  static Future<void> migrateProfileToPerUidKey(
+    SharedPreferences prefs,
+  ) async {
+    final raw = prefs.getString(profileKey);
+    if (raw == null || raw.isEmpty) return;
+
+    String uid = '';
+    Map<String, dynamic>? profile;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        profile = Map<String, dynamic>.from(decoded);
+        uid = (profile['uid'] ?? '').toString().trim();
+      }
+    } catch (_) {
+      // Data rusak: jangan ditebak pemiliknya.
+      profile = null;
+    }
+
+    // Password plaintext tidak pernah ikut dipindahkan (v3 mungkin terlewat
+    // pada instalasi yang sangat lama).
+    profile?.remove('currentPassword');
+
+    if (profile == null || uid.isEmpty) {
+      final existing = prefs.getString(quarantinedProfileKey);
+      if (existing == null || existing.isEmpty) {
+        await prefs.setString(quarantinedProfileKey, raw);
+      }
+      await prefs.remove(profileKey);
+      return;
+    }
+
+    final targetKey = profileKeyForUid(uid);
+    final existing = prefs.getString(targetKey);
+    if (existing == null || existing.isEmpty) {
+      await prefs.setString(targetKey, jsonEncode(profile));
+    }
+    // Hanya hapus kunci lama setelah kunci tujuan benar-benar terbaca.
+    if ((prefs.getString(targetKey) ?? '').isNotEmpty) {
+      await prefs.remove(profileKey);
+    }
+  }
+
+  /// Hapus cache Timeline karantina yang tidak memiliki pemilik.
+  ///
+  /// Tidak ada kode aplikasi yang membaca [quarantinedTimelineKey] (provider
+  /// Timeline hanya membaca kunci per UID), sehingga isinya tidak dapat
+  /// dipakai lagi. Cache per akun, profil, dan preferensi tidak disentuh.
+  static Future<void> removeQuarantinedTimelineCache(
+    SharedPreferences prefs,
+  ) async {
+    if (!prefs.containsKey(quarantinedTimelineKey)) return;
+    await prefs.remove(quarantinedTimelineKey);
   }
 
   final SharedPreferences? _injectedPrefs;
@@ -230,5 +320,8 @@ class LocalStorageMigration {
   }
 
   /// True bila [key] termasuk data yang dilindungi dari penghapusan.
-  static bool isProtectedKey(String key) => protectedKeys.contains(key);
+  ///
+  /// Kunci profil per akun (`user_profile_data_<uid>`) ikut terlindungi.
+  static bool isProtectedKey(String key) =>
+      protectedKeys.contains(key) || key.startsWith(profileKeyPrefix);
 }

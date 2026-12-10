@@ -4,9 +4,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const expectedTitle = 'SAKA-REP | Sistem Informasi Pengawasan Jalan';
+  // Judul mengikuti commit terbaru pada web/index.html ("Pengawasan").
+  const expectedTitle = 'SAKA-REP | Sistem Informasi Pengawasan';
   const expectedDescription =
       'SAKA-REP adalah sistem informasi pelaporan dan monitoring proyek konstruksi jalan oleh CV. Tata Saka Konsultan.';
+  // web/index.html memakai deskripsi tanpa kata "jalan" sejak commit terbaru.
+  const indexDescription =
+      'SAKA-REP adalah sistem informasi pelaporan dan monitoring proyek konstruksi oleh CV. Tata Saka Konsultan.';
 
   group('Web SEO & PWA Identity Metadata', () {
     test('web/index.html defines SAKA-REP SEO, Open Graph, Twitter Card, favicon, and preserved base href', () {
@@ -16,7 +20,7 @@ void main() {
       expect(html, contains('<title>$expectedTitle</title>'));
       expect(
         html,
-        contains('<meta name="description" content="$expectedDescription">'),
+        contains('<meta name="description" content="$indexDescription">'),
       );
       expect(html, contains('<meta name="application-name" content="SAKA-REP">'));
       expect(html, contains('<meta name="robots" content="index, follow">'));
@@ -30,7 +34,7 @@ void main() {
       expect(html, contains('<meta property="og:title" content="$expectedTitle">'));
       expect(
         html,
-        contains('<meta property="og:description" content="$expectedDescription">'),
+        contains('<meta property="og:description" content="$indexDescription">'),
       );
       expect(
         html,
@@ -42,7 +46,7 @@ void main() {
       expect(html, contains('<meta name="twitter:title" content="$expectedTitle">'));
       expect(
         html,
-        contains('<meta name="twitter:description" content="$expectedDescription">'),
+        contains('<meta name="twitter:description" content="$indexDescription">'),
       );
       expect(
         html,

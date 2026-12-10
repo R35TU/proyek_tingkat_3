@@ -73,8 +73,15 @@ typedef PasswordChanger = Future<void> Function(
     String oldPassword, String newPassword);
 
 class UserProfileProvider with ChangeNotifier {
-  static const String _prefProfileKey = 'user_profile_data';
+  /// Kunci profil lama yang dipakai bersama semua akun. Hanya DIBACA, dan
+  /// hanya bila Firebase Auth tidak tersedia (mode pengembangan/test murni);
+  /// migrasi penyimpanan lokal memindahkan isinya ke kunci per akun.
+  static const String legacyPrefProfileKey = 'user_profile_data';
   static const String _prefSettingsKey = 'app_settings_data';
+
+  /// Kunci profil milik satu akun. Setiap akun hanya membaca kuncinya sendiri.
+  static String profileKeyForUid(String uid) =>
+      '${legacyPrefProfileKey}_${uid.trim()}';
 
   // ─── MASTER AKUN TERDAFTAR RESMI ───
   // Akun didaftarkan dan dikelola melalui Firebase Auth & Firestore.
@@ -253,21 +260,30 @@ class UserProfileProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final profileJson = prefs.getString(_prefProfileKey);
+      final session = await _authSessionResolver();
+      final sessionUid = (session.uid ?? '').trim();
+      // Kunci baca: milik akun aktif. Tanpa Firebase Auth (pengembangan/test)
+      // dipakai kunci lama sebagai cadangan; tanpa sesi saat auth ditegakkan
+      // tidak ada profil yang dibaca.
+      final readKey = sessionUid.isNotEmpty
+          ? profileKeyForUid(sessionUid)
+          : (session.enforceAuth ? null : legacyPrefProfileKey);
+
+      final profileJson = readKey == null ? null : prefs.getString(readKey);
       if (profileJson != null && !_hasExplicitAuthMutation) {
         final Map<String, dynamic> p =
             Map<String, dynamic>.from(jsonDecode(profileJson) as Map);
         final cachedUid = p['uid']?.toString().trim() ?? '';
-        final session = await _authSessionResolver();
         final validSession = !session.enforceAuth ||
-            (session.uid != null &&
-                session.uid!.isNotEmpty &&
-                (cachedUid.isEmpty || cachedUid == session.uid));
+            (sessionUid.isNotEmpty &&
+                (cachedUid.isEmpty || cachedUid == sessionUid));
 
         if (validSession && !_hasExplicitAuthMutation) {
           _uid = cachedUid.isNotEmpty
               ? cachedUid
-              : (session.uid ?? AuthService.currentUser?.uid ?? _uid);
+              : (sessionUid.isNotEmpty
+                  ? sessionUid
+                  : (AuthService.currentUser?.uid ?? _uid));
           _namaLengkap = p['namaLengkap'] ?? _namaLengkap;
           _username = p['username'] ?? _username;
           _role = p['role'] ?? _role;
@@ -279,8 +295,6 @@ class UserProfileProvider with ChangeNotifier {
           _profileImagePath = p['profileImagePath'];
           // Password plaintext lama tidak pernah dibaca lagi. Bila masih ada
           // di data tersimpan, migrasi penyimpanan lokal yang menghapusnya.
-        } else if (!_hasExplicitAuthMutation) {
-          await prefs.remove(_prefProfileKey);
         }
       }
 
@@ -307,15 +321,25 @@ class UserProfileProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      final profileMap = {
-        'uid': _uid,
-        'namaLengkap': _namaLengkap,
-        'username': _username,
-        'role': _role,
-        'companyOrAgency': _companyOrAgency,
-        'profileImagePath': _profileImagePath,
-      };
-      await prefs.setString(_prefProfileKey, jsonEncode(profileMap));
+      // Profil hanya ditulis ke kunci akun aktif. Tanpa UID tidak ada kunci
+      // yang aman untuk menyimpannya (lihat isolasi profil antar-akun).
+      final profileUid = _uid.trim().isNotEmpty
+          ? _uid.trim()
+          : (AuthService.currentUser?.uid ?? '').trim();
+      if (profileUid.isNotEmpty) {
+        final profileMap = {
+          'uid': profileUid,
+          'namaLengkap': _namaLengkap,
+          'username': _username,
+          'role': _role,
+          'companyOrAgency': _companyOrAgency,
+          'profileImagePath': _profileImagePath,
+        };
+        await prefs.setString(
+          profileKeyForUid(profileUid),
+          jsonEncode(profileMap),
+        );
+      }
 
       final settingsMap = {
         'themeMode': _themeMode,
@@ -386,8 +410,9 @@ class UserProfileProvider with ChangeNotifier {
     return false;
   }
 
-  void loginAs(RegisteredUser user) {
+  void loginAs(RegisteredUser user, {String? uid}) {
     _hasExplicitAuthMutation = true;
+    if (uid != null && uid.trim().isNotEmpty) _uid = uid.trim();
     _username = user.username;
     _role = user.role;
     _namaLengkap = user.namaLengkap;
@@ -522,10 +547,9 @@ class UserProfileProvider with ChangeNotifier {
     _namaLengkap = '';
     _companyOrAgency = '';
     _profileImagePath = null;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_prefProfileKey);
-    } catch (_) {}
+    // Cache profil per akun TIDAK dihapus: akun yang sama perlu profilnya
+    // saat login ulang secara offline. Akun lain tidak dapat membacanya karena
+    // kuncinya memuat UID.
     notifyListeners();
   }
 

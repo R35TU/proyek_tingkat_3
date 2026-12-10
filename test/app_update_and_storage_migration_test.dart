@@ -29,7 +29,12 @@ void main() {
       expect(result.toVersion, LocalStorageMigration.defaultCurrentVersion);
       expect(prefs.getInt(LocalStorageMigration.versionKey),
           LocalStorageMigration.defaultCurrentVersion);
-      expect(prefs.getString('user_profile_data'), contains('uid-a'));
+      // v4 memindahkan profil ke kunci per akun; kunci lama dibersihkan.
+      expect(prefs.getString(LocalStorageMigration.profileKey), isNull);
+      expect(
+        prefs.getString(LocalStorageMigration.profileKeyForUid('uid-a')),
+        contains('uid-a'),
+      );
       expect(prefs.getString('app_settings_data'), contains('Gelap'));
       expect(prefs.getString('contracts_uid-a'), contains('k1'));
     });
@@ -127,6 +132,10 @@ void main() {
 
     test('kunci profil dan preferensi ditandai terlindungi', () {
       expect(LocalStorageMigration.isProtectedKey('user_profile_data'), isTrue);
+      expect(
+        LocalStorageMigration.isProtectedKey('user_profile_data_uid-a'),
+        isTrue,
+      );
       expect(LocalStorageMigration.isProtectedKey('app_settings_data'), isTrue);
       expect(LocalStorageMigration.isProtectedKey('saka_local_storage_version'),
           isFalse);

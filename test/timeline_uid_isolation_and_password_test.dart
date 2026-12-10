@@ -217,7 +217,9 @@ void main() {
       });
       final prefs = await SharedPreferences.getInstance();
 
-      final result = await LocalStorageMigration(prefs: prefs).run();
+      // Hanya sampai v3: v5 (build terbaru) memang menghapus karantina ini.
+      final result =
+          await LocalStorageMigration(prefs: prefs, currentVersion: 3).run();
 
       expect(result.failed, isFalse);
       expect(prefs.getString(LocalStorageMigration.legacyTimelineKey), isNull);
@@ -225,7 +227,7 @@ void main() {
         prefs.getString(LocalStorageMigration.quarantinedTimelineKey),
         legacy,
       );
-      expect(result.toVersion, LocalStorageMigration.defaultCurrentVersion);
+      expect(result.toVersion, 3);
     });
 
     test('migrasi karantina idempotent dan tidak menimpa cadangan lama',
@@ -239,14 +241,48 @@ void main() {
       });
       final prefs = await SharedPreferences.getInstance();
 
-      await LocalStorageMigration(prefs: prefs).run();
-      await LocalStorageMigration(prefs: prefs).run();
+      await LocalStorageMigration(prefs: prefs, currentVersion: 3).run();
+      await LocalStorageMigration(prefs: prefs, currentVersion: 3).run();
 
       expect(
         prefs.getString(LocalStorageMigration.quarantinedTimelineKey),
         previousBackup,
       );
       expect(prefs.getString(LocalStorageMigration.legacyTimelineKey), isNull);
+    });
+
+    test('v5 menghapus karantina lama tanpa menyentuh cache per akun & profil',
+        () async {
+      final legacyCache = jsonEncode([
+        _event(id: 'legacy-1', title: 'Lama', actorUid: 'uid-a').toJson(),
+      ]);
+      final ownCache = jsonEncode([
+        _event(id: 'a-1', title: 'Aksi Akun A', actorUid: 'uid-a').toJson(),
+      ]);
+      final profile = jsonEncode({'uid': 'uid-a', 'username': 'budi'});
+      SharedPreferences.setMockInitialValues({
+        LocalStorageMigration.versionKey: 4,
+        LocalStorageMigration.quarantinedTimelineKey: legacyCache,
+        TimelineProvider.cacheKeyForUid('uid-a'): ownCache,
+        LocalStorageMigration.profileKeyForUid('uid-a'): profile,
+        'app_settings_data': '{"themeMode":"Gelap"}',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final first = await LocalStorageMigration(prefs: prefs).run();
+      expect(first.failed, isFalse);
+      expect(first.appliedSteps, [5]);
+      expect(prefs.getString(LocalStorageMigration.quarantinedTimelineKey), isNull);
+
+      // Data akun tidak boleh ikut terhapus.
+      expect(prefs.getString(TimelineProvider.cacheKeyForUid('uid-a')), ownCache);
+      expect(prefs.getString(LocalStorageMigration.profileKeyForUid('uid-a')),
+          profile);
+      expect(prefs.getString('app_settings_data'), contains('Gelap'));
+
+      // Idempotent: pemeriksaan berikutnya tidak mengubah apa pun.
+      final second = await LocalStorageMigration(prefs: prefs).run();
+      expect(second.alreadyUpToDate, isTrue);
     });
   });
 
@@ -321,7 +357,11 @@ void main() {
       final result = await LocalStorageMigration(prefs: prefs).run();
       expect(result.failed, isFalse);
 
-      final raw = prefs.getString('user_profile_data')!;
+      // v4 memindahkan profil ke kunci akun pemiliknya (uid-a).
+      expect(prefs.getString(LocalStorageMigration.profileKey), isNull);
+      final raw = prefs.getString(
+        LocalStorageMigration.profileKeyForUid('uid-a'),
+      )!;
       expect(raw, isNot(contains('currentPassword')));
       expect(raw, isNot(contains('rahasia123')));
       final profile = Map<String, dynamic>.from(jsonDecode(raw) as Map);
@@ -355,25 +395,43 @@ void main() {
 
       await LocalStorageMigration(prefs: prefs).run();
 
-      expect(prefs.getString('user_profile_data'), 'bukan json');
+      // Pemilik tidak dapat diverifikasi → isi dipindah ke karantina, tidak
+      // dipetakan ke akun mana pun.
+      expect(prefs.getString(LocalStorageMigration.profileKeyForUid('uid-a')),
+          isNull);
+      expect(prefs.getString(LocalStorageMigration.quarantinedProfileKey),
+          'bukan json');
+      expect(prefs.getString(LocalStorageMigration.profileKey), isNull);
       expect(prefs.getInt(LocalStorageMigration.versionKey),
           LocalStorageMigration.defaultCurrentVersion);
+
+      // Dijalankan ulang tidak mengubah apa pun.
+      await LocalStorageMigration(prefs: prefs).run();
+      expect(prefs.getString(LocalStorageMigration.quarantinedProfileKey),
+          'bukan json');
     });
 
     test('profil tanpa password tersimpan tanpa field password setelah login lokal',
         () async {
       SharedPreferences.setMockInitialValues({});
-      UserProfileProvider().loginAs(const RegisteredUser(
-        username: 'konsultan',
-        password: 'password123',
-        role: 'Konsultan',
-        namaLengkap: 'Konsultan Uji',
-        companyOrAgency: 'CV. Tata Saka Consultant',
-      ));
+      UserProfileProvider().loginAs(
+        const RegisteredUser(
+          username: 'konsultan',
+          password: 'password123',
+          role: 'Konsultan',
+          namaLengkap: 'Konsultan Uji',
+          companyOrAgency: 'CV. Tata Saka Consultant',
+        ),
+        uid: 'uid-lokal-1',
+      );
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('user_profile_data') ?? '';
+      // Tanpa UID tidak ada profil yang ditulis; dengan UID, kuncinya per akun.
+      expect(prefs.getString(UserProfileProvider.legacyPrefProfileKey), isNull);
+      final raw =
+          prefs.getString(UserProfileProvider.profileKeyForUid('uid-lokal-1')) ??
+              '';
       expect(raw, contains('konsultan'));
       expect(raw, isNot(contains('password')));
     });

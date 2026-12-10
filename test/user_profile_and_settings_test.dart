@@ -91,7 +91,7 @@ void main() {
             throw StateError('re-authentication gagal');
           }
         },
-      )..loginAs(konsultanUser);
+      )..loginAs(konsultanUser, uid: 'uid-konsultan-1');
 
       final failed = await provider.changePassword('wrongpass', 'NewPass123!');
       expect(failed, isFalse);
@@ -103,7 +103,12 @@ void main() {
       expect(seenNew, 'Secret2026#');
 
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('user_profile_data') ?? '';
+      // Profil kini disimpan pada kunci milik akun, bukan kunci bersama.
+      expect(prefs.getString(UserProfileProvider.legacyPrefProfileKey), isNull);
+      final raw = prefs.getString(
+            UserProfileProvider.profileKeyForUid('uid-konsultan-1'),
+          ) ??
+          '';
       expect(raw.contains('currentPassword'), isFalse);
       expect(raw.contains('Secret2026#'), isFalse);
       // Field profil lain tetap tersimpan.
@@ -124,7 +129,8 @@ void main() {
       expect(provider.loginActivities, isEmpty);
     });
 
-    test('Enforced auth drops cached user_profile_data when Firebase Auth user is null', () async {
+    test('Enforced auth tanpa sesi Firebase tidak membaca profil tersimpan',
+        () async {
       SharedPreferences.setMockInitialValues({
         'user_profile_data': jsonEncode({
           'uid': 'uid-dinas-old',
@@ -144,13 +150,16 @@ void main() {
 
       expect(provider.isAuthenticated, isFalse);
       expect(provider.username, isEmpty);
+      // Data lama tidak dibaca dan tidak dihapus: migrasi yang memindahkannya.
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('user_profile_data'), isNull);
+      expect(prefs.getString('user_profile_data'), isNotNull);
     });
 
-    test('Enforced auth drops cached user_profile_data when UID mismatches active Firebase Auth session', () async {
+    test(
+        'Enforced auth with another UID does not read the other account profile',
+        () async {
       SharedPreferences.setMockInitialValues({
-        'user_profile_data': jsonEncode({
+        UserProfileProvider.profileKeyForUid('uid-dinas-old'): jsonEncode({
           'uid': 'uid-dinas-old',
           'username': 'dinas_pupr',
           'role': 'Dinas',
@@ -160,7 +169,8 @@ void main() {
       });
 
       final provider = UserProfileProvider(
-        authSessionResolver: () async => (enforceAuth: true, uid: 'uid-konsultan-new'),
+        authSessionResolver: () async =>
+            (enforceAuth: true, uid: 'uid-konsultan-new'),
       );
       while (!provider.isInitialized) {
         await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -168,13 +178,18 @@ void main() {
 
       expect(provider.isAuthenticated, isFalse);
       expect(provider.username, isEmpty);
+      expect(provider.role, isEmpty);
+      // Profil akun lain tetap tersimpan untuk akun pemiliknya.
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('user_profile_data'), isNull);
+      expect(
+        prefs.getString(UserProfileProvider.profileKeyForUid('uid-dinas-old')),
+        isNotNull,
+      );
     });
 
     test('Enforced auth restores cached profile when UID matches active Firebase Auth session', () async {
       SharedPreferences.setMockInitialValues({
-        'user_profile_data': jsonEncode({
+        UserProfileProvider.profileKeyForUid('uid-konsultan-1'): jsonEncode({
           'uid': 'uid-konsultan-1',
           'username': 'konsultan1',
           'role': 'Konsultan',
