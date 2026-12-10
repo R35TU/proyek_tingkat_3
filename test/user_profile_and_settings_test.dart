@@ -272,12 +272,16 @@ void main() {
       expect(userProf.role, 'Konsultan');
     });
 
-    testWidgets('PengaturanScreen renders preferences and handles backup info & clear cache', (tester) async {
+    testWidgets('PengaturanScreen renders preferences and keeps placeholder features disabled', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
       final userProf = UserProfileProvider();
+      final initialNotifPush = userProf.notifikasiPush;
+      final initialReminderTime = userProf.reminderTime;
+      final initialCacheSize = userProf.cacheSize;
+
       await tester.pumpWidget(buildTestApp(const PengaturanScreen(), userProf: userProf));
       await tester.pumpAndSettle();
 
@@ -286,29 +290,42 @@ void main() {
       expect(find.text('Tema Aplikasi'), findsOneWidget);
       expect(find.text('Bahasa'), findsOneWidget);
 
-      // Notifikasi
+      // Fitur Notifikasi dan Lainnya tetap tampil dengan status Belum tersedia
       expect(find.text('Notifikasi Push'), findsOneWidget);
       expect(find.text('Email Notifikasi'), findsOneWidget);
       expect(find.text('Notifikasi Proyek'), findsOneWidget);
       expect(find.text('Notifikasi Laporan'), findsOneWidget);
+      expect(find.text('Reminder Laporan Harian'), findsOneWidget);
+      expect(find.text('Backup Data'), findsOneWidget);
+      expect(find.text('Bersihkan Cache'), findsOneWidget);
+      expect(find.text('Belum tersedia'), findsNWidgets(7));
 
-      // Backup Data tap shows Version 2.0.0 info
-      await tester.tap(find.text('Backup Data'));
-      await tester.pumpAndSettle();
-      expect(find.text('Informasi Backup Cloud'), findsOneWidget);
-      expect(find.textContaining('Versi 2.0.0'), findsOneWidget);
+      // Seluruh Switch notifikasi harus dalam kondisi disabled
+      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+      expect(switches.length, 4);
+      for (final s in switches) {
+        expect(s.value, isFalse);
+        expect(s.onChanged, isNull);
+      }
 
-      await tester.tap(find.text('Mengerti'));
-      await tester.pumpAndSettle();
+      // Ketuk setiap fitur disabled -> tampil SnackBar tanpa membuka dialog/picker/ubah state
+      for (final label in [
+        'Notifikasi Push',
+        'Reminder Laporan Harian',
+        'Backup Data',
+        'Bersihkan Cache',
+      ]) {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pump();
+        expect(find.text('Fitur ini belum tersedia.'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(TimePickerDialog), findsNothing);
+      }
 
-      // Bersihkan Cache tap
-      await tester.tap(find.text('Bersihkan Cache'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bersihkan Cache'), findsWidgets);
-
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Bersihkan'));
-      await tester.pumpAndSettle();
-      expect(userProf.cacheSize, '0 KB');
+      expect(userProf.notifikasiPush, initialNotifPush);
+      expect(userProf.reminderTime, initialReminderTime);
+      expect(userProf.cacheSize, initialCacheSize);
     });
 
     testWidgets('KeamananScreen validates password criteria in real-time', (tester) async {
@@ -328,11 +345,19 @@ void main() {
       expect(find.text('Mengandung angka'), findsOneWidget);
       expect(find.text('Mengandung simbol'), findsOneWidget);
 
-      // Aktivitas Login Terakhir tanpa data dummy palsu
+      // Aktivitas Login Terakhir tampil dalam status disabled / Belum tersedia
       expect(find.text('Aktivitas Login Terakhir'), findsOneWidget);
       expect(find.text('iPhone 11'), findsNothing);
       expect(find.text('Lihat Semua Aktivitas'), findsOneWidget);
+      expect(find.text('Belum tersedia'), findsNWidgets(2));
       expect(find.text('Keluar Dari Semua Perangkat'), findsOneWidget);
+
+      // Ketuk Lihat Semua Aktivitas -> tampil SnackBar, tidak buka bottom sheet
+      await tester.ensureVisible(find.text('Lihat Semua Aktivitas'));
+      await tester.tap(find.text('Lihat Semua Aktivitas'));
+      await tester.pump();
+      expect(find.text('Fitur ini belum tersedia.'), findsOneWidget);
+      expect(find.text('Semua Aktivitas Login'), findsNothing);
 
       // Input password
       final currentPassField = find.widgetWithText(TextFormField, 'Masukkan password saat ini');
