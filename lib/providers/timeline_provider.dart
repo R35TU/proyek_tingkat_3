@@ -9,6 +9,9 @@ import 'package:tata_saka_app/models/timeline_event_model.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 
+/// Mengambil nama tampilan terbaru untuk sekumpulan UID pengguna.
+typedef ActorNameLoader = Future<Map<String, String>> Function(List<String> uids);
+
 class TimelineProvider with ChangeNotifier {
   static const String _storageKey = 'tata_saka_timeline_events_v1';
 
@@ -44,6 +47,18 @@ class TimelineProvider with ChangeNotifier {
   bool _loadInFlight = false;
   bool _disposed = false;
 
+  /// Cache nama pelaku terbaru per UID Firebase (uid -> nama tampilan).
+  final Map<String, String> _actorNamesByUid = {};
+
+  /// UID yang sudah pernah dicoba dimuat (termasuk yang profilnya tidak ada),
+  /// agar lookup tidak diulang untuk setiap event.
+  final Set<String> _actorUidLookupDone = {};
+  bool _actorLookupInFlight = false;
+
+  /// Sumber nama pelaku. `null` berarti membaca koleksi `users`; test dapat
+  /// menggantinya lewat konstruktor agar tidak butuh Firestore.
+  final ActorNameLoader? actorNameLoader;
+
   /// Jumlah event per halaman. Timeline hanya membaca halaman terbaru; sisa
   /// riwayat dimuat saat pengguna menekan "Muat lebih banyak".
   static const int _pageSize = 100;
@@ -66,7 +81,10 @@ class TimelineProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   List<TimelineEventModel> get allEvents => List.unmodifiable(_events);
 
-  TimelineProvider({bool seedDefaultIfEmpty = false}) {
+  TimelineProvider({
+    bool seedDefaultIfEmpty = false,
+    this.actorNameLoader,
+  }) {
     _loadFuture = loadEvents(seedDefaultIfEmpty: seedDefaultIfEmpty);
     // Muat ulang & berlangganan realtime begitu sesi login Firebase Auth
     // tersedia (sebelum login, rules menolak baca → timeline hanya terisi lokal).
@@ -128,6 +146,7 @@ class TimelineProvider with ChangeNotifier {
     _isLoading = false;
     _saveEvents();
     notifyListeners();
+    _scheduleActorNameResolution();
   }
 
   @override
@@ -215,6 +234,7 @@ class TimelineProvider with ChangeNotifier {
       _loadInFlight = false;
       _isLoading = false;
       if (!_disposed) notifyListeners();
+      if (!_disposed) _scheduleActorNameResolution();
       // Setelah baca awal selesai, jaga data tetap sinkron secara realtime.
       if (_eventsSub == null) _listenCloud();
     }
@@ -332,9 +352,134 @@ class TimelineProvider with ChangeNotifier {
     _events.sort((a, b) => b.timestamp.compareTo(a.timestamp));
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // IDENTITAS PELAKU (UID → NAMA PROFIL TERBARU)
+  // ═══════════════════════════════════════════════════════════════════════
+
+  /// Jadwalkan resolusi nama di luar alur render (tidak menahan pemuatan).
+  void _scheduleActorNameResolution() {
+    Future.microtask(() => resolveActorNames());
+  }
+
+  /// Muat nama tampilan dari koleksi `users` berdasarkan UID, dibagi menjadi
+  /// kelompok 10 UID per kueri agar tidak memanggil Firestore per event.
+  Future<Map<String, String>> _loadActorNamesFromFirestore(
+    List<String> uids,
+  ) async {
+    final result = <String, String>{};
+    final db = _db;
+    if (db == null || uids.isEmpty) return result;
+
+    for (var start = 0; start < uids.length; start += 10) {
+      final end = start + 10 < uids.length ? start + 10 : uids.length;
+      final chunk = uids.sublist(start, end);
+      try {
+        final snap = await db
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+        for (final doc in snap.docs) {
+          final data = doc.data();
+          final name = (data['namaLengkap'] ??
+                  data['full_name'] ??
+                  data['name'] ??
+                  '')
+              .toString()
+              .trim();
+          if (name.isNotEmpty) result[doc.id] = name;
+        }
+      } catch (e) {
+        debugPrint('[TimelineProvider] Gagal memuat nama pelaku: $e');
+      }
+    }
+    return result;
+  }
+
+  /// Nama pelaku yang ditampilkan untuk sebuah event.
+  ///
+  /// Urutan: nama profil terbaru (lewat `actorUid`) → nama yang tercatat saat
+  /// event dibuat → 'Pengguna'. UID selalu dicocokkan persis, tidak pernah
+  /// lewat kemiripan nama, sehingga identitas pengguna lain tidak tertukar.
+  String actorDisplayName(TimelineEventModel event) {
+    final uid = event.actorUid.trim();
+    if (uid.isNotEmpty) {
+      final resolved = (_actorNamesByUid[uid] ?? '').trim();
+      if (resolved.isNotEmpty) return resolved;
+    }
+    final recorded = event.actorName.trim();
+    return recorded.isNotEmpty ? recorded : 'Pengguna';
+  }
+
+  /// Perbarui nama pelaku di cache tanpa jaringan, misalnya setelah pengguna
+  /// mengganti nama profilnya sendiri.
+  void applyLocalActorName(String uid, String? name) {
+    final key = uid.trim();
+    final value = (name ?? '').trim();
+    if (key.isEmpty || value.isEmpty) return;
+    if (_actorNamesByUid[key] == value) return;
+    _actorNamesByUid[key] = value;
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Lengkapi nama pelaku untuk semua event yang menyimpan UID.
+  ///
+  /// Setiap UID hanya diminta sekali per sesi; ulangi dengan [force] bila nama
+  /// profil mungkin sudah berubah di perangkat lain.
+  Future<void> resolveActorNames({bool force = false}) async {
+    if (_disposed || _actorLookupInFlight) return;
+
+    final uids = <String>{};
+    for (final e in _events) {
+      final uid = e.actorUid.trim();
+      if (uid.isEmpty) continue;
+      if (!force) {
+        if (_actorNamesByUid.containsKey(uid)) continue;
+        if (_actorUidLookupDone.contains(uid)) continue;
+      }
+      uids.add(uid);
+    }
+    if (uids.isEmpty) return;
+
+    _actorLookupInFlight = true;
+    final requested = uids.toList();
+    _actorUidLookupDone.addAll(requested);
+    try {
+      final loader = actorNameLoader ?? _loadActorNamesFromFirestore;
+      final resolved = await loader(requested);
+      var changed = false;
+      resolved.forEach((uid, name) {
+        final value = name.trim();
+        if (value.isEmpty) return;
+        if (_actorNamesByUid[uid] == value) return;
+        _actorNamesByUid[uid] = value;
+        changed = true;
+      });
+      if (changed && !_disposed) notifyListeners();
+    } catch (e) {
+      debugPrint('[TimelineProvider] Resolusi nama pelaku gagal: $e');
+    } finally {
+      _actorLookupInFlight = false;
+    }
+  }
+
+  /// Event lama yang belum menyimpan UID pelaku (perlu migrasi data).
+  List<TimelineEventModel> get eventsWithoutActorUid =>
+      _events.where((e) => !e.hasActorUid).toList();
+
+  /// Jumlah event yang belum punya UID pelaku.
+  int get eventsWithoutActorUidCount => eventsWithoutActorUid.length;
+
+  /// UID yang dipakai event tetapi profilnya belum ditemukan.
+  Set<String> get unresolvedActorUids => _events
+      .where((e) =>
+          e.hasActorUid && !_actorNamesByUid.containsKey(e.actorUid.trim()))
+      .map((e) => e.actorUid.trim())
+      .toSet();
+
   /// Mencatat event baru ke dalam audit trail
   Future<void> logEvent({
     required String actorName,
+    String? actorUid,
     String actorRole = 'Konsultan',
     required String actionType,
     required String entityType,
@@ -362,10 +507,13 @@ class TimelineProvider with ChangeNotifier {
     final eventId = explicitId.isNotEmpty
         ? explicitId
         : 'timeline_${now.millisecondsSinceEpoch}_${_events.length + 1}';
+    // null = pengguna yang sedang login; '' = sengaja tanpa UID (event sistem).
+    final resolvedActorUid = (actorUid ?? _currentUid).trim();
     final event = TimelineEventModel(
       id: eventId,
       timestamp: eventTime,
       actorName: actorName,
+      actorUid: resolvedActorUid,
       actorRole: actorRole,
       actionType: actionType,
       entityType: entityType,
@@ -386,6 +534,11 @@ class TimelineProvider with ChangeNotifier {
     _events.removeWhere((e) => e.id == eventId);
     _events.insert(0, event);
     _sortEvents();
+    // Nama pelaku yang baru mencatat event berasal dari profil aktif → jadikan
+    // nama terbaru di cache agar tidak perlu lookup ulang.
+    if (resolvedActorUid.isNotEmpty && actorName.trim().isNotEmpty) {
+      _actorNamesByUid[resolvedActorUid] = actorName.trim();
+    }
     await _saveEvents();
     await _pushEventsToCloud([event]);
     notifyListeners();
@@ -938,7 +1091,8 @@ class TimelineProvider with ChangeNotifier {
         final q = searchQuery.trim().toLowerCase();
         final matchTitle = event.title.toLowerCase().contains(q);
         final matchDesc = event.description.toLowerCase().contains(q);
-        final matchActor = event.actorName.toLowerCase().contains(q);
+        final matchActor = actorDisplayName(event).toLowerCase().contains(q) ||
+            event.actorName.toLowerCase().contains(q);
         final matchKegiatan = (event.kegiatanName ?? '').toLowerCase().contains(q);
         final matchContract = event.contractName.toLowerCase().contains(q);
         final matchParam = event.changes.any((c) =>

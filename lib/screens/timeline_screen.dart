@@ -26,6 +26,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
   String? _selectedContractId;
   String? _selectedKegiatanName;
 
+  /// UID & nama profil terakhir yang sudah disinkronkan ke cache nama pelaku.
+  String _syncedActorUid = '';
+  String _syncedActorName = '';
+
   @override
   void initState() {
     super.initState();
@@ -33,7 +37,27 @@ class _TimelineScreenState extends State<TimelineScreen> {
       if (mounted) {
         final contracts = context.read<ContractProvider>().contracts;
         context.read<TimelineProvider>().syncWithContracts(contracts);
+        // Lengkapi nama pelaku dari profil terbaru (sekali per layar).
+        context.read<TimelineProvider>().resolveActorNames(force: true);
       }
+    });
+  }
+
+  /// Nama profil sendiri yang berubah harus langsung terlihat pada histori
+  /// lama. Cukup perbarui cache lokal; tidak perlu membaca ulang Firestore.
+  void _syncOwnActorName(
+    UserProfileProvider userProf,
+    TimelineProvider timelineProv,
+  ) {
+    final uid = userProf.uid.trim();
+    final name = userProf.namaLengkap.trim();
+    if (uid.isEmpty || name.isEmpty) return;
+    if (uid == _syncedActorUid && name == _syncedActorName) return;
+    _syncedActorUid = uid;
+    _syncedActorName = name;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      timelineProv.applyLocalActorName(uid, name);
     });
   }
 
@@ -76,6 +100,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final userProf = Provider.of<UserProfileProvider>(context);
     final timelineProv = Provider.of<TimelineProvider>(context);
     final contractProv = Provider.of<ContractProvider>(context);
+
+    _syncOwnActorName(userProf, timelineProv);
 
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
@@ -602,6 +628,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final textDark = colorScheme.onSurface;
     final textLight = semantic.textSecondary;
     final actionColors = _actionColors(context, event.actionType);
+    // Nama pelaku dari profil terbaru (berdasarkan UID), bukan nama yang
+    // dibekukan saat event dibuat.
+    final actorName = Provider.of<TimelineProvider>(context, listen: false)
+        .actorDisplayName(event);
 
     return IntrinsicHeight(
       child: Row(
@@ -816,8 +846,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                         Expanded(
                           child: Text(
                             event.actorRole.isNotEmpty
-                                ? '${event.actorName} (${event.actorRole})'
-                                : event.actorName,
+                                ? '$actorName (${event.actorRole})'
+                                : actorName,
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: TextStyle(

@@ -7,7 +7,15 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 class TimelineEventModel {
   final String id;
   final DateTime timestamp;
+
+  /// Nama pelaku saat event dibuat. Untuk event baru, nilai ini hanya cadangan
+  /// (fallback): nama yang ditampilkan diambil dari profil terbaru lewat
+  /// [actorUid]. Tetap disimpan agar histori lama tanpa UID dapat dibaca.
   final String actorName;
+
+  /// UID Firebase pelaku aktivitas. Kosong untuk event lama (sebelum perbaikan)
+  /// dan untuk event sintetis yang dibuat sistem, bukan oleh pengguna.
+  final String actorUid;
   final String actorRole; // 'Konsultan', 'Kontraktor', 'Dinas', 'Sistem'
   final String actionType; // 'CREATE', 'UPDATE', 'DELETE', 'APPROVE', 'UPLOAD'
   final String entityType; // 'KONTRAK', 'KEGIATAN', 'RKK', 'ADDENDUM', 'LAPORAN_HARIAN', 'LAPORAN_MINGGUAN', 'LAPORAN_BULANAN', 'DOKUMEN'
@@ -33,6 +41,7 @@ class TimelineEventModel {
     required this.id,
     required this.timestamp,
     required this.actorName,
+    this.actorUid = '',
     this.actorRole = 'Konsultan',
     required this.actionType,
     required this.entityType,
@@ -47,6 +56,30 @@ class TimelineEventModel {
     this.changes = const [],
     this.metadata = const {},
   });
+
+  /// True bila event menyimpan UID pelaku (event baru).
+  bool get hasActorUid => actorUid.trim().isNotEmpty;
+
+  /// Salinan event dengan UID pelaku ditambahkan (dipakai migrasi/backfill).
+  TimelineEventModel withActorUid(String uid) => TimelineEventModel(
+    id: id,
+    timestamp: timestamp,
+    actorName: actorName,
+    actorUid: uid.trim(),
+    actorRole: actorRole,
+    actionType: actionType,
+    entityType: entityType,
+    contractId: contractId,
+    contractName: contractName,
+    kegiatanId: kegiatanId,
+    kegiatanName: kegiatanName,
+    kontraktorName: kontraktorName,
+    dinasName: dinasName,
+    title: title,
+    description: description,
+    changes: changes,
+    metadata: metadata,
+  );
 
   /// Mengelompokkan tipe entity ke dalam Kategori Filter Utama
   String get category {
@@ -202,6 +235,7 @@ class TimelineEventModel {
     'id': id,
     'timestamp': timestamp.toIso8601String(),
     'actorName': actorName,
+    'actorUid': actorUid,
     'actorRole': actorRole,
     'actionType': actionType,
     'entityType': entityType,
@@ -235,6 +269,7 @@ class TimelineEventModel {
           ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
           : DateTime.now(),
       actorName: json['actorName']?.toString() ?? 'Pengguna',
+      actorUid: json['actorUid']?.toString() ?? '',
       actorRole: json['actorRole']?.toString() ?? 'Konsultan',
       actionType: json['actionType']?.toString() ?? 'CREATE',
       entityType: json['entityType']?.toString() ?? 'KONTRAK',

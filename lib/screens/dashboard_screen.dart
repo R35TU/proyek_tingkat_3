@@ -1148,11 +1148,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isDark = context.isDarkMode;
     final actionColors = _timelineActionColors(context, event.actionType);
     final timeLabel = _formatTimelineEventTime(event);
-    final actorLabel = event.actorName.isNotEmpty
-        ? (event.actorRole.isNotEmpty
-              ? 'Oleh: ${event.actorName} (${event.actorRole})'
-              : 'Oleh: ${event.actorName}')
-        : 'Oleh: CV. Tata Saka (Konsultan)';
+    // Nama pelaku mengikuti profil terbaru (lewat UID), bukan nama lama yang
+    // dibekukan saat event dibuat.
+    final actorName = Provider.of<TimelineProvider>(context, listen: false)
+        .actorDisplayName(event);
+    final actorLabel = event.actorRole.isNotEmpty
+        ? 'Oleh: $actorName (${event.actorRole})'
+        : 'Oleh: $actorName';
 
     return Container(
       padding: const EdgeInsets.all(16),
