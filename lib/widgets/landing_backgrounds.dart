@@ -4,11 +4,85 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Shared background visual layers for [LandingScreen].
+/// Shared background visual layers for [LandingScreen] and [LoginScreen].
 ///
 /// Mirrors the architectural blueprint / topographic contour / aerial-bridge
-/// backgrounds from the landing reference while adapting cleanly to both
+/// backgrounds from the design references while adapting cleanly to both
 /// Light Mode and Dark Mode without offscreen layer allocations.
+
+ui.Shader _buildEllipticalMaskShader({
+  required Size size,
+  required Color color,
+  required Offset centerFraction,
+  required Offset radiiFraction,
+  required double solidStop,
+}) {
+  final rx = math.max(1.0, size.width * radiiFraction.dx);
+  final ry = math.max(1.0, size.height * radiiFraction.dy);
+  final cx = size.width * centerFraction.dx;
+  final cy = size.height * centerFraction.dy;
+  final matrix = Float64List.fromList([
+    rx, 0, 0, 0,
+    0, ry, 0, 0,
+    0, 0, 1, 0,
+    cx, cy, 0, 1,
+  ]);
+  return ui.Gradient.radial(
+    Offset.zero,
+    1.0,
+    [color, color, color.withValues(alpha: 0)],
+    [0.0, solidStop, 1.0],
+    TileMode.clamp,
+    matrix,
+  );
+}
+
+Path _buildCombinedPathFromPolygons(List<List<double>> polygons) {
+  final path = Path();
+  for (final coords in polygons) {
+    path.moveTo(coords[0], coords[1]);
+    for (int i = 2; i < coords.length; i += 2) {
+      path.lineTo(coords[i], coords[i + 1]);
+    }
+    path.close();
+  }
+  return path;
+}
+
+void _paintCornerReticles(Canvas canvas, Size size, Color crosshairColor) {
+  if (size.width < 112 || size.height < 112) return;
+
+  final reticlePaint = Paint()
+    ..color = crosshairColor
+    ..strokeWidth = 1.5
+    ..style = PaintingStyle.stroke;
+
+  const double inset = 28;
+  const double halfSize = 14;
+  const double circleRadius = 6;
+  const double offsetFromEdge = inset + halfSize;
+
+  final centers = [
+    const Offset(offsetFromEdge, offsetFromEdge),
+    Offset(size.width - offsetFromEdge, offsetFromEdge),
+    Offset(offsetFromEdge, size.height - offsetFromEdge),
+    Offset(size.width - offsetFromEdge, size.height - offsetFromEdge),
+  ];
+
+  for (final center in centers) {
+    canvas.drawLine(
+      Offset(center.dx, center.dy - halfSize),
+      Offset(center.dx, center.dy + halfSize),
+      reticlePaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx - halfSize, center.dy),
+      Offset(center.dx + halfSize, center.dy),
+      reticlePaint,
+    );
+    canvas.drawCircle(center, circleRadius, reticlePaint);
+  }
+}
 
 /// Reusable `48x48` engineering grid painter supporting flat, radial-elliptical,
 /// or vertical fade masks.
@@ -16,11 +90,17 @@ class LandingGridPainter extends CustomPainter {
   final Color lineColor;
   final double gridSize;
   final LandingGridMask mask;
+  final Offset radialCenterFraction;
+  final Offset radialRadiiFraction;
+  final double radialSolidStop;
 
   const LandingGridPainter({
     required this.lineColor,
     this.gridSize = 48,
     this.mask = LandingGridMask.none,
+    this.radialCenterFraction = const Offset(0.5, 0.45),
+    this.radialRadiiFraction = const Offset(0.75, 0.85),
+    this.radialSolidStop = 0.25,
   });
 
   @override
@@ -35,27 +115,12 @@ class LandingGridPainter extends CustomPainter {
       case LandingGridMask.none:
         break;
       case LandingGridMask.radialEllipse:
-        final rx = math.max(1.0, size.width * 0.75);
-        final ry = math.max(1.0, size.height * 0.85);
-        final cx = size.width * 0.5;
-        final cy = size.height * 0.45;
-        final matrix = Float64List.fromList([
-          rx, 0, 0, 0,
-          0, ry, 0, 0,
-          0, 0, 1, 0,
-          cx, cy, 0, 1,
-        ]);
-        paint.shader = ui.Gradient.radial(
-          Offset.zero,
-          1.0,
-          [
-            lineColor,
-            lineColor,
-            lineColor.withValues(alpha: 0),
-          ],
-          const [0.0, 0.25, 1.0],
-          TileMode.clamp,
-          matrix,
+        paint.shader = _buildEllipticalMaskShader(
+          size: size,
+          color: lineColor,
+          centerFraction: radialCenterFraction,
+          radiiFraction: radialRadiiFraction,
+          solidStop: radialSolidStop,
         );
       case LandingGridMask.verticalFadeTop:
         paint.shader = ui.Gradient.linear(
@@ -82,7 +147,10 @@ class LandingGridPainter extends CustomPainter {
   bool shouldRepaint(covariant LandingGridPainter oldDelegate) =>
       oldDelegate.lineColor != lineColor ||
       oldDelegate.gridSize != gridSize ||
-      oldDelegate.mask != mask;
+      oldDelegate.mask != mask ||
+      oldDelegate.radialCenterFraction != radialCenterFraction ||
+      oldDelegate.radialRadiiFraction != radialRadiiFraction ||
+      oldDelegate.radialSolidStop != radialSolidStop;
 }
 
 /// Masking mode for [LandingGridPainter].
@@ -151,39 +219,7 @@ class _SystemSectionPainter extends CustomPainter {
       mask: LandingGridMask.radialEllipse,
     ).paint(canvas, size);
 
-    // Draw corner surveying reticles (28x28 crosshair + r=6 circle) inset 28px.
-    if (size.width < 112 || size.height < 112) return;
-
-    final reticlePaint = Paint()
-      ..color = crosshairColor
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-
-    const double inset = 28;
-    const double halfSize = 14;
-    const double circleRadius = 6;
-    const double offsetFromEdge = inset + halfSize;
-
-    final centers = [
-      const Offset(offsetFromEdge, offsetFromEdge),
-      Offset(size.width - offsetFromEdge, offsetFromEdge),
-      Offset(offsetFromEdge, size.height - offsetFromEdge),
-      Offset(size.width - offsetFromEdge, size.height - offsetFromEdge),
-    ];
-
-    for (final center in centers) {
-      canvas.drawLine(
-        Offset(center.dx, center.dy - halfSize),
-        Offset(center.dx, center.dy + halfSize),
-        reticlePaint,
-      );
-      canvas.drawLine(
-        Offset(center.dx - halfSize, center.dy),
-        Offset(center.dx + halfSize, center.dy),
-        reticlePaint,
-      );
-      canvas.drawCircle(center, circleRadius, reticlePaint);
-    }
+    _paintCornerReticles(canvas, size, crosshairColor);
   }
 
   @override
@@ -232,23 +268,12 @@ class LandingTopographicBackground extends StatelessWidget {
 class _TopographicBackgroundPainter extends CustomPainter {
   static const double _viewWidth = 1200;
   static const double _viewHeight = 2600;
-  static final Path _combinedContourPath = _buildCombinedContourPath();
+  static final Path _combinedContourPath =
+      _buildCombinedPathFromPolygons(_contourPolygons);
 
   final Color contourColor;
 
   const _TopographicBackgroundPainter({required this.contourColor});
-
-  static Path _buildCombinedContourPath() {
-    final path = Path();
-    for (final coords in _contourPolygons) {
-      path.moveTo(coords[0], coords[1]);
-      for (int i = 2; i < coords.length; i += 2) {
-        path.lineTo(coords[i], coords[i + 1]);
-      }
-      path.close();
-    }
-    return path;
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -401,7 +426,7 @@ class LandingFooterBackground extends StatelessWidget {
               child: ExcludeSemantics(
                 child: RepaintBoundary(
                   child: CustomPaint(
-                    painter: _CableStayedBridgePainter(
+                    painter: CableStayedBridgePainter(
                       strokeColor: Colors.white.withValues(alpha: 0.16),
                     ),
                   ),
@@ -416,7 +441,145 @@ class LandingFooterBackground extends StatelessWidget {
   }
 }
 
-class _CableStayedBridgePainter extends CustomPainter {
+/// Architectural backdrop for [LoginScreen]: radial-masked `48px` grid +
+/// `1200x900` topographic contour rings, 4 corner surveying crosshairs, and a
+/// bottom cable-stayed bridge wireframe silhouette.
+class LoginArchitecturalBackground extends StatelessWidget {
+  final Widget child;
+  final Color gridColor;
+  final Color contourColor;
+  final Color crosshairColor;
+  final Color bridgeStrokeColor;
+
+  const LoginArchitecturalBackground({
+    super.key,
+    required this.child,
+    required this.gridColor,
+    required this.contourColor,
+    required this.crosshairColor,
+    required this.bridgeStrokeColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _LoginArchitecturalPainter(
+                    gridColor: gridColor,
+                    contourColor: contourColor,
+                    crosshairColor: crosshairColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 150,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: CableStayedBridgePainter(
+                    strokeColor: bridgeStrokeColor,
+                    includePierTicks: false,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _LoginArchitecturalPainter extends CustomPainter {
+  static const double _viewWidth = 1200;
+  static const double _viewHeight = 900;
+  static final Path _loginContourPath =
+      _buildCombinedPathFromPolygons(_loginContourPolygons);
+
+  final Color gridColor;
+  final Color contourColor;
+  final Color crosshairColor;
+
+  const _LoginArchitecturalPainter({
+    required this.gridColor,
+    required this.contourColor,
+    required this.crosshairColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+
+    const centerFraction = Offset(0.55, 0.45);
+    const radiiFraction = Offset(0.85, 0.90);
+    const double solidStop = 0.30;
+
+    LandingGridPainter(
+      lineColor: gridColor,
+      gridSize: 48,
+      mask: LandingGridMask.radialEllipse,
+      radialCenterFraction: centerFraction,
+      radialRadiiFraction: radiiFraction,
+      radialSolidStop: solidStop,
+    ).paint(canvas, size);
+
+    final double scale = math.max(
+      size.width / _viewWidth,
+      size.height / _viewHeight,
+    );
+    if (scale > 0) {
+      final double drawW = _viewWidth * scale;
+      final double drawH = _viewHeight * scale;
+      final double dx = (size.width - drawW) * 0.5;
+      final double dy = (size.height - drawH) * 0.5;
+
+      final contourPaint = Paint()
+        ..color = contourColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..shader = _buildEllipticalMaskShader(
+          size: size,
+          color: contourColor,
+          centerFraction: centerFraction,
+          radiiFraction: radiiFraction,
+          solidStop: solidStop,
+        );
+
+      final transformedPath = _loginContourPath.transform(
+        Float64List.fromList([
+          scale, 0, 0, 0,
+          0, scale, 0, 0,
+          0, 0, 1, 0,
+          dx, dy, 0, 1,
+        ]),
+      );
+      canvas.drawPath(transformedPath, contourPaint);
+    }
+
+    _paintCornerReticles(canvas, size, crosshairColor);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LoginArchitecturalPainter oldDelegate) =>
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.contourColor != contourColor ||
+      oldDelegate.crosshairColor != crosshairColor;
+}
+
+class CableStayedBridgePainter extends CustomPainter {
   static const double _viewWidth = 1200;
   static const double _viewHeight = 152;
   static const List<double> _cableOffsets = [
@@ -427,8 +590,12 @@ class _CableStayedBridgePainter extends CustomPainter {
   ];
 
   final Color strokeColor;
+  final bool includePierTicks;
 
-  const _CableStayedBridgePainter({required this.strokeColor});
+  const CableStayedBridgePainter({
+    required this.strokeColor,
+    this.includePierTicks = true,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -466,14 +633,17 @@ class _CableStayedBridgePainter extends CustomPainter {
     }
 
     // Sub-deck pier ticks.
-    for (final x in _pierTicksX) {
-      canvas.drawLine(pt(x, 136), pt(x, 150), paint);
+    if (includePierTicks) {
+      for (final x in _pierTicksX) {
+        canvas.drawLine(pt(x, 136), pt(x, 150), paint);
+      }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _CableStayedBridgePainter oldDelegate) =>
-      oldDelegate.strokeColor != strokeColor;
+  bool shouldRepaint(covariant CableStayedBridgePainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor ||
+      oldDelegate.includePierTicks != includePierTicks;
 }
 
 /// Exact 35 topographic contour rings from the SVG `1200x2600` viewBox,
@@ -800,5 +970,191 @@ const List<List<double>> _contourPolygons = [
     -71, 2260, -49, 2239, -29, 2214, -8, 2184, 16, 2150, 49, 2120, 89, 2106,
     131, 2113, 165, 2141, 189, 2182, 203, 2223, 214, 2256, 229, 2279, 253, 2294,
     284, 2310, 315, 2333, 338, 2364,
+  ],
+];
+
+/// Exact 21 topographic contour rings from the login `1200x900` SVG backdrop.
+const List<List<double>> _loginContourPolygons = [
+  // Top-left cluster (~120, 160)
+  [
+    157, 160, 153, 164, 149, 168, 146, 172, 145, 176, 144, 181, 142, 185, 139,
+    190, 135, 193, 130, 195, 125, 196, 120, 198, 114, 199, 108, 199, 102, 198,
+    97, 194, 95, 188, 94, 181, 95, 175, 95, 171, 93, 167, 90, 164, 85, 160, 81,
+    154, 80, 148, 81, 142, 84, 137, 89, 133, 95, 131, 100, 129, 105, 127, 109,
+    125, 115, 125, 120, 126, 124, 128, 128, 130, 132, 132, 136, 133, 142, 134,
+    149, 134, 155, 137, 160, 141, 162, 147, 161, 154,
+  ],
+  [
+    195, 160, 186, 169, 178, 177, 173, 184, 170, 192, 168, 202, 164, 211, 158,
+    220, 150, 226, 140, 230, 130, 233, 120, 236, 108, 238, 96, 239, 85, 236,
+    75, 228, 70, 217, 69, 203, 70, 191, 70, 182, 67, 175, 60, 168, 51, 160, 43,
+    149, 40, 136, 42, 124, 49, 114, 59, 107, 70, 103, 80, 98, 90, 95, 99, 91,
+    110, 90, 119, 92, 129, 96, 137, 101, 144, 105, 153, 107, 164, 108, 178, 109,
+    191, 114, 201, 122, 205, 134, 202, 148,
+  ],
+  [
+    233, 160, 219, 174, 207, 185, 200, 196, 196, 209, 193, 223, 187, 237, 177,
+    250, 165, 259, 150, 265, 135, 269, 120, 274, 102, 278, 84, 279, 67, 274,
+    53, 263, 45, 245, 43, 225, 45, 207, 45, 193, 41, 183, 30, 172, 17, 160, 5,
+    143, 0, 124, 3, 106, 14, 92, 29, 81, 45, 74, 61, 68, 75, 62, 89, 57, 105,
+    55, 119, 58, 133, 64, 145, 72, 157, 78, 170, 81, 187, 82, 207, 84, 227, 91,
+    242, 104, 248, 122, 244, 142,
+  ],
+  [
+    270, 160, 252, 179, 236, 194, 226, 208, 221, 225, 217, 244, 209, 263, 197,
+    280, 180, 292, 161, 300, 141, 306, 120, 312, 97, 317, 73, 319, 50, 313, 31,
+    297, 21, 274, 18, 247, 20, 223, 20, 205, 14, 190, 0, 177, -17, 160, -32,
+    138, -39, 113, -35, 89, -20, 69, 0, 55, 21, 46, 41, 37, 60, 30, 79, 23,
+    100, 21, 119, 24, 138, 32, 154, 42, 169, 51, 187, 55, 209, 56, 236, 59,
+    262, 68, 282, 85, 291, 109, 285, 136,
+  ],
+  [
+    308, 160, 285, 183, 265, 202, 253, 220, 247, 241, 241, 265, 232, 289, 216,
+    310, 195, 325, 171, 335, 146, 342, 120, 350, 91, 357, 61, 358, 32, 351, 9,
+    331, -3, 302, -6, 269, -4, 239, -3, 216, -11, 198, -28, 181, -51, 160,
+    -71, 132, -79, 101, -73, 71, -55, 47, -30, 29, -3, 17, 21, 7, 45, -2, 69,
+    -10, 95, -13, 119, -9, 142, 0, 162, 13, 182, 23, 204, 28, 232, 30, 265, 34,
+    298, 45, 323, 67, 333, 97, 327, 130,
+  ],
+  [
+    346, 160, 318, 188, 294, 211, 280, 233, 272, 258, 266, 286, 254, 315, 235,
+    340, 210, 358, 181, 370, 151, 379, 120, 388, 85, 396, 49, 398, 15, 389,
+    -12, 366, -28, 331, -32, 291, -29, 255, -28, 227, -37, 206, -58, 185, -85,
+    160, -109, 127, -119, 89, -112, 53, -90, 24, -60, 3, -28, -10, 2, -23, 31,
+    -34, 59, -44, 90, -48, 119, -43, 147, -31, 171, -15, 194, -3, 221, 2, 254,
+    4, 294, 8, 334, 22, 364, 48, 376, 84, 368, 124,
+  ],
+  [
+    383, 160, 351, 193, 323, 219, 306, 245, 298, 274, 290, 307, 277, 341, 255,
+    370, 225, 391, 191, 405, 156, 415, 120, 426, 80, 435, 38, 438, -2, 427,
+    -34, 400, -53, 359, -57, 313, -54, 271, -53, 239, -64, 214, -88, 189, -120,
+    160, -147, 121, -159, 77, -151, 36, -125, 1, -90, -22, -52, -39, -17, -53,
+    16, -67, 49, -78, 85, -83, 119, -77, 152, -62, 180, -45, 207, -30, 237,
+    -23, 276, -21, 323, -16, 369, 0, 404, 29, 419, 72, 410, 118,
+  ],
+
+  // Bottom-right cluster (~1000, 720)
+  [
+    1033, 720, 1032, 724, 1032, 729, 1032, 734, 1032, 741, 1031, 747, 1028,
+    753, 1023, 756, 1017, 757, 1010, 755, 1004, 751, 1000, 748, 996, 747, 991,
+    747, 986, 748, 980, 749, 974, 748, 969, 746, 966, 741, 964, 736, 962, 730,
+    961, 725, 961, 720, 961, 714, 963, 709, 967, 704, 972, 702, 977, 700, 981,
+    698, 984, 696, 987, 691, 990, 686, 994, 680, 1000, 676, 1006, 675, 1012,
+    678, 1016, 683, 1019, 689, 1022, 694, 1024, 698, 1027, 702, 1029, 706,
+    1032, 710, 1033, 715,
+  ],
+  [
+    1066, 720, 1065, 729, 1064, 739, 1065, 749, 1065, 762, 1063, 774, 1057,
+    786, 1047, 793, 1034, 794, 1020, 790, 1009, 783, 1000, 777, 992, 774, 983,
+    775, 973, 777, 961, 779, 949, 777, 939, 772, 932, 763, 928, 752, 925, 741,
+    923, 730, 922, 720, 922, 708, 926, 698, 934, 689, 944, 684, 954, 680, 963,
+    677, 969, 672, 974, 663, 980, 652, 988, 641, 1000, 633, 1012, 631, 1024,
+    637, 1033, 646, 1039, 658, 1044, 669, 1048, 677, 1054, 685, 1059, 692,
+    1064, 701, 1066, 710,
+  ],
+  [
+    1099, 720, 1098, 734, 1097, 748, 1097, 764, 1098, 783, 1095, 802, 1086,
+    819, 1070, 830, 1051, 832, 1031, 825, 1013, 815, 1000, 806, 988, 801, 975,
+    802, 960, 806, 942, 809, 924, 806, 909, 798, 899, 784, 892, 768, 888, 752,
+    885, 736, 883, 720, 884, 703, 890, 687, 901, 674, 916, 666, 931, 660, 944,
+    656, 954, 648, 961, 635, 970, 618, 982, 601, 1000, 590, 1019, 587, 1036,
+    595, 1050, 610, 1059, 627, 1066, 643, 1073, 656, 1081, 667, 1089, 679,
+    1096, 691, 1099, 705,
+  ],
+  [
+    1132, 720, 1130, 738, 1129, 758, 1130, 779, 1130, 804, 1126, 829, 1114,
+    852, 1094, 866, 1068, 869, 1041, 861, 1018, 847, 1000, 834, 984, 828, 967,
+    830, 947, 835, 923, 839, 899, 835, 879, 824, 865, 806, 857, 785, 851, 763,
+    847, 741, 844, 720, 845, 697, 853, 676, 868, 659, 888, 648, 909, 641, 926,
+    634, 938, 624, 948, 607, 960, 584, 977, 562, 1000, 546, 1025, 543, 1048,
+    554, 1066, 573, 1079, 596, 1088, 618, 1097, 635, 1108, 650, 1119, 665,
+    1128, 682, 1132, 700,
+  ],
+  [
+    1166, 720, 1163, 743, 1162, 767, 1162, 794, 1163, 825, 1158, 857, 1143,
+    885, 1118, 903, 1085, 906, 1051, 896, 1022, 879, 1000, 863, 980, 856, 959,
+    857, 933, 864, 904, 868, 874, 864, 849, 850, 832, 827, 821, 801, 814, 774,
+    809, 747, 806, 720, 807, 692, 816, 666, 835, 644, 860, 630, 886, 621, 907,
+    613, 923, 600, 935, 579, 950, 551, 971, 522, 1000, 503, 1031, 499, 1060,
+    512, 1083, 537, 1098, 565, 1110, 592, 1121, 614, 1135, 633, 1149, 651,
+    1160, 672, 1165, 696,
+  ],
+  [
+    1199, 720, 1196, 748, 1194, 777, 1195, 809, 1196, 846, 1190, 884, 1172,
+    918, 1141, 940, 1102, 944, 1062, 931, 1027, 910, 1000, 892, 976, 883, 951,
+    885, 920, 893, 885, 898, 849, 893, 819, 876, 798, 849, 785, 817, 777, 785,
+    771, 752, 767, 720, 768, 686, 780, 655, 802, 629, 832, 612, 863, 601, 889,
+    592, 908, 577, 922, 551, 940, 517, 965, 483, 1000, 460, 1038, 455, 1073,
+    471, 1100, 500, 1118, 535, 1132, 567, 1146, 593, 1162, 615, 1178, 638,
+    1192, 663, 1199, 691,
+  ],
+  [
+    1232, 720, 1229, 752, 1227, 786, 1228, 824, 1228, 867, 1221, 912, 1201,
+    952, 1165, 977, 1119, 981, 1072, 967, 1032, 942, 1000, 920, 972, 910, 943,
+    913, 907, 922, 866, 928, 824, 922, 789, 902, 765, 870, 750, 834, 740, 796,
+    733, 758, 728, 720, 730, 681, 743, 644, 769, 614, 804, 594, 840, 582, 871,
+    571, 892, 553, 910, 523, 930, 483, 960, 443, 1000, 416, 1044, 411, 1085,
+    429, 1116, 464, 1138, 504, 1154, 541, 1170, 572, 1189, 598, 1208, 624,
+    1224, 654, 1232, 686,
+  ],
+
+  // Top-right cluster (~900, 120)
+  [
+    935, 120, 930, 124, 927, 128, 926, 131, 925, 136, 925, 141, 923, 146, 920,
+    151, 915, 154, 910, 156, 905, 157, 900, 158, 894, 159, 888, 159, 883, 157,
+    878, 152, 876, 146, 876, 140, 876, 135, 875, 131, 872, 128, 868, 124, 863,
+    120, 859, 114, 858, 107, 860, 102, 865, 97, 870, 94, 876, 92, 881, 90, 885,
+    88, 890, 87, 895, 86, 900, 86, 904, 88, 908, 90, 912, 91, 917, 92, 923, 92,
+    930, 93, 936, 96, 940, 101, 941, 107, 939, 114,
+  ],
+  [
+    970, 120, 961, 128, 955, 136, 952, 143, 951, 153, 950, 163, 946, 173, 940,
+    182, 931, 188, 921, 192, 910, 195, 900, 197, 888, 199, 876, 198, 866, 194,
+    857, 185, 853, 173, 852, 161, 852, 150, 850, 142, 845, 136, 836, 129, 826,
+    120, 819, 108, 817, 95, 821, 84, 830, 75, 841, 69, 852, 65, 862, 61, 871,
+    57, 880, 54, 890, 52, 900, 53, 909, 56, 917, 60, 925, 63, 935, 64, 947, 64,
+    961, 67, 973, 72, 981, 82, 983, 95, 979, 108,
+  ],
+  [
+    1006, 120, 992, 133, 983, 144, 978, 155, 977, 169, 975, 185, 970, 200, 960,
+    213, 946, 222, 931, 228, 916, 232, 900, 236, 882, 238, 865, 237, 849, 231,
+    836, 218, 830, 200, 828, 182, 828, 166, 825, 153, 817, 144, 804, 133, 790,
+    120, 778, 102, 775, 83, 782, 66, 795, 52, 812, 43, 828, 37, 843, 32, 857,
+    26, 871, 21, 885, 18, 900, 20, 913, 24, 926, 30, 938, 34, 953, 36, 971, 37,
+    991, 40, 1010, 49, 1022, 64, 1025, 83, 1018, 102,
+  ],
+  [
+    1041, 120, 1023, 137, 1010, 152, 1004, 167, 1002, 186, 1000, 207, 993, 227,
+    980, 245, 962, 257, 942, 264, 921, 270, 900, 274, 877, 278, 853, 277, 832,
+    268, 815, 251, 806, 227, 804, 202, 804, 181, 801, 165, 790, 152, 773, 138,
+    753, 120, 738, 96, 734, 71, 742, 48, 760, 30, 782, 18, 804, 10, 824, 2,
+    843, -4, 861, -11, 880, -14, 900, -13, 918, -6, 935, 0, 951, 6, 971, 8,
+    995, 9, 1022, 14, 1046, 25, 1063, 45, 1066, 70, 1058, 97,
+  ],
+  [
+    1076, 120, 1054, 142, 1038, 160, 1030, 179, 1028, 202, 1025, 228, 1016,
+    254, 1000, 276, 978, 291, 953, 300, 926, 307, 900, 313, 871, 317, 842, 316,
+    815, 305, 794, 283, 783, 254, 780, 223, 780, 196, 776, 176, 763, 160, 741,
+    142, 716, 120, 698, 90, 693, 59, 703, 30, 725, 7, 753, -6, 781, -17, 805,
+    -26, 828, -35, 851, -44, 875, -48, 900, -46, 922, -38, 943, -29, 964, -21,
+    989, -19, 1019, -17, 1052, -12, 1083, 2, 1103, 26, 1108, 58, 1097, 91,
+  ],
+  [
+    1112, 120, 1085, 146, 1066, 168, 1057, 191, 1054, 219, 1050, 250, 1040,
+    281, 1020, 307, 993, 325, 963, 337, 932, 345, 900, 352, 865, 357, 830, 355,
+    798, 342, 773, 316, 760, 281, 756, 244, 756, 212, 751, 187, 735, 168, 709,
+    147, 680, 120, 657, 85, 651, 47, 664, 12, 690, -14, 724, -32, 757, -44,
+    787, -55, 814, -67, 842, -77, 870, -82, 900, -79, 927, -70, 952, -58, 977,
+    -50, 1007, -46, 1043, -45, 1083, -38, 1120, -21, 1144, 8, 1150, 46, 1137,
+    85,
+  ],
+  [
+    1147, 120, 1116, 151, 1093, 176, 1083, 203, 1079, 235, 1075, 272, 1063,
+    308, 1040, 338, 1009, 360, 974, 373, 937, 382, 900, 391, 860, 396, 819,
+    394, 781, 379, 752, 349, 736, 308, 732, 264, 732, 227, 727, 198, 708, 176,
+    677, 151, 643, 120, 617, 79, 610, 34, 624, -5, 655, -36, 694, -57, 733,
+    -72, 768, -84, 800, -98, 832, -110, 866, -116, 900, -112, 931, -101, 961,
+    -88, 990, -78, 1025, -74, 1066, -72, 1113, -65, 1156, -45, 1185, -10, 1192,
+    34, 1176, 80,
   ],
 ];
