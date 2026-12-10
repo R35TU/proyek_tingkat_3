@@ -3,8 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
-import 'package:tata_saka_app/widgets/responsive_layout.dart';
-import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class PengaturanScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -204,225 +202,16 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     );
   }
 
-  void _showReminderSettingsDialog(BuildContext context) async {
-    final provider = context.read<UserProfileProvider>();
-    final parts = provider.reminderTime.split(':');
-    final initialTime = TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 17,
-      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
-    );
-
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initialTime,
-    );
-
-    if (picked != null) {
-      final hourStr = picked.hour.toString().padLeft(2, '0');
-      final minuteStr = picked.minute.toString().padLeft(2, '0');
-      provider.setReminderLaporanHarian(true, time: '$hourStr:$minuteStr');
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(provider.isEnglish
-              ? 'Reminder time set to $hourStr:$minuteStr.'
-              : 'Waktu reminder berhasil diatur ke pukul $hourStr:$minuteStr WIB.'),
+  void _showUnavailableSnackBar(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Fitur ini belum tersedia.'),
+          duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
       );
-    }
-  }
-
-  void _showBackupInfoDialog(BuildContext context) {
-    final userProf = context.read<UserProfileProvider>();
-
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        final colorScheme = ctx.colorScheme;
-        final semantic = ctx.semantic;
-        return AlertDialog(
-          backgroundColor: colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colorScheme.outline),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: semantic.accentContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.cloud_upload_outlined,
-                  color: semantic.accent,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  userProf.tr('settings_backup_dialog_title'),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                userProf.tr('settings_backup_dialog_msg'),
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: colorScheme.onSurface,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: semantic.surfaceVariant,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: colorScheme.outline),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, size: 16, color: semantic.accent),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${userProf.tr('settings_backup_sub')} ${userProf.lastBackupDate}',
-                        style: TextStyle(fontSize: 12, color: semantic.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              style: ResponsiveBreakpoints.isDesktop(ctx)
-                  ? WebButtonStyles.primary(ctx, size: WebButtonSize.dialog)
-                  : null,
-              child: Text(
-                userProf.isEnglish ? 'Understood' : 'Mengerti',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: ResponsiveBreakpoints.isDesktop(ctx)
-                      ? null
-                      : semantic.accent,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _showClearCacheDialog(BuildContext context) {
-    final userProf = context.read<UserProfileProvider>();
-
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        final colorScheme = ctx.colorScheme;
-        final semantic = ctx.semantic;
-        return AlertDialog(
-          backgroundColor: colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colorScheme.outline),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: semantic.dangerContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.delete_outline,
-                  color: semantic.danger,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  userProf.tr('settings_clear_cache_dialog_title'),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            '${userProf.tr('settings_clear_cache_dialog_msg')}\n(${userProf.tr('settings_clear_cache_sub')} ${userProf.cacheSize})',
-            style: TextStyle(
-              fontSize: 13.5,
-              color: colorScheme.onSurface,
-              height: 1.4,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              style: ResponsiveBreakpoints.isDesktop(ctx)
-                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
-                  : null,
-              child: Text(
-                userProf.tr('btn_cancel'),
-                style: TextStyle(
-                  color: ResponsiveBreakpoints.isDesktop(ctx)
-                      ? null
-                      : semantic.textSecondary,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              style: ResponsiveBreakpoints.isDesktop(ctx)
-                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
-                  : ElevatedButton.styleFrom(
-                      backgroundColor: semantic.danger,
-                      foregroundColor: semantic.onDanger,
-                      elevation: 0,
-                    ),
-              onPressed: () {
-                context.read<UserProfileProvider>().clearCache();
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      userProf.tr('settings_clear_cache_success'),
-                      style: TextStyle(color: semantic.onSuccess),
-                    ),
-                    backgroundColor: semantic.success,
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              },
-              child: Text(userProf.isEnglish ? 'Clear' : 'Bersihkan'),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   Widget _buildQuickThemeToggleBar(
@@ -608,7 +397,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                    color: colorScheme.onSurface.withValues(alpha: 0.55),
                   ),
                 ),
               ),
@@ -616,7 +405,9 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
+                  border: Border.all(
+                    color: borderColor.withValues(alpha: 0.7),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -624,36 +415,49 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       context: context,
                       icon: Icons.notifications_none_outlined,
                       title: userProf.tr('settings_notif_push'),
-                      subtitle: userProf.tr('settings_notif_push_sub'),
-                      value: userProf.notifikasiPush,
-                      onChanged: (v) => userProf.setNotifikasiPush(v),
+                      subtitle: 'Belum tersedia',
+                      value: false,
+                      isDisabled: true,
+                      onTapDisabled: () => _showUnavailableSnackBar(context),
                     ),
-                    Divider(height: 1, color: borderColor),
+                    Divider(
+                      height: 1,
+                      color: borderColor.withValues(alpha: 0.6),
+                    ),
                     _buildSwitchRow(
                       context: context,
                       icon: Icons.mail_outline,
                       title: userProf.tr('settings_notif_email'),
-                      subtitle: userProf.tr('settings_notif_email_sub'),
-                      value: userProf.emailNotifikasi,
-                      onChanged: (v) => userProf.setEmailNotifikasi(v),
+                      subtitle: 'Belum tersedia',
+                      value: false,
+                      isDisabled: true,
+                      onTapDisabled: () => _showUnavailableSnackBar(context),
                     ),
-                    Divider(height: 1, color: borderColor),
+                    Divider(
+                      height: 1,
+                      color: borderColor.withValues(alpha: 0.6),
+                    ),
                     _buildSwitchRow(
                       context: context,
                       icon: Icons.folder_open_outlined,
                       title: userProf.tr('settings_notif_project'),
-                      subtitle: userProf.tr('settings_notif_project_sub'),
-                      value: userProf.notifikasiProyek,
-                      onChanged: (v) => userProf.setNotifikasiProyek(v),
+                      subtitle: 'Belum tersedia',
+                      value: false,
+                      isDisabled: true,
+                      onTapDisabled: () => _showUnavailableSnackBar(context),
                     ),
-                    Divider(height: 1, color: borderColor),
+                    Divider(
+                      height: 1,
+                      color: borderColor.withValues(alpha: 0.6),
+                    ),
                     _buildSwitchRow(
                       context: context,
                       icon: Icons.description_outlined,
                       title: userProf.tr('settings_notif_report'),
-                      subtitle: userProf.tr('settings_notif_report_sub'),
-                      value: userProf.notifikasiLaporan,
-                      onChanged: (v) => userProf.setNotifikasiLaporan(v),
+                      subtitle: 'Belum tersedia',
+                      value: false,
+                      isDisabled: true,
+                      onTapDisabled: () => _showUnavailableSnackBar(context),
                     ),
                   ],
                 ),
@@ -668,7 +472,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                    color: colorScheme.onSurface.withValues(alpha: 0.55),
                   ),
                 ),
               ),
@@ -676,7 +480,9 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
+                  border: Border.all(
+                    color: borderColor.withValues(alpha: 0.7),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -684,24 +490,33 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                       context: context,
                       icon: Icons.calendar_today_outlined,
                       title: userProf.tr('settings_reminder'),
-                      subtitle: '${userProf.tr('settings_reminder_sub')} ${userProf.reminderTime}',
-                      onTap: () => _showReminderSettingsDialog(context),
+                      subtitle: 'Belum tersedia',
+                      isDisabled: true,
+                      onTap: () => _showUnavailableSnackBar(context),
                     ),
-                    Divider(height: 1, color: borderColor),
+                    Divider(
+                      height: 1,
+                      color: borderColor.withValues(alpha: 0.6),
+                    ),
                     _buildNavRow(
                       context: context,
                       icon: Icons.cloud_upload_outlined,
                       title: userProf.tr('settings_backup'),
-                      subtitle: '${userProf.tr('settings_backup_sub')} ${userProf.lastBackupDate}',
-                      onTap: () => _showBackupInfoDialog(context),
+                      subtitle: 'Belum tersedia',
+                      isDisabled: true,
+                      onTap: () => _showUnavailableSnackBar(context),
                     ),
-                    Divider(height: 1, color: borderColor),
+                    Divider(
+                      height: 1,
+                      color: borderColor.withValues(alpha: 0.6),
+                    ),
                     _buildNavRow(
                       context: context,
                       icon: Icons.delete_outline,
                       title: userProf.tr('settings_clear_cache'),
-                      subtitle: '${userProf.tr('settings_clear_cache_sub')} ${userProf.cacheSize}',
-                      onTap: () => _showClearCacheDialog(context),
+                      subtitle: 'Belum tersedia',
+                      isDisabled: true,
+                      onTap: () => _showUnavailableSnackBar(context),
                     ),
                   ],
                 ),
@@ -723,14 +538,30 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     required String title,
     required String subtitle,
     String? trailingText,
+    bool isDisabled = false,
     required VoidCallback onTap,
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final effectiveIconColor = isDisabled
+        ? semantic.textSecondary.withValues(alpha: 0.45)
+        : (iconColor ?? semantic.textSecondary);
+    final effectiveTitleColor = isDisabled
+        ? colorScheme.onSurface.withValues(alpha: 0.45)
+        : colorScheme.onSurface;
+    final effectiveSubtitleColor = isDisabled
+        ? semantic.textSecondary.withValues(alpha: 0.75)
+        : semantic.textSecondary;
+    final effectiveChevronColor = isDisabled
+        ? semantic.textSecondary.withValues(alpha: 0.35)
+        : semantic.textSecondary;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
+      splashColor: isDisabled ? Colors.transparent : null,
+      highlightColor:
+          isDisabled ? semantic.surfaceVariant.withValues(alpha: 0.45) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
@@ -744,7 +575,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 ),
                 child: Icon(
                   icon,
-                  color: iconColor ?? semantic.textSecondary,
+                  color: effectiveIconColor,
                   size: 20,
                 ),
               )
@@ -753,7 +584,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Icon(
                   icon,
-                  color: iconColor ?? semantic.textSecondary,
+                  color: effectiveIconColor,
                   size: 22,
                 ),
               ),
@@ -767,7 +598,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
+                      color: effectiveTitleColor,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -775,7 +606,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: semantic.textSecondary,
+                      color: effectiveSubtitleColor,
                     ),
                   ),
                 ],
@@ -792,7 +623,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               ),
               const SizedBox(width: 4),
             ],
-            Icon(Icons.chevron_right, color: semantic.textSecondary, size: 20),
+            Icon(Icons.chevron_right, color: effectiveChevronColor, size: 20),
           ],
         ),
       ),
@@ -805,12 +636,13 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     required String title,
     required String subtitle,
     required bool value,
-    required ValueChanged<bool> onChanged,
+    bool isDisabled = false,
+    ValueChanged<bool>? onChanged,
+    VoidCallback? onTapDisabled,
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-
-    return Padding(
+    final rowContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
@@ -818,7 +650,9 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(
               icon,
-              color: semantic.textSecondary,
+              color: isDisabled
+                  ? semantic.textSecondary.withValues(alpha: 0.45)
+                  : semantic.textSecondary,
               size: 22,
             ),
           ),
@@ -832,7 +666,9 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
+                    color: isDisabled
+                        ? colorScheme.onSurface.withValues(alpha: 0.45)
+                        : colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -840,29 +676,56 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   subtitle,
                   style: TextStyle(
                     fontSize: 12,
-                    color: semantic.textSecondary,
+                    color: isDisabled
+                        ? semantic.textSecondary.withValues(alpha: 0.75)
+                        : semantic.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          Switch(
-            value: value,
-            activeThumbColor: colorScheme.onPrimary,
-            activeTrackColor: colorScheme.primary,
-            inactiveThumbColor: context.isDarkMode
-                ? colorScheme.onSurface
-                : colorScheme.surface,
-            inactiveTrackColor: semantic.surfaceVariant,
-            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return colorScheme.primary;
-              }
-              return colorScheme.outline;
-            }),
-            onChanged: onChanged,
+          IgnorePointer(
+            ignoring: isDisabled,
+            child: Switch(
+              value: isDisabled ? false : value,
+              activeThumbColor: colorScheme.onPrimary,
+              activeTrackColor: colorScheme.primary,
+              inactiveThumbColor: isDisabled
+                  ? semantic.textSecondary.withValues(alpha: 0.50)
+                  : (context.isDarkMode
+                        ? colorScheme.onSurface
+                        : colorScheme.surface),
+              inactiveTrackColor: isDisabled
+                  ? semantic.surfaceVariant.withValues(alpha: 0.75)
+                  : semantic.surfaceVariant,
+              trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                if (isDisabled) {
+                  return colorScheme.outline.withValues(alpha: 0.65);
+                }
+                if (states.contains(WidgetState.selected)) {
+                  return colorScheme.primary;
+                }
+                return colorScheme.outline;
+              }),
+              onChanged: isDisabled ? null : onChanged,
+            ),
           ),
         ],
+      ),
+    );
+
+    if (!isDisabled) {
+      return rowContent;
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTapDisabled,
+        borderRadius: BorderRadius.circular(16),
+        splashColor: Colors.transparent,
+        highlightColor: semantic.surfaceVariant.withValues(alpha: 0.45),
+        child: rowContent,
       ),
     );
   }

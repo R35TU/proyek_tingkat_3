@@ -120,140 +120,16 @@ class _KeamananScreenState extends State<KeamananScreen> {
     );
   }
 
-  void _showAllActivitiesSheet(BuildContext context) {
-    final outerColorScheme = context.colorScheme;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: outerColorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: outerColorScheme.outline),
-      ),
-      builder: (ctx) {
-        return Consumer<UserProfileProvider>(
-          builder: (context, userProf, _) {
-            final colorScheme = context.colorScheme;
-            final semantic = context.semantic;
-            final activities = userProf.loginActivities;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Semua Aktivitas Login',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.close, color: semantic.textSecondary),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ...activities.map((act) => Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: semantic.surfaceVariant,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: colorScheme.outline),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: colorScheme.outline),
-                                ),
-                                child: Icon(
-                                  act.icon,
-                                  color: semantic.textSecondary,
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          act.deviceName,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13.5,
-                                            color: colorScheme.onSurface,
-                                          ),
-                                        ),
-                                        if (act.isCurrent) ...[
-                                          const SizedBox(width: 8),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: semantic.successContainer,
-                                              borderRadius: BorderRadius.circular(4),
-                                            ),
-                                            child: Text(
-                                              'Aktif Sekarang',
-                                              style: TextStyle(
-                                                fontSize: 10,
-                                                color: semantic.success,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${act.location} • ${act.time}',
-                                      style: TextStyle(
-                                        color: semantic.textSecondary,
-                                        fontSize: 11.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (!act.isCurrent)
-                                IconButton(
-                                  icon: Icon(
-                                    Icons.logout,
-                                    color: semantic.danger,
-                                    size: 18,
-                                  ),
-                                  tooltip: 'Keluarkan sesi ini',
-                                  onPressed: () {
-                                    userProf.removeLoginActivity(act.id);
-                                  },
-                                ),
-                            ],
-                          ),
-                        )),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+  void _showUnavailableSnackBar(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Fitur ini belum tersedia.'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   void _showLogoutAllDialog(BuildContext context) {
@@ -379,8 +255,6 @@ class _KeamananScreenState extends State<KeamananScreen> {
             ),
       body: Consumer<UserProfileProvider>(
         builder: (context, userProf, child) {
-          final activities = userProf.loginActivities;
-
           return ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
@@ -588,49 +462,114 @@ class _KeamananScreenState extends State<KeamananScreen> {
               // ─── 4. AKTIVITAS LOGIN TERAKHIR ───
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 10),
-                child: Text(
-                  'Aktivitas Login Terakhir',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aktivitas Login Terakhir',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface.withValues(alpha: 0.50),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Belum tersedia',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: semantic.textSecondary.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Container(
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colorScheme.outline),
+                  border: Border.all(
+                    color: colorScheme.outline.withValues(alpha: 0.7),
+                  ),
                 ),
-                child: Column(
-                  children: [
-                    if (activities.isNotEmpty) ...[
-                      _buildActivityItem(context, activities[0]),
-                      if (activities.length > 1) ...[
-                        Divider(height: 1, color: colorScheme.outline),
-                        _buildActivityItem(context, activities[1]),
-                      ],
-                    ],
-                    Divider(height: 1, color: colorScheme.outline),
-                    InkWell(
-                      onTap: () => _showAllActivitiesSheet(context),
-                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Lihat Semua Aktivitas',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: semantic.accent,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _showUnavailableSnackBar(context),
+                    borderRadius: BorderRadius.circular(16),
+                    splashColor: Colors.transparent,
+                    highlightColor:
+                        semantic.surfaceVariant.withValues(alpha: 0.45),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: semantic.surfaceVariant
+                                      .withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.devices_outlined,
+                                  color: semantic.textSecondary
+                                      .withValues(alpha: 0.45),
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Riwayat aktivitas login perangkat',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: colorScheme.onSurface
+                                            .withValues(alpha: 0.45),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Belum tersedia',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: semantic.textSecondary
+                                            .withValues(alpha: 0.75),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                        Divider(
+                          height: 1,
+                          color: colorScheme.outline.withValues(alpha: 0.6),
+                        ),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Lihat Semua Aktivitas',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                              color: semantic.textSecondary
+                                  .withValues(alpha: 0.50),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -691,52 +630,6 @@ class _KeamananScreenState extends State<KeamananScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildActivityItem(BuildContext context, LoginActivityItem act) {
-    final colorScheme = context.colorScheme;
-    final semantic = context.semantic;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: semantic.surfaceVariant,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(act.icon, color: semantic.textSecondary, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  act.deviceName,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  act.location,
-                  style: TextStyle(fontSize: 12, color: semantic.textSecondary),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  act.time,
-                  style: TextStyle(fontSize: 11.5, color: semantic.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -134,45 +134,43 @@ void main() {
   });
 
   group('3. Pengaturan Notifikasi Switch Design Tests', () {
-    testWidgets('Notification switches have white thumb and clear track colors', (tester) async {
+    testWidgets('Notification switches render disabled with Belum tersedia label in Light & Dark Mode', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      final userProf = UserProfileProvider();
+      for (final mode in ['Terang', 'Gelap']) {
+        final userProf = UserProfileProvider()..updateTheme(mode);
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: userProf.flutterThemeMode,
-            home: const PengaturanScreen(),
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: userProf.flutterThemeMode,
+              home: const PengaturanScreen(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Find all Switch widgets
-      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-      expect(switches.length, 4);
+        final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+        expect(switches.length, 4);
+        for (final s in switches) {
+          expect(s.value, isFalse);
+          expect(s.onChanged, isNull);
+        }
+        expect(find.text('Belum tersedia'), findsNWidgets(7));
 
-      final switchCtx = tester.element(find.byType(Switch).first);
-      final cs = Theme.of(switchCtx).colorScheme;
-      for (final s in switches) {
-        expect(s.activeThumbColor, cs.onPrimary);
-        expect(s.activeTrackColor, cs.primary);
-        expect(s.inactiveThumbColor, cs.surface);
+        final initialVal = userProf.notifikasiPush;
+        await tester.tap(find.byType(Switch).first);
+        await tester.pump();
+        expect(userProf.notifikasiPush, initialVal);
+        expect(find.text('Fitur ini belum tersedia.'), findsOneWidget);
       }
-
-      // Toggle first switch
-      final initialVal = userProf.notifikasiPush;
-      await tester.tap(find.byType(Switch).first);
-      await tester.pumpAndSettle();
-      expect(userProf.notifikasiPush, !initialVal);
     });
   });
 
