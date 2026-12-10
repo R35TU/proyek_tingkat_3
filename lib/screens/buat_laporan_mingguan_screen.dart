@@ -16,6 +16,7 @@ import 'package:tata_saka_app/widgets/lembar_laporan_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/lembar_boq_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 /// Normalisasi status dokumen: nilai lama ('Normal', 'Rencana', dll)
@@ -973,9 +974,15 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Kembali'),
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary),
+                style: ResponsiveBreakpoints.isDesktop(context)
+                    ? WebButtonStyles.primary(
+                        context,
+                        size: WebButtonSize.card,
+                      )
+                    : ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                      ),
               ),
             ],
           ),
@@ -1021,15 +1028,26 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
       padding: const EdgeInsets.only(right: 12),
       child: TextButton(
         onPressed: _simpanLaporanMingguan,
-        style: TextButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+        style: isDesktop
+            ? WebButtonStyles.primary(context, size: WebButtonSize.toolbar)
+            : TextButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
         child: Text(
           'Simpan',
-          style: TextStyle(fontWeight: FontWeight.w700, color: colorScheme.onPrimary, fontSize: 13),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: colorScheme.onPrimary,
+            fontSize: isDesktop ? 13.5 : 13,
+          ),
         ),
       ),
     );
@@ -2099,12 +2117,22 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
           ),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Tambah Penandatangan'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: colorScheme.primary,
-            side: BorderSide(color: colorScheme.primary),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          ),
+          style: ResponsiveBreakpoints.isDesktop(context)
+              ? WebButtonStyles.accentOutlined(
+                  context,
+                  size: WebButtonSize.card,
+                )
+              : OutlinedButton.styleFrom(
+                  foregroundColor: colorScheme.primary,
+                  side: BorderSide(color: colorScheme.primary),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
         ),
       ],
     );

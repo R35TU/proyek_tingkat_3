@@ -13,6 +13,7 @@ import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class _TtdBulananDraftItem {
@@ -278,43 +279,111 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                         children: [
                           // Dinas hanya memantau: tanpa tombol tanda tangan.
                           if (!(_tryReadUserProfile(context)?.isDinas ?? false))
-                            OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.pop(ctx);
-                                _openTandaTanganBulananModal(context, report);
-                              },
-                              icon: Icon(Icons.draw_outlined, size: 14, color: cs.primary),
-                              label: Text('Tanda Tangan', style: TextStyle(fontSize: 12, color: cs.primary)),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: cs.primary),
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              ),
-                            ),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => PdfViewerScreen(
-                                    title: 'Laporan Bulanan - Bulan ${report.bulanRomawi}',
-                                    fileName: 'Laporan_Bulanan_Bulan_${report.bulanRomawi}.pdf',
-                                    pageFormat: PdfPageFormat.a4.landscape,
-                                    buildPdf: () => PdfReportService.generateLaporanBulananPdf(
-                                      report: report,
-                                      contract: _selectedContract!,
-                                    ),
+                            if (ResponsiveBreakpoints.isDesktop(ctx))
+                              WebActionButton(
+                                label: 'Tanda Tangan',
+                                icon: Icons.draw_outlined,
+                                variant: WebButtonVariant.secondary,
+                                size: WebButtonSize.toolbar,
+                                onPressed: () {
+                                  Navigator.pop(ctx);
+                                  _openTandaTanganBulananModal(context, report);
+                                },
+                              )
+                            else
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.pop(ctx);
+                                  _openTandaTanganBulananModal(context, report);
+                                },
+                                icon: Icon(
+                                  Icons.draw_outlined,
+                                  size: 14,
+                                  color: cs.primary,
+                                ),
+                                label: Text(
+                                  'Tanda Tangan',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: cs.primary,
                                   ),
                                 ),
-                              );
-                            },
-                            icon: Icon(Icons.picture_as_pdf, size: 14, color: cs.onPrimary),
-                            label: Text('Export PDF', style: TextStyle(fontSize: 12, color: cs.onPrimary)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: cs.primary,
-                              foregroundColor: cs.onPrimary,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: cs.primary),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                ),
+                              ),
+                          if (ResponsiveBreakpoints.isDesktop(ctx))
+                            WebActionButton(
+                              label: 'Export PDF',
+                              icon: Icons.picture_as_pdf_outlined,
+                              variant: WebButtonVariant.primary,
+                              size: WebButtonSize.toolbar,
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => PdfViewerScreen(
+                                      title:
+                                          'Laporan Bulanan - Bulan ${report.bulanRomawi}',
+                                      fileName:
+                                          'Laporan_Bulanan_Bulan_${report.bulanRomawi}.pdf',
+                                      pageFormat: PdfPageFormat.a4.landscape,
+                                      buildPdf: () =>
+                                          PdfReportService.generateLaporanBulananPdf(
+                                        report: report,
+                                        contract: _selectedContract!,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                          else
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => PdfViewerScreen(
+                                      title:
+                                          'Laporan Bulanan - Bulan ${report.bulanRomawi}',
+                                      fileName:
+                                          'Laporan_Bulanan_Bulan_${report.bulanRomawi}.pdf',
+                                      pageFormat: PdfPageFormat.a4.landscape,
+                                      buildPdf: () =>
+                                          PdfReportService.generateLaporanBulananPdf(
+                                        report: report,
+                                        contract: _selectedContract!,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.picture_as_pdf,
+                                size: 14,
+                                color: cs.onPrimary,
+                              ),
+                              label: Text(
+                                'Export PDF',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onPrimary,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: cs.primary,
+                                foregroundColor: cs.onPrimary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -683,12 +752,22 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                         onPressed: addRow,
                         icon: const Icon(Icons.add, size: 18),
                         label: const Text('Tambah'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: cs.primary,
-                          side: BorderSide(color: cs.primary),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
+                        style: ResponsiveBreakpoints.isDesktop(modalCtx)
+                            ? WebButtonStyles.secondary(
+                                modalCtx,
+                                size: WebButtonSize.card,
+                              )
+                            : OutlinedButton.styleFrom(
+                                foregroundColor: cs.primary,
+                                side: BorderSide(color: cs.primary),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -761,14 +840,33 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                               ),
                             );
                           },
-                          icon: Icon(Icons.check, size: 18, color: cs.onPrimary),
-                          label: Text('Simpan Tanda Tangan', style: TextStyle(color: cs.onPrimary, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: cs.primary,
-                            foregroundColor: cs.onPrimary,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          icon: Icon(
+                            Icons.check,
+                            size: 18,
+                            color: cs.onPrimary,
                           ),
+                          label: Text(
+                            'Simpan Tanda Tangan',
+                            style: TextStyle(
+                              color: cs.onPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ResponsiveBreakpoints.isDesktop(modalCtx)
+                              ? WebButtonStyles.primary(
+                                  modalCtx,
+                                  size: WebButtonSize.card,
+                                )
+                              : ElevatedButton.styleFrom(
+                                  backgroundColor: cs.primary,
+                                  foregroundColor: cs.onPrimary,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -819,7 +917,7 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
       if (isDesktop) {
         return WebDashboardLayout(
           title: 'Laporan Bulanan',
-          activeMenu: 'laporan',
+          activeMenu: 'laporan_bulanan',
           showBackButton: true,
           child: emptyBody,
         );
@@ -1013,9 +1111,8 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
     if (isDesktop) {
       return WebDashboardLayout(
         title: 'Laporan Bulanan',
-        activeMenu: 'laporan',
+        activeMenu: 'laporan_bulanan',
         showBackButton: true,
-        actions: headerActions,
         child: mainBody,
       );
     }
@@ -1115,24 +1212,39 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                   ],
                 ),
               ),
-              OutlinedButton(
-                onPressed: () => _showPilihKegiatanSheet(context, contracts),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: colorScheme.primary),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              if (ResponsiveBreakpoints.isDesktop(context)) ...[
+                const SizedBox(width: 12),
+                WebActionButton(
+                  label: 'Ganti Kontrak',
+                  icon: Icons.swap_horiz_rounded,
+                  variant: WebButtonVariant.accentOutlined,
+                  size: WebButtonSize.card,
+                  onPressed: () => _showPilihKegiatanSheet(context, contracts),
                 ),
-                child: Text(
-                  'Ganti',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
+              ] else
+                OutlinedButton(
+                  onPressed: () => _showPilihKegiatanSheet(context, contracts),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colorScheme.primary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Ganti',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1366,56 +1478,83 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                 if (hasData) ...[
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final isCompact = constraints.maxWidth < 520;
+                      final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+                      final isCompact = isDesktop
+                          ? constraints.maxWidth < 680
+                          : constraints.maxWidth < 520;
                       final canSign =
                           !(_tryReadUserProfile(context)?.isDinas ?? false);
-                      final signButton = canSign
-                          ? OutlinedButton.icon(
-                              onPressed: () =>
-                                  _openTandaTanganBulananModal(context, report),
-                              icon: Icon(
-                                Icons.draw_outlined,
-                                size: 13,
-                                color: colorScheme.primary,
-                              ),
-                              label: Text(
-                                'Tanda Tangan',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: colorScheme.primary,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                            )
+                      final Widget signButton = canSign
+                          ? (isDesktop
+                              ? WebActionButton(
+                                  label: 'Tanda Tangan',
+                                  icon: Icons.draw_outlined,
+                                  variant: WebButtonVariant.secondary,
+                                  size: WebButtonSize.card,
+                                  onPressed: () => _openTandaTanganBulananModal(
+                                    context,
+                                    report,
+                                  ),
+                                )
+                              : OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _openTandaTanganBulananModal(
+                                    context,
+                                    report,
+                                  ),
+                                  icon: Icon(
+                                    Icons.draw_outlined,
+                                    size: 13,
+                                    color: colorScheme.primary,
+                                  ),
+                                  label: Text(
+                                    'Tanda Tangan',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: colorScheme.primary,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                ))
                           : const SizedBox.shrink();
-                      final openHint = Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Buka',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            size: 16,
-                            color: colorScheme.primary,
-                          ),
-                        ],
-                      );
+                      final Widget openAction = isDesktop
+                          ? WebActionButton(
+                              label: 'Buka Laporan',
+                              icon: Icons.open_in_new_rounded,
+                              variant: WebButtonVariant.primary,
+                              size: WebButtonSize.card,
+                              onPressed: () =>
+                                  _openLembarLaporanBulanan(context, report),
+                            )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Buka',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 16,
+                                  color: colorScheme.primary,
+                                ),
+                              ],
+                            );
                       final metricsRow = Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1424,18 +1563,20 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                               'Rencana',
                               '${report.rencanaFisikPersen.toStringAsFixed(2)}%',
                               colorScheme.onSurface,
+                              isDesktop: isDesktop,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: isDesktop ? 12 : 8),
                           Expanded(
                             child: _buildMetricItem(
                               'Realisasi',
                               '${report.realisasiKumulatifPersen.toStringAsFixed(2)}%',
                               colorScheme.primary,
                               bold: true,
+                              isDesktop: isDesktop,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: isDesktop ? 12 : 8),
                           Expanded(
                             child: _buildMetricItem(
                               'Deviasi',
@@ -1444,6 +1585,7 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                                   ? semantic.success
                                   : semantic.danger,
                               bold: true,
+                              isDesktop: isDesktop,
                             ),
                           ),
                         ],
@@ -1454,32 +1596,48 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             metricsRow,
-                            const SizedBox(height: 12),
-                            Wrap(
-                              alignment: canSign
-                                  ? WrapAlignment.spaceBetween
-                                  : WrapAlignment.end,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                if (canSign) signButton,
-                                openHint,
-                              ],
-                            ),
+                            SizedBox(height: isDesktop ? 14 : 12),
+                            if (isDesktop)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Wrap(
+                                  spacing: 10,
+                                  runSpacing: 8,
+                                  alignment: WrapAlignment.end,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    if (canSign) signButton,
+                                    openAction,
+                                  ],
+                                ),
+                              )
+                            else
+                              Wrap(
+                                alignment: canSign
+                                    ? WrapAlignment.spaceBetween
+                                    : WrapAlignment.end,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if (canSign) signButton,
+                                  openAction,
+                                ],
+                              ),
                           ],
                         );
                       }
 
                       return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(child: metricsRow),
-                          const SizedBox(width: 12),
+                          SizedBox(width: isDesktop ? 20 : 12),
                           if (canSign) ...[
                             signButton,
-                            const SizedBox(width: 8),
+                            SizedBox(width: isDesktop ? 10 : 8),
                           ],
-                          openHint,
+                          openAction,
                         ],
                       );
                     },
@@ -1521,7 +1679,13 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
     );
   }
 
-  Widget _buildMetricItem(String label, String value, Color color, {bool bold = false}) {
+  Widget _buildMetricItem(
+    String label,
+    String value,
+    Color color, {
+    bool bold = false,
+    bool isDesktop = false,
+  }) {
     final semantic = context.semantic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1530,9 +1694,12 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, color: semantic.textSecondary),
+          style: TextStyle(
+            fontSize: isDesktop ? 12 : 11,
+            color: semantic.textSecondary,
+          ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: isDesktop ? 4 : 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -1540,7 +1707,7 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
             value,
             maxLines: 1,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: isDesktop ? 16 : 13,
               fontWeight: bold ? FontWeight.bold : FontWeight.w600,
               color: color,
             ),

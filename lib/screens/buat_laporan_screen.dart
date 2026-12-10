@@ -26,6 +26,7 @@ import 'package:tata_saka_app/utils/plat_nomor_util.dart';
 import 'package:tata_saka_app/widgets/clean_text_form_field.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class BuatLaporanScreen extends StatefulWidget {
@@ -1314,6 +1315,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
+                style: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                    : null,
                 child: const Text(
                   'Tutup',
                   style: TextStyle(fontWeight: FontWeight.bold),
@@ -1368,6 +1372,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
+                style: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                    : null,
                 child: const Text(
                   'Tutup',
                   style: TextStyle(fontWeight: FontWeight.bold),
@@ -1529,6 +1536,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx),
+                    style: ResponsiveBreakpoints.isDesktop(ctx)
+                        ? WebButtonStyles.secondary(
+                            ctx,
+                            size: WebButtonSize.dialog,
+                          )
+                        : null,
                     child: const Text(
                       'Tutup & Perbaiki Volume',
                       style: TextStyle(fontWeight: FontWeight.bold),
@@ -2143,23 +2156,25 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
       padding: const EdgeInsets.only(right: 12),
       child: TextButton(
         onPressed: _simpanLaporan,
-        style: TextButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
+        style: isDesktop
+            ? WebButtonStyles.primary(context, size: WebButtonSize.toolbar)
+            : TextButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
         child: Text(
           'Simpan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             color: colorScheme.onPrimary,
-            fontSize: 13,
+            fontSize: isDesktop ? 13.5 : 13,
           ),
         ),
       ),
@@ -2322,22 +2337,27 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             ),
             OutlinedButton(
               onPressed: _pickDate,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: colorScheme.outline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                backgroundColor: semantic.surfaceVariant,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(context)
+                  ? WebButtonStyles.secondary(
+                      context,
+                      size: WebButtonSize.toolbar,
+                    )
+                  : OutlinedButton.styleFrom(
+                      side: BorderSide(color: colorScheme.outline),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      backgroundColor: semantic.surfaceVariant,
+                    ),
               child: Text(
                 'Ubah Tanggal',
                 style: TextStyle(
                   color: colorScheme.onSurface,
-                  fontSize: 12,
+                  fontSize: ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -3573,25 +3593,34 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
 
   Widget _buildSubAddButton(String label, VoidCallback onPressed) {
     final colorScheme = context.colorScheme;
+    final isDesktop = ResponsiveBreakpoints.isDesktop(context);
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(Icons.add, size: 14, color: colorScheme.onSurface),
+        icon: Icon(
+          Icons.add,
+          size: isDesktop ? 16 : 14,
+          color: colorScheme.onSurface,
+        ),
         label: Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: isDesktop ? 12.5 : 11,
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,
           ),
         ),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: colorScheme.surface,
-          side: BorderSide(color: colorScheme.outline),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        ),
+        style: isDesktop
+            ? WebButtonStyles.secondary(context, size: WebButtonSize.compact)
+            : OutlinedButton.styleFrom(
+                backgroundColor: colorScheme.surface,
+                side: BorderSide(color: colorScheme.outline),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
       ),
     );
   }
@@ -4042,55 +4071,67 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                       onPressed: _ambilFotoKamera,
                       icon: Icon(
                         Icons.camera_alt_outlined,
-                        size: 16,
+                        size: ResponsiveBreakpoints.isDesktop(context) ? 17 : 16,
                         color: colorScheme.onPrimary,
                       ),
                       label: Text(
                         'Ambil Kamera',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize:
+                              ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onPrimary,
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.primary(
+                              context,
+                              size: WebButtonSize.toolbar,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                     ),
                     OutlinedButton.icon(
                       onPressed: _pilihFotoDariGaleri,
                       icon: Icon(
                         Icons.photo_library_outlined,
-                        size: 16,
+                        size: ResponsiveBreakpoints.isDesktop(context) ? 17 : 16,
                         color: colorScheme.onSurface,
                       ),
                       label: Text(
                         'Pilih File / Galeri',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize:
+                              ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onSurface,
                         ),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: colorScheme.outline),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.secondary(
+                              context,
+                              size: WebButtonSize.toolbar,
+                            )
+                          : OutlinedButton.styleFrom(
+                              side: BorderSide(color: colorScheme.outline),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                     ),
                   ],
                 ),
@@ -5809,6 +5850,15 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   Widget _buildAddButton(String label, VoidCallback onTap) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    if (ResponsiveBreakpoints.isDesktop(context)) {
+      return WebActionButton(
+        label: label,
+        variant: WebButtonVariant.secondary,
+        size: WebButtonSize.card,
+        expand: true,
+        onPressed: onTap,
+      );
+    }
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),

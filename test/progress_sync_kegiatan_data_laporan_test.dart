@@ -272,8 +272,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('42.95%'), findsWidgets);
-        await tester.ensureVisible(find.text('Buka').first);
-        await tester.tap(find.text('Buka').first);
+        await tester.ensureVisible(find.text('Buka Laporan').first);
+        await tester.tap(find.text('Buka Laporan').first);
         await tester.pumpAndSettle();
         expect(find.text('10,00 %'), findsOneWidget);
         expect(find.text('42,95 %'), findsOneWidget);
@@ -324,8 +324,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('75.00%'), findsWidgets);
-        await tester.ensureVisible(find.text('Buka').first);
-        await tester.tap(find.text('Buka').first);
+        await tester.ensureVisible(find.text('Buka Laporan').first);
+        await tester.tap(find.text('Buka Laporan').first);
         await tester.pumpAndSettle();
         expect(find.text('75,00 %'), findsOneWidget);
       },

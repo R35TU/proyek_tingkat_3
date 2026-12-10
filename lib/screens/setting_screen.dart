@@ -14,6 +14,7 @@ import 'package:tata_saka_app/screens/keamanan_screen.dart';
 import 'package:tata_saka_app/screens/pengaturan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -310,20 +311,29 @@ class _SettingScreenState extends State<SettingScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 'Batal',
-                style: TextStyle(color: semantic.textSecondary),
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: semantic.danger,
-                foregroundColor: semantic.onDanger,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: semantic.danger,
+                      foregroundColor: semantic.onDanger,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
               onPressed: () async {
                 Navigator.pop(ctx);
                 final userProf = context.read<UserProfileProvider>();

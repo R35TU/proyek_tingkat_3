@@ -15,6 +15,8 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/utils/web_navigation.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class KontrakScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -86,68 +88,144 @@ class _KontrakScreenState extends State<KontrakScreen> {
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            // Search Box
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: semantic.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: colorScheme.outline),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (_) => setState(() {}),
-                      style: TextStyle(color: colorScheme.onSurface, fontSize: 13.5),
-                      decoration: InputDecoration(
-                        filled: false,
-                        hintText: hintSearch,
-                        hintStyle: TextStyle(color: semantic.textSecondary, fontSize: 13.5),
-                        prefixIcon: Icon(Icons.search, color: semantic.textSecondary),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            // Search Box + Tombol Tambah Kontrak Baru (Konsultan)
+            if (ResponsiveBreakpoints.isDesktop(context))
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: colorScheme.outline),
                       ),
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (_) => setState(() {}),
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontSize: 13.5,
+                        ),
+                        decoration: InputDecoration(
+                          filled: false,
+                          hintText: hintSearch,
+                          hintStyle: TextStyle(
+                            color: semantic.textSecondary,
+                            fontSize: 13.5,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: semantic.textSecondary,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (isKonsultan) ...[
+                    const SizedBox(width: 14),
+                    WebActionButton(
+                      label: 'Tambah Kontrak Baru',
+                      icon: Icons.add,
+                      variant: WebButtonVariant.primary,
+                      size: WebButtonSize.formSubmit,
+                      onPressed: () {
+                        final router = GoRouter.maybeOf(context);
+                        if (router != null) {
+                          router.go('/kontrak/tambah');
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const TambahKontrakScreen(),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ],
+              )
+            else ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: colorScheme.outline),
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (_) => setState(() {}),
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontSize: 13.5,
+                        ),
+                        decoration: InputDecoration(
+                          filled: false,
+                          hintText: hintSearch,
+                          hintStyle: TextStyle(
+                            color: semantic.textSecondary,
+                            fontSize: 13.5,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: semantic.textSecondary,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Tombol Tambah Kontrak Baru: HANYA DITAMPILKAN UNTUK KONSULTAN
+              if (isKonsultan) ...[
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        router.go('/kontrak/tambah');
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const TambahKontrakScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Tambah Kontrak Baru'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
                     ),
                   ),
                 ),
               ],
-            ),
-
-            // Tombol Tambah Kontrak Baru: HANYA DITAMPILKAN UNTUK KONSULTAN
-            if (isKonsultan) ...[
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    final router = GoRouter.maybeOf(context);
-                    if (router != null) {
-                      router.go('/kontrak/tambah');
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const TambahKontrakScreen(),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.add),
-                  label: const Text('Tambah Kontrak Baru'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-              ),
             ],
             const SizedBox(height: 18),
 
@@ -257,25 +335,7 @@ class _KontrakScreenState extends State<KontrakScreen> {
             borderRadius: BorderRadius.circular(16),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () {
-                final router = GoRouter.maybeOf(context);
-                if (router != null) {
-                  router.go(
-                    '/kegiatan/${parentContract.id}/$kIndex',
-                    extra: parentContract,
-                  );
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DetailKegiatanScreen(
-                        contract: parentContract,
-                        kegiatanIndex: kIndex,
-                      ),
-                    ),
-                  );
-                }
-              },
+              onTap: () => _openKegiatanDetail(context, parentContract, kIndex),
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
@@ -350,6 +410,25 @@ class _KontrakScreenState extends State<KontrakScreen> {
                         ),
                       ],
                     ),
+                    if (ResponsiveBreakpoints.isDesktop(context)) ...[
+                      const SizedBox(height: 14),
+                      Divider(height: 1, color: colorScheme.outline),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: WebActionButton(
+                          label: 'Buka Kegiatan',
+                          icon: Icons.open_in_new_rounded,
+                          variant: WebButtonVariant.primary,
+                          size: WebButtonSize.card,
+                          onPressed: () => _openKegiatanDetail(
+                            context,
+                            parentContract,
+                            kIndex,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -451,13 +530,19 @@ class _KontrakScreenState extends State<KontrakScreen> {
                             ),
                           ),
                         ),
-                        // Opsi Menu Edit/Hapus Kontrak HANYA untuk Konsultan
-                        if (isKonsultan)
+                        // Opsi Menu Edit/Hapus Kontrak HANYA untuk Konsultan (Mobile)
+                        if (isKonsultan &&
+                            !ResponsiveBreakpoints.isDesktop(context))
                           IconButton(
-                            icon: Icon(Icons.more_vert, size: 20, color: semantic.textSecondary),
+                            icon: Icon(
+                              Icons.more_vert,
+                              size: 20,
+                              color: semantic.textSecondary,
+                            ),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            onPressed: () => _showContractOptions(context, contract),
+                            onPressed: () =>
+                                _showContractOptions(context, contract),
                           ),
                       ],
                     ),
@@ -515,6 +600,53 @@ class _KontrakScreenState extends State<KontrakScreen> {
                         minHeight: 6,
                       ),
                     ),
+                    if (ResponsiveBreakpoints.isDesktop(context)) ...[
+                      const SizedBox(height: 14),
+                      Divider(height: 1, color: colorScheme.outline),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (isKonsultan) ...[
+                              WebActionButton(
+                                label: 'Edit',
+                                tooltip: 'Edit Kontrak',
+                                icon: Icons.edit_outlined,
+                                variant: WebButtonVariant.secondary,
+                                size: WebButtonSize.card,
+                                onPressed: () =>
+                                    _openEditContract(context, contract),
+                              ),
+                              WebIconActionButton(
+                                icon: Icons.delete_outline,
+                                tooltip: 'Hapus Kontrak',
+                                isDanger: true,
+                                size: WebButtonSize.card,
+                                onPressed: () =>
+                                    _confirmDeleteContract(context, contract),
+                              ),
+                            ],
+                            WebActionButton(
+                              label: 'Buka Kontrak',
+                              icon: Icons.open_in_new_rounded,
+                              variant: WebButtonVariant.primary,
+                              size: WebButtonSize.card,
+                              onPressed: () {
+                                context.go(
+                                  '/kontrak/${contract.id}?tab=0',
+                                  extra: contract,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -523,6 +655,44 @@ class _KontrakScreenState extends State<KontrakScreen> {
         );
       },
     );
+  }
+
+  void _openKegiatanDetail(
+    BuildContext context,
+    ContractModel parentContract,
+    int kIndex,
+  ) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go(
+        '/kegiatan/${parentContract.id}/$kIndex',
+        extra: parentContract,
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DetailKegiatanScreen(
+            contract: parentContract,
+            kegiatanIndex: kIndex,
+          ),
+        ),
+      );
+    }
+  }
+
+  void _openEditContract(BuildContext context, ContractModel contract) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/kontrak/${contract.id}/edit', extra: contract);
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TambahKontrakScreen(contractToEdit: contract),
+        ),
+      );
+    }
   }
 
   void _showContractOptions(BuildContext context, ContractModel contract) {
@@ -552,17 +722,7 @@ class _KontrakScreenState extends State<KontrakScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
-                  final router = GoRouter.maybeOf(context);
-                  if (router != null) {
-                    router.go('/kontrak/${contract.id}/edit', extra: contract);
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => TambahKontrakScreen(contractToEdit: contract),
-                      ),
-                    );
-                  }
+                  _openEditContract(context, contract);
                 },
               ),
               ListTile(
@@ -601,14 +761,28 @@ class _KontrakScreenState extends State<KontrakScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                : null,
+            child: Text(
+              'Batal',
+              style: TextStyle(
+                color: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? null
+                    : semantic.textSecondary,
+              ),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: semantic.danger,
-              foregroundColor: semantic.onDanger,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                : ElevatedButton.styleFrom(
+                    backgroundColor: semantic.danger,
+                    foregroundColor: semantic.onDanger,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
             onPressed: () async {
               Navigator.pop(ctx);
               final contractProv = Provider.of<ContractProvider>(context, listen: false);

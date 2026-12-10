@@ -9,6 +9,7 @@ import 'package:tata_saka_app/utils/indonesian_terbilang.dart';
 import 'package:flutter/services.dart';
 import '../utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class FormKegiatanScreen extends StatefulWidget {
@@ -579,18 +580,26 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
 
     final headerActions = [
       Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: TextButton(
-          onPressed: _simpan,
-          child: Text(
-            'Simpan',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.primary,
-              fontSize: 14,
-            ),
-          ),
-        ),
+        padding: const EdgeInsets.only(right: 12),
+        child: isDesktop
+            ? WebActionButton(
+                label: 'Simpan',
+                icon: Icons.check,
+                variant: WebButtonVariant.primary,
+                size: WebButtonSize.toolbar,
+                onPressed: _simpan,
+              )
+            : TextButton(
+                onPressed: _simpan,
+                child: Text(
+                  'Simpan',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.primary,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
       ),
     ];
 

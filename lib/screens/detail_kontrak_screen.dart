@@ -20,6 +20,7 @@ import 'package:tata_saka_app/screens/detail_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/tambah_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/form_kegiatan_screen.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
@@ -1119,14 +1120,24 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           );
                         }
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? WebButtonStyles.primary(
+                              ctx,
+                              size: WebButtonSize.card,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
                       icon: const Icon(Icons.open_in_new, size: 18),
-                      label: const Text('Buka Dokumen', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Buka Dokumen',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   if (isKonsultan) ...[
@@ -1136,12 +1147,22 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         Navigator.pop(ctx);
                         _deleteDocument(folder, doc);
                       },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: semantic.danger),
-                        foregroundColor: semantic.danger,
-                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? WebButtonStyles.dangerOutlined(
+                              ctx,
+                              size: WebButtonSize.card,
+                            )
+                          : OutlinedButton.styleFrom(
+                              side: BorderSide(color: semantic.danger),
+                              foregroundColor: semantic.danger,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 13,
+                                horizontal: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
                       icon: const Icon(Icons.delete_outline, size: 18),
                       label: const Text('Hapus'),
                     ),
@@ -1928,38 +1949,54 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                 ],
               ),
               if (isKonsultan)
-                Container(
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  WebActionButton(
+                    label: 'Tambah',
+                    icon: Icons.add,
+                    variant: WebButtonVariant.accentOutlined,
+                    size: WebButtonSize.toolbar,
+                    onPressed: _addKegiatan,
+                  )
+                else
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(8),
-                      onTap: _addKegiatan,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        child: Row(
-                          children: [
-                            Icon(Icons.add, size: 16, color: colorScheme.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Tambah',
-                              style: TextStyle(
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: _addKegiatan,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.add,
+                                size: 16,
                                 color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                'Tambah',
+                                style: TextStyle(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -2273,11 +2310,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                     onPressed: _addFolder,
                     icon: const Icon(Icons.create_new_folder_outlined, size: 18),
                     label: const Text('Buat Folder Baru'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
+                    style: ResponsiveBreakpoints.isDesktop(context)
+                        ? WebButtonStyles.primary(
+                            context,
+                            size: WebButtonSize.card,
+                          )
+                        : ElevatedButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                   ),
                 ],
               ],
@@ -2439,11 +2483,18 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                           onPressed: () => _uploadDocument(index),
                           icon: const Icon(Icons.upload_file, size: 16),
                           label: const Text('Upload Dokumen ke Folder Ini'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colorScheme.primary,
-                            side: BorderSide(color: colorScheme.primary),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(context)
+                              ? WebButtonStyles.accentOutlined(
+                                  context,
+                                  size: WebButtonSize.toolbar,
+                                )
+                              : OutlinedButton.styleFrom(
+                                  foregroundColor: colorScheme.primary,
+                                  side: BorderSide(color: colorScheme.primary),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
                         ),
                       ),
                     if (folder.documents.isEmpty)
