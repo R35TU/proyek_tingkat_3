@@ -1,11 +1,11 @@
 {
-    "name": "tata_saka_app",
-    "short_name": "tata_saka_app",
+    "name": "SAKA-REP",
+    "short_name": "SAKA-REP",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F3F4F6",
+    "theme_color": "#1F2937",
+    "description": "SAKA-REP adalah sistem informasi pelaporan dan monitoring proyek konstruksi jalan oleh CV. Tata Saka Konsultan.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
