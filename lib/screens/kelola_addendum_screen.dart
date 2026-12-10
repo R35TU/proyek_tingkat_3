@@ -14,6 +14,8 @@ import 'package:pdf/pdf.dart';
 import 'package:tata_saka_app/models/addendum_model.dart';
 import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class KelolaAddendumScreen extends StatefulWidget {
   final ContractModel contract;
@@ -150,13 +152,29 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.picture_as_pdf, size: 14),
-                    label: const Text('Export PDF', style: TextStyle(fontSize: 12)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    icon: Icon(
+                      Icons.picture_as_pdf,
+                      size: ResponsiveBreakpoints.isDesktop(ctx) ? 16 : 14,
                     ),
+                    label: Text(
+                      'Export PDF',
+                      style: TextStyle(
+                        fontSize: ResponsiveBreakpoints.isDesktop(ctx) ? 13 : 12,
+                      ),
+                    ),
+                    style: ResponsiveBreakpoints.isDesktop(ctx)
+                        ? WebButtonStyles.primary(
+                            ctx,
+                            size: WebButtonSize.toolbar,
+                          )
+                        : ElevatedButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                          ),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
@@ -339,13 +357,25 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                : null,
+            child: Text(
+              'Batal',
+              style: TextStyle(
+                color: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? null
+                    : semantic.textSecondary,
+              ),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: semantic.danger,
-              foregroundColor: semantic.onDanger,
-            ),
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                : ElevatedButton.styleFrom(
+                    backgroundColor: semantic.danger,
+                    foregroundColor: semantic.onDanger,
+                  ),
             onPressed: () {
               Navigator.pop(ctx);
               final nomor = add['nomorAddendum'];
@@ -554,17 +584,32 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: semantic.textSecondary, letterSpacing: 0.6),
               ),
               if (!isReadOnly)
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: colorScheme.primary,
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  WebActionButton(
+                    label: 'Buat Addendum Baru',
+                    icon: Icons.add_circle_outline,
+                    variant: WebButtonVariant.accentOutlined,
+                    size: WebButtonSize.toolbar,
+                    onPressed: _tambahAddendumBaru,
+                  )
+                else
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: colorScheme.primary,
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: _tambahAddendumBaru,
+                    icon: const Icon(Icons.add_circle_outline, size: 16),
+                    label: const Text(
+                      'Buat Addendum Baru',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  onPressed: _tambahAddendumBaru,
-                  icon: const Icon(Icons.add_circle_outline, size: 16),
-                  label: const Text('Buat Addendum Baru', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -596,15 +641,35 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                   if (!isReadOnly) ...[
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.primary(
+                              context,
+                              size: WebButtonSize.card,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                            ),
                       onPressed: _tambahAddendumBaru,
-                      icon: const Icon(Icons.add, size: 16),
-                      label: const Text('Buat Addendum 01 (CCO)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      icon: Icon(
+                        Icons.add,
+                        size: ResponsiveBreakpoints.isDesktop(context) ? 18 : 16,
+                      ),
+                      label: Text(
+                        'Buat Addendum 01 (CCO)',
+                        style: TextStyle(
+                          fontSize:
+                              ResponsiveBreakpoints.isDesktop(context) ? 13.5 : 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ],
@@ -703,37 +768,101 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                     const SizedBox(height: 8),
 
                     // Actions
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: colorScheme.primary,
-                              side: BorderSide(color: colorScheme.primary, width: 1),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    if (ResponsiveBreakpoints.isDesktop(context))
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (!isReadOnly) ...[
+                              WebActionButton(
+                                label: 'Edit',
+                                tooltip: 'Edit Volume Addendum',
+                                icon: Icons.edit_outlined,
+                                variant: WebButtonVariant.secondary,
+                                size: WebButtonSize.card,
+                                onPressed: () => _editAddendum(idx),
+                              ),
+                              if (isLatest)
+                                WebIconActionButton(
+                                  icon: Icons.delete_outline,
+                                  tooltip: 'Hapus Addendum',
+                                  isDanger: true,
+                                  size: WebButtonSize.card,
+                                  onPressed: () => _confirmDeleteAddendum(idx),
+                                ),
+                            ],
+                            WebActionButton(
+                              label: 'Buka Lembar Tambah Kurang',
+                              icon: Icons.table_chart_outlined,
+                              variant: WebButtonVariant.primary,
+                              size: WebButtonSize.card,
+                              onPressed: () =>
+                                  _bukaLembarTambahKurang(add, idx),
                             ),
-                            onPressed: () => _bukaLembarTambahKurang(add, idx),
-                            icon: const Icon(Icons.table_chart_outlined, size: 15),
-                            label: const Text('Buka Lembar Tambah Kurang', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
-                          ),
+                          ],
                         ),
-                        if (!isReadOnly) ...[
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: Icon(Icons.edit_outlined, size: 18, color: semantic.textSecondary),
-                            tooltip: 'Edit Volume Addendum',
-                            onPressed: () => _editAddendum(idx),
-                          ),
-                          if (isLatest)
-                            IconButton(
-                              icon: Icon(Icons.delete_outline, size: 18, color: semantic.danger),
-                              tooltip: 'Hapus Addendum',
-                              onPressed: () => _confirmDeleteAddendum(idx),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: colorScheme.primary,
+                                side: BorderSide(
+                                  color: colorScheme.primary,
+                                  width: 1,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed: () =>
+                                  _bukaLembarTambahKurang(add, idx),
+                              icon: const Icon(
+                                Icons.table_chart_outlined,
+                                size: 15,
+                              ),
+                              label: const Text(
+                                'Buka Lembar Tambah Kurang',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
+                          ),
+                          if (!isReadOnly) ...[
+                            const SizedBox(width: 8),
+                            IconButton(
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: semantic.textSecondary,
+                              ),
+                              tooltip: 'Edit Volume Addendum',
+                              onPressed: () => _editAddendum(idx),
+                            ),
+                            if (isLatest)
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: semantic.danger,
+                                ),
+                                tooltip: 'Hapus Addendum',
+                                onPressed: () => _confirmDeleteAddendum(idx),
+                              ),
+                          ],
                         ],
-                      ],
-                    ),
+                      ),
                   ],
                 ),
               );

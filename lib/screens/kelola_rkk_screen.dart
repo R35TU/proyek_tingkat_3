@@ -8,6 +8,8 @@ import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/clean_text_form_field.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class KelolaRkkScreen extends StatefulWidget {
   final ContractModel contract;
@@ -797,14 +799,21 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: semantic.textSecondary,
-                            side: BorderSide(color: colorScheme.outline),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(ctx)
+                              ? WebButtonStyles.secondary(
+                                  ctx,
+                                  size: WebButtonSize.card,
+                                )
+                              : OutlinedButton.styleFrom(
+                                  foregroundColor: semantic.textSecondary,
+                                  side: BorderSide(color: colorScheme.outline),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
                           onPressed: () => Navigator.pop(ctx),
                           child: const Text(
                             'Batal',
@@ -816,15 +825,22 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       Expanded(
                         flex: 2,
                         child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(ctx)
+                              ? WebButtonStyles.primary(
+                                  ctx,
+                                  size: WebButtonSize.card,
+                                )
+                              : ElevatedButton.styleFrom(
+                                  backgroundColor: colorScheme.primary,
+                                  foregroundColor: colorScheme.onPrimary,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
                           onPressed: () {
                             final rawName = namaDivisiCtrl.text.trim();
                             if (rawName.isEmpty) return;
@@ -1384,15 +1400,20 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: semantic.textSecondary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? WebButtonStyles.subtleText(
+                              ctx,
+                              size: WebButtonSize.compact,
+                            )
+                          : TextButton.styleFrom(
+                              foregroundColor: semantic.textSecondary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                       onPressed: () {
                         setSheetState(() {
                           isCustomOverride = !isCustomOverride;
@@ -1400,14 +1421,15 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       },
                       icon: Icon(
                         isCustomOverride ? Icons.lock_open : Icons.tune,
-                        size: 14,
+                        size: ResponsiveBreakpoints.isDesktop(ctx) ? 15 : 14,
                       ),
                       label: Text(
                         isCustomOverride
                             ? 'Tutup Penyesuaian Manual'
                             : 'Penyesuaian Manual / Pembulatan',
-                        style: const TextStyle(
-                          fontSize: 11,
+                        style: TextStyle(
+                          fontSize:
+                              ResponsiveBreakpoints.isDesktop(ctx) ? 12.5 : 11,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1853,16 +1875,28 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Batal', style: TextStyle(color: semantic.textSecondary)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: semantic.danger,
-              foregroundColor: semantic.onDanger,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                : null,
+            child: Text(
+              'Batal',
+              style: TextStyle(
+                color: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? null
+                    : semantic.textSecondary,
               ),
             ),
+          ),
+          ElevatedButton(
+            style: ResponsiveBreakpoints.isDesktop(ctx)
+                ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                : ElevatedButton.styleFrom(
+                    backgroundColor: semantic.danger,
+                    foregroundColor: semantic.onDanger,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
             onPressed: () {
               Navigator.pop(ctx);
               setState(() {
@@ -1950,16 +1984,31 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                           goBackOrParent(context, '/kontrak/${widget.contract.id}/kegiatan/${widget.kegiatanIndex}');
                         }
                       },
+                      style: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? WebButtonStyles.dangerOutlined(
+                              ctx,
+                              size: WebButtonSize.dialog,
+                            )
+                          : null,
                       child: Text(
                         'Tinggalkan',
-                        style: TextStyle(color: semantic.danger),
+                        style: TextStyle(
+                          color: ResponsiveBreakpoints.isDesktop(ctx)
+                              ? null
+                              : semantic.danger,
+                        ),
                       ),
                     ),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? WebButtonStyles.primary(
+                              ctx,
+                              size: WebButtonSize.dialog,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                            ),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _saveRkk();
@@ -2002,22 +2051,31 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
+                style: ResponsiveBreakpoints.isDesktop(context)
+                    ? WebButtonStyles.primary(
+                        context,
+                        size: WebButtonSize.toolbar,
+                      )
+                    : TextButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                 onPressed: _saveRkk,
                 icon: const Icon(Icons.save_outlined, size: 16),
-                label: const Text(
+                label: Text(
                   'Simpan',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize:
+                        ResponsiveBreakpoints.isDesktop(context) ? 13 : 12.5,
+                  ),
                 ),
               ),
             ),
@@ -2368,28 +2426,39 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: colorScheme.onSurface,
-                              side: BorderSide(color: colorScheme.outline),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
+                            style: ResponsiveBreakpoints.isDesktop(context)
+                                ? WebButtonStyles.secondary(
+                                    context,
+                                    size: WebButtonSize.toolbar,
+                                  )
+                                : OutlinedButton.styleFrom(
+                                    foregroundColor: colorScheme.onSurface,
+                                    side: BorderSide(color: colorScheme.outline),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
                             onPressed: () => _recalculateAllBobot(notify: true),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.calculate_outlined,
-                              size: 14,
+                              size: ResponsiveBreakpoints.isDesktop(context)
+                                  ? 16
+                                  : 14,
                             ),
-                            label: const Text(
+                            label: Text(
                               'Hitung Ulang Bobot Otomatis',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize:
+                                    ResponsiveBreakpoints.isDesktop(context)
+                                        ? 13
+                                        : 11,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -2480,25 +2549,33 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       if (!isReadOnly) ...[
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 13,
-                            ),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(context)
+                              ? WebButtonStyles.primary(
+                                  context,
+                                  size: WebButtonSize.card,
+                                )
+                              : ElevatedButton.styleFrom(
+                                  backgroundColor: colorScheme.primary,
+                                  foregroundColor: colorScheme.onPrimary,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 13,
+                                  ),
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
                           onPressed: () => _showAddEditDivisiSheet(),
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text(
+                          label: Text(
                             'Tambah Divisi Pertama',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize:
+                                  ResponsiveBreakpoints.isDesktop(context)
+                                      ? 13.5
+                                      : 13,
                             ),
                           ),
                         ),
@@ -2851,19 +2928,29 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                             ),
                           ),
                           child: TextButton.icon(
-                            style: TextButton.styleFrom(
-                              foregroundColor: colorScheme.primary,
-                              alignment: Alignment.centerLeft,
-                            ),
+                            style: ResponsiveBreakpoints.isDesktop(context)
+                                ? WebButtonStyles.subtleText(
+                                    context,
+                                    size: WebButtonSize.toolbar,
+                                  ).copyWith(
+                                    alignment: Alignment.centerLeft,
+                                  )
+                                : TextButton.styleFrom(
+                                    foregroundColor: colorScheme.primary,
+                                    alignment: Alignment.centerLeft,
+                                  ),
                             onPressed: () => _showAddEditItemSheet(divIndex),
                             icon: const Icon(
                               Icons.add_circle_outline,
                               size: 16,
                             ),
-                            label: const Text(
+                            label: Text(
                               'Tambah Item Pekerjaan',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize:
+                                    ResponsiveBreakpoints.isDesktop(context)
+                                        ? 13
+                                        : 12,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -2885,25 +2972,35 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                     children: [
                       if (_rkkDivisiList.isNotEmpty && !isReadOnly)
                         OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colorScheme.onSurface,
-                            side: BorderSide(
-                              color: colorScheme.outline,
-                              width: 1.2,
-                            ),
-                            backgroundColor: colorScheme.surface,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(context)
+                              ? WebButtonStyles.secondary(
+                                  context,
+                                  size: WebButtonSize.formSubmit,
+                                )
+                              : OutlinedButton.styleFrom(
+                                  foregroundColor: colorScheme.onSurface,
+                                  side: BorderSide(
+                                    color: colorScheme.outline,
+                                    width: 1.2,
+                                  ),
+                                  backgroundColor: colorScheme.surface,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
                           onPressed: () => _showAddEditDivisiSheet(),
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text(
+                          label: Text(
                             'Tambah Divisi Pekerjaan',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize:
+                                  ResponsiveBreakpoints.isDesktop(context)
+                                      ? 14
+                                      : 13,
                             ),
                           ),
                         ),

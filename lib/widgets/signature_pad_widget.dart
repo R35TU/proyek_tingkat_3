@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'clean_text_form_field.dart';
+import 'responsive_layout.dart';
+import 'web_action_button.dart';
 
 /// Widget Kanvas Tanda Tangan Digital interaktif
 class SignaturePadWidget extends StatefulWidget {
@@ -217,33 +219,68 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextButton.icon(
-                    onPressed: undo,
-                    icon: Icon(Icons.undo, size: 14, color: semantic.textSecondary),
-                    label: Text(
-                      'Urungkan',
-                      style: TextStyle(fontSize: 11, color: semantic.textSecondary),
+                  if (ResponsiveBreakpoints.isDesktop(context)) ...[
+                    WebActionButton(
+                      label: 'Urungkan',
+                      icon: Icons.undo,
+                      variant: WebButtonVariant.secondary,
+                      size: WebButtonSize.compact,
+                      onPressed: undo,
                     ),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    const SizedBox(width: 8),
+                    WebActionButton(
+                      label: 'Hapus',
+                      icon: Icons.refresh,
+                      variant: WebButtonVariant.dangerOutlined,
+                      size: WebButtonSize.compact,
+                      onPressed: clear,
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  TextButton.icon(
-                    onPressed: clear,
-                    icon: Icon(Icons.refresh, size: 14, color: semantic.danger),
-                    label: Text(
-                      'Hapus',
-                      style: TextStyle(fontSize: 11, color: semantic.danger),
+                  ] else ...[
+                    TextButton.icon(
+                      onPressed: undo,
+                      icon: Icon(
+                        Icons.undo,
+                        size: 14,
+                        color: semantic.textSecondary,
+                      ),
+                      label: Text(
+                        'Urungkan',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: semantic.textSecondary,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                     ),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    const SizedBox(width: 4),
+                    TextButton.icon(
+                      onPressed: clear,
+                      icon: Icon(
+                        Icons.refresh,
+                        size: 14,
+                        color: semantic.danger,
+                      ),
+                      label: Text(
+                        'Hapus',
+                        style: TextStyle(fontSize: 11, color: semantic.danger),
+                      ),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
           ],
@@ -268,35 +305,53 @@ class SignaturePadWidgetState extends State<SignaturePadWidget> {
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      setState(() {
-                        _isReSigning = true;
-                        _strokes.clear();
-                      });
-                    },
-                    icon: Icon(
-                      Icons.edit_outlined,
-                      size: 13,
-                      color: colorScheme.onPrimary,
-                    ),
-                    label: Text(
-                      'Tanda Tangan Ulang',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onPrimary,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    ),
-                  ),
+                  child: ResponsiveBreakpoints.isDesktop(context)
+                      ? WebActionButton(
+                          label: 'Tanda Tangan Ulang',
+                          icon: Icons.edit_outlined,
+                          variant: WebButtonVariant.primary,
+                          size: WebButtonSize.compact,
+                          onPressed: () {
+                            setState(() {
+                              _isReSigning = true;
+                              _strokes.clear();
+                            });
+                          },
+                        )
+                      : ElevatedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _isReSigning = true;
+                              _strokes.clear();
+                            });
+                          },
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            size: 13,
+                            color: colorScheme.onPrimary,
+                          ),
+                          label: Text(
+                            'Tanda Tangan Ulang',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onPrimary,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                        ),
                 ),
               ],
             ),

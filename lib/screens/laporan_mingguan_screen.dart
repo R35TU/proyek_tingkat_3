@@ -15,6 +15,7 @@ import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:tata_saka_app/widgets/lembar_boq_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/lembar_laporan_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class LaporanMingguanScreen extends StatefulWidget {
@@ -417,54 +418,92 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                         ),
                       ),
                       if (isKonsultan) ...[
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            _openFormForWeek(item, contract, kegMap, allWeeks);
-                          },
-                          icon: Icon(
-                            Icons.edit_outlined,
-                            size: 14,
-                            color: cs.primary,
-                          ),
-                          label: Text(
-                            'Edit',
-                            style: TextStyle(
-                              fontSize: 12,
+                        if (ResponsiveBreakpoints.isDesktop(ctx))
+                          WebActionButton(
+                            label: 'Edit',
+                            icon: Icons.edit_outlined,
+                            variant: WebButtonVariant.secondary,
+                            size: WebButtonSize.toolbar,
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _openFormForWeek(
+                                item,
+                                contract,
+                                kegMap,
+                                allWeeks,
+                              );
+                            },
+                          )
+                        else
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _openFormForWeek(
+                                item,
+                                contract,
+                                kegMap,
+                                allWeeks,
+                              );
+                            },
+                            icon: Icon(
+                              Icons.edit_outlined,
+                              size: 14,
                               color: cs.primary,
                             ),
+                            label: Text(
+                              'Edit',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: cs.primary,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(color: cs.primary),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                            ),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: cs.primary),
+                        const SizedBox(width: 8),
+                      ],
+                      if (ResponsiveBreakpoints.isDesktop(ctx))
+                        WebActionButton(
+                          label: 'PDF',
+                          icon: Icons.picture_as_pdf_outlined,
+                          variant: WebButtonVariant.primary,
+                          size: WebButtonSize.toolbar,
+                          onPressed: () => _showExportPdfOptions(
+                            effectiveReport,
+                            contract,
+                            kegMap,
+                          ),
+                        )
+                      else
+                        ElevatedButton.icon(
+                          onPressed: () => _showExportPdfOptions(
+                            effectiveReport,
+                            contract,
+                            kegMap,
+                          ),
+                          icon: Icon(
+                            Icons.picture_as_pdf,
+                            size: 14,
+                            color: cs.onPrimary,
+                          ),
+                          label: Text(
+                            'PDF',
+                            style: TextStyle(fontSize: 12, color: cs.onPrimary),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: cs.primary,
+                            foregroundColor: cs.onPrimary,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 6,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                      ],
-                      ElevatedButton.icon(
-                        onPressed: () =>
-                            _showExportPdfOptions(effectiveReport, contract, kegMap),
-                        icon: Icon(
-                          Icons.picture_as_pdf,
-                          size: 14,
-                          color: cs.onPrimary,
-                        ),
-                        label: Text(
-                          'PDF',
-                          style: TextStyle(fontSize: 12, color: cs.onPrimary),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: cs.primary,
-                          foregroundColor: cs.onPrimary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                        ),
-                      ),
                       const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(Icons.close, color: cs.onSurface),
@@ -896,7 +935,6 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
         title: 'Laporan Mingguan',
         activeMenu: 'laporan_mingguan',
         showBackButton: true,
-        actions: headerActions,
         child: mainBody,
       );
     }
@@ -1003,27 +1041,37 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                   ],
                 ),
               ),
-              OutlinedButton(
-                onPressed: () => _showPilihKegiatanSheet(context, contracts),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: colorScheme.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              if (ResponsiveBreakpoints.isDesktop(context)) ...[
+                const SizedBox(width: 12),
+                WebActionButton(
+                  label: 'Ganti Kontrak',
+                  icon: Icons.swap_horiz_rounded,
+                  variant: WebButtonVariant.accentOutlined,
+                  size: WebButtonSize.card,
+                  onPressed: () => _showPilihKegiatanSheet(context, contracts),
                 ),
-                child: Text(
-                  'Ganti',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
+              ] else
+                OutlinedButton(
+                  onPressed: () => _showPilihKegiatanSheet(context, contracts),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colorScheme.primary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Ganti',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.primary,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1307,145 +1355,293 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                 Divider(height: 1, color: colorScheme.outline),
                 const SizedBox(height: 12),
 
-                // Metrics Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildMetricItem(
-                        'Rencana',
-                        item.hasSavedReport
-                            ? '${item.rencanaPersen.toStringAsFixed(2)}%'
-                            : '-',
-                        colorScheme.onSurface,
-                      ),
-                    ),
-                    Expanded(
-                      child: _buildMetricItem(
-                        'Realisasi',
-                        '${item.realisasiSdMingguIniPersen.toStringAsFixed(2)}%',
-                        colorScheme.primary,
-                        bold: true,
-                        subText: item.realisasiMingguIniPersen > 0
-                            ? '+${item.realisasiMingguIniPersen.toStringAsFixed(2)}% mgg ini'
-                            : null,
-                      ),
-                    ),
-                    if (item.hasSavedReport ||
-                        item.realisasiSdMingguIniPersen > 0)
-                      Expanded(
-                        child: _buildMetricItem(
-                          'Deviasi',
-                          '${item.deviasiPersen >= 0 ? '+' : ''}${item.deviasiPersen.toStringAsFixed(2)}%',
-                          item.deviasiPersen >= 0
-                              ? semantic.success
-                              : semantic.danger,
-                          bold: true,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: item.hasSavedReport
-                      ? Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () => _openFormForWeek(
-                                  item, contract, kegMap, allWeeks),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                    color: colorScheme.primary),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                'Edit',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
+                // Metrics & Action Buttons
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact = constraints.maxWidth < 680;
+                      final metricsRow = Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _buildMetricItem(
+                              'Rencana',
+                              item.hasSavedReport
+                                  ? '${item.rencanaPersen.toStringAsFixed(2)}%'
+                                  : '-',
+                              colorScheme.onSurface,
+                              isDesktop: true,
                             ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Buka',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.chevron_right,
-                                  size: 16,
-                                  color: colorScheme.primary,
-                                ),
-                              ],
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildMetricItem(
+                              'Realisasi',
+                              '${item.realisasiSdMingguIniPersen.toStringAsFixed(2)}%',
+                              colorScheme.primary,
+                              bold: true,
+                              isDesktop: true,
+                              subText: item.realisasiMingguIniPersen > 0
+                                  ? '+${item.realisasiMingguIniPersen.toStringAsFixed(2)}% mgg ini'
+                                  : null,
+                            ),
+                          ),
+                          if (item.hasSavedReport ||
+                              item.realisasiSdMingguIniPersen > 0) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildMetricItem(
+                                'Deviasi',
+                                '${item.deviasiPersen >= 0 ? '+' : ''}${item.deviasiPersen.toStringAsFixed(2)}%',
+                                item.deviasiPersen >= 0
+                                    ? semantic.success
+                                    : semantic.danger,
+                                bold: true,
+                                isDesktop: true,
+                              ),
                             ),
                           ],
-                        )
-                      : Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        ],
+                      );
+
+                      final VoidCallback primaryTap =
+                          (item.hasSavedReport || _isDinasViewer())
+                              ? () => _openDetailModal(
+                                    item,
+                                    contract,
+                                    kegMap,
+                                    allWeeks,
+                                  )
+                              : () => _openFormForWeek(
+                                    item,
+                                    contract,
+                                    kegMap,
+                                    allWeeks,
+                                  );
+
+                      final List<Widget> actionButtons = item.hasSavedReport
+                          ? [
+                              WebActionButton(
+                                label: 'Edit',
+                                icon: Icons.edit_outlined,
+                                variant: WebButtonVariant.secondary,
+                                size: WebButtonSize.card,
+                                onPressed: () => _openFormForWeek(
+                                  item,
+                                  contract,
+                                  kegMap,
+                                  allWeeks,
+                                ),
+                              ),
+                              WebActionButton(
+                                label: 'Buka Laporan',
+                                icon: Icons.open_in_new_rounded,
+                                variant: WebButtonVariant.primary,
+                                size: WebButtonSize.card,
+                                onPressed: primaryTap,
+                              ),
+                            ]
+                          : [
+                              if (item.hasDailyReportsInWeek ||
+                                  item.realisasiMingguIniPersen > 0)
+                                WebActionButton(
+                                  label: 'Lihat BOQ',
+                                  icon: Icons.table_chart_outlined,
+                                  variant: WebButtonVariant.secondary,
+                                  size: WebButtonSize.card,
+                                  onPressed: () => _openDetailModal(
+                                    item,
+                                    contract,
+                                    kegMap,
+                                    allWeeks,
+                                  ),
+                                ),
+                              WebActionButton(
+                                label: _isDinasViewer()
+                                    ? 'Buka Laporan'
+                                    : 'Buat Laporan',
+                                icon: _isDinasViewer()
+                                    ? Icons.open_in_new_rounded
+                                    : Icons.note_add_outlined,
+                                variant: WebButtonVariant.primary,
+                                size: WebButtonSize.card,
+                                onPressed: primaryTap,
+                              ),
+                            ];
+
+                      if (isCompact) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (item.hasDailyReportsInWeek ||
-                                item.realisasiMingguIniPersen > 0)
+                            metricsRow,
+                            const SizedBox(height: 14),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Wrap(
+                                spacing: 10,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.end,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: actionButtons,
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: metricsRow),
+                          const SizedBox(width: 20),
+                          for (int i = 0; i < actionButtons.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 10),
+                            actionButtons[i],
+                          ],
+                        ],
+                      );
+                    },
+                  )
+                else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricItem(
+                          'Rencana',
+                          item.hasSavedReport
+                              ? '${item.rencanaPersen.toStringAsFixed(2)}%'
+                              : '-',
+                          colorScheme.onSurface,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildMetricItem(
+                          'Realisasi',
+                          '${item.realisasiSdMingguIniPersen.toStringAsFixed(2)}%',
+                          colorScheme.primary,
+                          bold: true,
+                          subText: item.realisasiMingguIniPersen > 0
+                              ? '+${item.realisasiMingguIniPersen.toStringAsFixed(2)}% mgg ini'
+                              : null,
+                        ),
+                      ),
+                      if (item.hasSavedReport ||
+                          item.realisasiSdMingguIniPersen > 0)
+                        Expanded(
+                          child: _buildMetricItem(
+                            'Deviasi',
+                            '${item.deviasiPersen >= 0 ? '+' : ''}${item.deviasiPersen.toStringAsFixed(2)}%',
+                            item.deviasiPersen >= 0
+                                ? semantic.success
+                                : semantic.danger,
+                            bold: true,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: item.hasSavedReport
+                        ? Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
                               OutlinedButton(
-                                onPressed: () => _openDetailModal(
+                                onPressed: () => _openFormForWeek(
                                     item, contract, kegMap, allWeeks),
                                 style: OutlinedButton.styleFrom(
                                   side: BorderSide(
-                                      color: colorScheme.outline),
+                                      color: colorScheme.primary),
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
+                                    horizontal: 10,
                                     vertical: 5,
                                   ),
                                   minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                  'Lihat BOQ',
+                                  'Edit',
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Buat Laporan',
-                                  style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
                                     color: colorScheme.primary,
                                   ),
                                 ),
-                                Icon(
-                                  Icons.chevron_right,
-                                  size: 16,
-                                  color: colorScheme.primary,
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Buka',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right,
+                                    size: 16,
+                                    color: colorScheme.primary,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        : Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (item.hasDailyReportsInWeek ||
+                                  item.realisasiMingguIniPersen > 0)
+                                OutlinedButton(
+                                  onPressed: () => _openDetailModal(
+                                      item, contract, kegMap, allWeeks),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                        color: colorScheme.outline),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 5,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    'Lihat BOQ',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Buat Laporan',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right,
+                                    size: 16,
+                                    color: colorScheme.primary,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1460,6 +1656,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
     Color color, {
     bool bold = false,
     String? subText,
+    bool isDesktop = false,
   }) {
     final semantic = context.semantic;
     return Column(
@@ -1467,16 +1664,19 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 11, color: semantic.textSecondary),
+          style: TextStyle(
+            fontSize: isDesktop ? 12 : 11,
+            color: semantic.textSecondary,
+          ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: isDesktop ? 4 : 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(
             value,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: isDesktop ? 16 : 13,
               fontWeight: bold ? FontWeight.bold : FontWeight.w600,
               color: color,
             ),
@@ -1489,7 +1689,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
             child: Text(
               subText,
               style: TextStyle(
-                fontSize: 9.5,
+                fontSize: isDesktop ? 11 : 9.5,
                 fontWeight: FontWeight.w600,
                 color: semantic.success,
               ),

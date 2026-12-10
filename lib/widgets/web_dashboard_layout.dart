@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 /// Deskripsi satu item menu navigasi yang digunakan bersama oleh Sidebar Web
 /// dan Drawer Mobile agar struktur, label, dan batasan role selalu sinkron.
@@ -368,13 +369,24 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx),
+              style: ResponsiveBreakpoints.isDesktop(dialogCtx)
+                  ? WebButtonStyles.secondary(
+                      dialogCtx,
+                      size: WebButtonSize.dialog,
+                    )
+                  : null,
               child: const Text('Batal'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: semantic.danger,
-                foregroundColor: semantic.onDanger,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(dialogCtx)
+                  ? WebButtonStyles.danger(
+                      dialogCtx,
+                      size: WebButtonSize.dialog,
+                    )
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: semantic.danger,
+                      foregroundColor: semantic.onDanger,
+                    ),
               onPressed: () async {
                 Navigator.pop(dialogCtx);
                 try {

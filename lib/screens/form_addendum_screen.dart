@@ -5,6 +5,7 @@ import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/screens/kelola_rkk_screen.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class FormAddendumScreen extends StatefulWidget {
@@ -258,15 +259,28 @@ class _FormAddendumScreenState extends State<FormAddendumScreen> {
     final saveButton = Padding(
       padding: const EdgeInsets.only(right: 12),
       child: ElevatedButton.icon(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+        style: isDesktop
+            ? WebButtonStyles.primary(context, size: WebButtonSize.toolbar)
+            : ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
         onPressed: _saveAddendum,
         icon: const Icon(Icons.check, size: 16),
-        label: const Text('Simpan Addendum', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+        label: Text(
+          'Simpan Addendum',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: isDesktop ? 13 : 12.5,
+          ),
+        ),
       ),
     );
 

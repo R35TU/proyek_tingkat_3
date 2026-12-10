@@ -18,6 +18,7 @@ import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/widgets/horizontal_drag_scroll_area.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class DetailDataLaporanScreen extends StatefulWidget {
@@ -505,13 +506,25 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Batal', style: TextStyle(color: sem.textSecondary)),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
+              child: Text(
+                'Batal',
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : sem.textSecondary,
+                ),
+              ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: sem.danger,
-                foregroundColor: sem.onDanger,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: sem.danger,
+                      foregroundColor: sem.onDanger,
+                    ),
               onPressed: () {
                 final live = _liveContract;
                 final keg = _currentKegiatan;
@@ -677,52 +690,124 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                       ),
                     ),
                     if (isKonsultan) ...[
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _editReport(report);
-                        },
-                        icon: const Icon(Icons.edit, size: 14),
-                        label: const Text('Edit', style: TextStyle(fontSize: 12)),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: cs.primary,
-                          side: BorderSide(color: cs.primary),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => PdfViewerScreen(
-                              title: 'Buku Harian Standar - ${report['tanggalFormatted'] ?? report['tanggal'] ?? ''}',
-                              fileName: 'Buku_Harian_${(report['tanggalFormatted'] ?? report['tanggal'] ?? 'Laporan').toString().replaceAll(' ', '_')}.pdf',
-                              pageFormat: PdfPageFormat.a4,
-                              buildPdf: () => PdfReportService.generateLaporanHarianPdf(
-                                report: report,
-                                namaKegiatan: namaKegiatan,
-                                lokasi: lokasi,
-                                dana: dana,
-                                kontraktor: kontraktor,
-                                konsultan: 'CV. TATA SAKA CONSULTANT',
-                                normalizedPekerjaanList: normalizedPekerjaanList,
-                                cuacaKejadianList: cuacaKejadianList.map((e) => Map<String, dynamic>.from(e is Map ? e : {})).toList(),
-                              ),
+                      if (ResponsiveBreakpoints.isDesktop(ctx))
+                        WebActionButton(
+                          label: 'Edit',
+                          icon: Icons.edit_outlined,
+                          variant: WebButtonVariant.secondary,
+                          size: WebButtonSize.toolbar,
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            _editReport(report);
+                          },
+                        )
+                      else
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            _editReport(report);
+                          },
+                          icon: const Icon(Icons.edit, size: 14),
+                          label: const Text(
+                            'Edit',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: cs.primary,
+                            side: BorderSide(color: cs.primary),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
                             ),
                           ),
-                        );
-                      },
-                      icon: Icon(Icons.picture_as_pdf, size: 14, color: cs.onPrimary),
-                      label: Text('PDF', style: TextStyle(fontSize: 12, color: cs.onPrimary)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: cs.primary,
-                        foregroundColor: cs.onPrimary,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        ),
+                      const SizedBox(width: 8),
+                    ],
+                    if (ResponsiveBreakpoints.isDesktop(ctx))
+                      WebActionButton(
+                        label: 'PDF',
+                        icon: Icons.picture_as_pdf_outlined,
+                        variant: WebButtonVariant.primary,
+                        size: WebButtonSize.toolbar,
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => PdfViewerScreen(
+                                title:
+                                    'Buku Harian Standar - ${report['tanggalFormatted'] ?? report['tanggal'] ?? ''}',
+                                fileName:
+                                    'Buku_Harian_${(report['tanggalFormatted'] ?? report['tanggal'] ?? 'Laporan').toString().replaceAll(' ', '_')}.pdf',
+                                pageFormat: PdfPageFormat.a4,
+                                buildPdf: () =>
+                                    PdfReportService.generateLaporanHarianPdf(
+                                  report: report,
+                                  namaKegiatan: namaKegiatan,
+                                  lokasi: lokasi,
+                                  dana: dana,
+                                  kontraktor: kontraktor,
+                                  konsultan: 'CV. TATA SAKA CONSULTANT',
+                                  normalizedPekerjaanList:
+                                      normalizedPekerjaanList,
+                                  cuacaKejadianList: cuacaKejadianList
+                                      .map((e) => Map<String, dynamic>.from(
+                                          e is Map ? e : {}))
+                                      .toList(),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    else
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => PdfViewerScreen(
+                                title:
+                                    'Buku Harian Standar - ${report['tanggalFormatted'] ?? report['tanggal'] ?? ''}',
+                                fileName:
+                                    'Buku_Harian_${(report['tanggalFormatted'] ?? report['tanggal'] ?? 'Laporan').toString().replaceAll(' ', '_')}.pdf',
+                                pageFormat: PdfPageFormat.a4,
+                                buildPdf: () =>
+                                    PdfReportService.generateLaporanHarianPdf(
+                                  report: report,
+                                  namaKegiatan: namaKegiatan,
+                                  lokasi: lokasi,
+                                  dana: dana,
+                                  kontraktor: kontraktor,
+                                  konsultan: 'CV. TATA SAKA CONSULTANT',
+                                  normalizedPekerjaanList:
+                                      normalizedPekerjaanList,
+                                  cuacaKejadianList: cuacaKejadianList
+                                      .map((e) => Map<String, dynamic>.from(
+                                          e is Map ? e : {}))
+                                      .toList(),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        icon: Icon(
+                          Icons.picture_as_pdf,
+                          size: 14,
+                          color: cs.onPrimary,
+                        ),
+                        label: Text(
+                          'PDF',
+                          style: TextStyle(fontSize: 12, color: cs.onPrimary),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: cs.primary,
+                          foregroundColor: cs.onPrimary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -3007,23 +3092,37 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             side: BorderSide(color: colorScheme.outline),
           ),
           icon: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: ResponsiveBreakpoints.isDesktop(context)
+                ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
+                : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: colorScheme.outline),
+              borderRadius: BorderRadius.circular(
+                ResponsiveBreakpoints.isDesktop(context) ? 9 : 8,
+              ),
+              border: Border.all(
+                color: ResponsiveBreakpoints.isDesktop(context)
+                    ? colorScheme.primary.withValues(alpha: 0.45)
+                    : colorScheme.outline,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.swap_horiz, color: colorScheme.primary, size: 18),
-                const SizedBox(width: 4),
+                Icon(
+                  Icons.swap_horiz,
+                  color: colorScheme.primary,
+                  size: 18,
+                ),
+                SizedBox(
+                  width: ResponsiveBreakpoints.isDesktop(context) ? 6 : 4,
+                ),
                 Text(
                   'Kegiatan',
                   style: TextStyle(
                     color: colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    fontSize: ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
                   ),
                 ),
               ],
@@ -3408,12 +3507,23 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                                 },
                                 icon: const Icon(Icons.add, size: 18),
                                 label: const Text('Buat Laporan untuk Hari Ini'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: colorScheme.primary,
-                                  foregroundColor: colorScheme.onPrimary,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                ),
+                                style: ResponsiveBreakpoints.isDesktop(context)
+                                    ? WebButtonStyles.primary(
+                                        context,
+                                        size: WebButtonSize.card,
+                                      )
+                                    : ElevatedButton.styleFrom(
+                                        backgroundColor: colorScheme.primary,
+                                        foregroundColor: colorScheme.onPrimary,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 20,
+                                          vertical: 12,
+                                        ),
+                                      ),
                               ),
                             ],
                             const SizedBox(height: 24),
@@ -3666,36 +3776,86 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                 const SizedBox(height: 16),
                 Divider(height: 1, color: cs.outline),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _showDetailLaporanModal(report),
-                        icon: const Icon(Icons.remove_red_eye_outlined, size: 16),
-                        label: const Text('Buka & Lihat Dokumen Laporan'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: cs.primary,
-                          side: BorderSide(color: cs.primary),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (isKonsultan) ...[
+                          WebActionButton(
+                            label: 'Edit',
+                            tooltip: 'Edit Laporan',
+                            icon: Icons.edit_outlined,
+                            variant: WebButtonVariant.secondary,
+                            size: WebButtonSize.card,
+                            onPressed: () => _editReport(report),
+                          ),
+                          WebIconActionButton(
+                            icon: Icons.delete_outline,
+                            tooltip: 'Hapus Laporan',
+                            isDanger: true,
+                            size: WebButtonSize.card,
+                            onPressed: () => _confirmDeleteReport(report['id']),
+                          ),
+                        ],
+                        WebActionButton(
+                          label: 'Buka & Lihat Dokumen Laporan',
+                          icon: Icons.remove_red_eye_outlined,
+                          variant: WebButtonVariant.primary,
+                          size: WebButtonSize.card,
+                          onPressed: () => _showDetailLaporanModal(report),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showDetailLaporanModal(report),
+                          icon: const Icon(
+                            Icons.remove_red_eye_outlined,
+                            size: 16,
+                          ),
+                          label: const Text('Buka & Lihat Dokumen Laporan'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: cs.primary,
+                            side: BorderSide(color: cs.primary),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
                         ),
                       ),
-                    ),
-                    if (isKonsultan) ...[
-                      const SizedBox(width: 8),
-                      IconButton(
-                        icon: Icon(Icons.edit_outlined, color: cs.primary, size: 20),
-                        tooltip: 'Edit Laporan',
-                        onPressed: () => _editReport(report),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.delete_outline, color: sem.danger, size: 20),
-                        tooltip: 'Hapus Laporan',
-                        onPressed: () => _confirmDeleteReport(report['id']),
-                      ),
+                      if (isKonsultan) ...[
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: cs.primary,
+                            size: 20,
+                          ),
+                          tooltip: 'Edit Laporan',
+                          onPressed: () => _editReport(report),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: sem.danger,
+                            size: 20,
+                          ),
+                          tooltip: 'Hapus Laporan',
+                          onPressed: () => _confirmDeleteReport(report['id']),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
               ],
             ),
           ),

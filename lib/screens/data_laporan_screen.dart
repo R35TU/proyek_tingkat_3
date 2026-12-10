@@ -11,6 +11,7 @@ import 'package:tata_saka_app/screens/detail_data_laporan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class DataLaporanScreen extends StatefulWidget {
@@ -612,18 +613,20 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                 contract: contract,
               );
 
-              return InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => DetailDataLaporanScreen(
-                        contract: contract,
-                        kegiatanIndex: originalIndex,
-                      ),
+              void openDetail() {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DetailDataLaporanScreen(
+                      contract: contract,
+                      kegiatanIndex: originalIndex,
                     ),
-                  );
-                },
+                  ),
+                );
+              }
+
+              return InkWell(
+                onTap: openDetail,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -708,36 +711,46 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: semantic.surfaceVariant,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: colorScheme.outline),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Laporan',
-                              style: TextStyle(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
+                      if (ResponsiveBreakpoints.isDesktop(context))
+                        WebActionButton(
+                          label: 'Laporan',
+                          icon: Icons.description_outlined,
+                          trailingIcon: Icons.chevron_right_rounded,
+                          variant: WebButtonVariant.accentOutlined,
+                          size: WebButtonSize.toolbar,
+                          onPressed: openDetail,
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: semantic.surfaceVariant,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: colorScheme.outline),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Laporan',
+                                style: TextStyle(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 2),
-                            Icon(
-                              Icons.chevron_right,
-                              size: 14,
-                              color: colorScheme.primary,
-                            ),
-                          ],
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.chevron_right,
+                                size: 14,
+                                color: colorScheme.primary,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

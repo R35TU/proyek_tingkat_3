@@ -34,6 +34,7 @@ import 'package:tata_saka_app/models/timeline_event_model.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
@@ -316,13 +317,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
+            style: ResponsiveBreakpoints.isDesktop(dialogCtx)
+                ? WebButtonStyles.secondary(
+                    dialogCtx,
+                    size: WebButtonSize.dialog,
+                  )
+                : null,
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: dialogCtx.semantic.danger,
-              foregroundColor: dialogCtx.semantic.onDanger,
-            ),
+            style: ResponsiveBreakpoints.isDesktop(dialogCtx)
+                ? WebButtonStyles.danger(
+                    dialogCtx,
+                    size: WebButtonSize.dialog,
+                  )
+                : ElevatedButton.styleFrom(
+                    backgroundColor: dialogCtx.semantic.danger,
+                    foregroundColor: dialogCtx.semantic.onDanger,
+                  ),
             onPressed: () async {
               Navigator.pop(dialogCtx);
               try {
@@ -1282,26 +1294,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             if (hasActivities)
-              InkWell(
-                onTap: () {
-                  if (GoRouter.maybeOf(context) != null) {
-                    goTopLevelRoute(context, '/timeline');
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const TimelineScreen()),
-                    );
-                  }
-                },
-                child: Text(
-                  'Lihat Semua',
-                  style: TextStyle(
-                    color: semantic.accent,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              ResponsiveBreakpoints.isDesktop(context)
+                  ? WebActionButton(
+                      label: 'Lihat Semua',
+                      trailingIcon: Icons.chevron_right_rounded,
+                      variant: WebButtonVariant.subtleText,
+                      size: WebButtonSize.toolbar,
+                      onPressed: () {
+                        if (GoRouter.maybeOf(context) != null) {
+                          goTopLevelRoute(context, '/timeline');
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TimelineScreen(),
+                            ),
+                          );
+                        }
+                      },
+                    )
+                  : InkWell(
+                      onTap: () {
+                        if (GoRouter.maybeOf(context) != null) {
+                          goTopLevelRoute(context, '/timeline');
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TimelineScreen(),
+                            ),
+                          );
+                        }
+                      },
+                      child: Text(
+                        'Lihat Semua',
+                        style: TextStyle(
+                          color: semantic.accent,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
           ],
         ),
         const SizedBox(height: 16),
@@ -1812,46 +1845,76 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(height: 14),
                       Divider(height: 1, color: colorScheme.outline),
                       const SizedBox(height: 10),
-                      InkWell(
-                        onTap: () {
-                          final router = GoRouter.maybeOf(context);
-                          if (router != null) {
-                            router.go(
-                              '/kegiatan/${parentContract.id}/$kIndex',
-                              extra: parentContract,
-                            );
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => DetailKegiatanScreen(
-                                  contract: parentContract,
-                                  kegiatanIndex: kIndex,
+                      if (ResponsiveBreakpoints.isDesktop(context))
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: WebActionButton(
+                            label: 'Lihat Detail Kegiatan',
+                            trailingIcon: Icons.arrow_forward_rounded,
+                            variant: WebButtonVariant.accentOutlined,
+                            size: WebButtonSize.toolbar,
+                            onPressed: () {
+                              final router = GoRouter.maybeOf(context);
+                              if (router != null) {
+                                router.go(
+                                  '/kegiatan/${parentContract.id}/$kIndex',
+                                  extra: parentContract,
+                                );
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => DetailKegiatanScreen(
+                                      contract: parentContract,
+                                      kegiatanIndex: kIndex,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        )
+                      else
+                        InkWell(
+                          onTap: () {
+                            final router = GoRouter.maybeOf(context);
+                            if (router != null) {
+                              router.go(
+                                '/kegiatan/${parentContract.id}/$kIndex',
+                                extra: parentContract,
+                              );
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => DetailKegiatanScreen(
+                                    contract: parentContract,
+                                    kegiatanIndex: kIndex,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                'Lihat Detail Kegiatan',
+                                style: TextStyle(
+                                  color: semantic.accent,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
                                 ),
                               ),
-                            );
-                          }
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              'Lihat Detail Kegiatan',
-                              style: TextStyle(
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: 12,
                                 color: semantic.accent,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12.5,
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              size: 12,
-                              color: semantic.accent,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 );

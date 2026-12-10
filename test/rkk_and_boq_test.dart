@@ -234,14 +234,14 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.dragUntilVisible(
-        find.text('Buka'),
-        find.byType(CustomScrollView),
+        find.text('Buka Laporan'),
+        find.byType(CustomScrollView).first,
         const Offset(0, -300),
       );
-      await tester.ensureVisible(find.text('Buka').first);
+      await tester.ensureVisible(find.text('Buka Laporan').first);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Buka').first);
+      await tester.tap(find.text('Buka Laporan').first);
       await tester.pumpAndSettle();
 
       // Sheet 1: Ringkasan Mingguan

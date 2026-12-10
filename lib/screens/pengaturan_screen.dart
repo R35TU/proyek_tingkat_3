@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class PengaturanScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -310,11 +312,16 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.primary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 userProf.isEnglish ? 'Understood' : 'Mengerti',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: semantic.accent,
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.accent,
                 ),
               ),
             ),
@@ -376,17 +383,26 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 userProf.tr('btn_cancel'),
-                style: TextStyle(color: semantic.textSecondary),
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: semantic.danger,
-                foregroundColor: semantic.onDanger,
-                elevation: 0,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: semantic.danger,
+                      foregroundColor: semantic.onDanger,
+                      elevation: 0,
+                    ),
               onPressed: () {
                 context.read<UserProfileProvider>().clearCache();
                 Navigator.pop(ctx);

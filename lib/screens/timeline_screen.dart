@@ -8,6 +8,8 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class TimelineScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -410,17 +412,34 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     _selectedKegiatanName = null;
                   });
                 },
-                icon: Icon(Icons.refresh, size: 16, color: colorScheme.onPrimary),
+                icon: Icon(
+                  Icons.refresh,
+                  size: ResponsiveBreakpoints.isDesktop(context) ? 17 : 16,
+                  color: colorScheme.onPrimary,
+                ),
                 label: Text(
                   'Reset Filter',
-                  style: TextStyle(color: colorScheme.onPrimary, fontSize: 13),
+                  style: TextStyle(
+                    color: colorScheme.onPrimary,
+                    fontSize: ResponsiveBreakpoints.isDesktop(context) ? 13.5 : 13,
+                  ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
+                style: ResponsiveBreakpoints.isDesktop(context)
+                    ? WebButtonStyles.primary(
+                        context,
+                        size: WebButtonSize.card,
+                      )
+                    : ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
               ),
             ],
           ],
@@ -474,6 +493,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
             child: Center(
               child: OutlinedButton.icon(
                 onPressed: loading ? null : () => timelineProv.loadMoreEvents(),
+                style: ResponsiveBreakpoints.isDesktop(context)
+                    ? WebButtonStyles.secondary(
+                        context,
+                        size: WebButtonSize.card,
+                      )
+                    : null,
                 icon: loading
                     ? const SizedBox(
                         width: 14,
@@ -734,21 +759,48 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     if (event.changes.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
-                        onPressed: () => _showChangesDetailModal(context, event, userProf, isDark),
-                        icon: const Icon(Icons.difference_outlined, size: 15),
+                        onPressed: () => _showChangesDetailModal(
+                          context,
+                          event,
+                          userProf,
+                          isDark,
+                        ),
+                        icon: Icon(
+                          Icons.difference_outlined,
+                          size: ResponsiveBreakpoints.isDesktop(context)
+                              ? 16
+                              : 15,
+                        ),
                         label: Text(
                           userProf.tr('timeline_view_changes'),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colorScheme.primary,
-                          side: BorderSide(
-                            color: colorScheme.primary.withValues(alpha: 0.5),
+                          style: TextStyle(
+                            fontSize: ResponsiveBreakpoints.isDesktop(context)
+                                ? 13
+                                : 12,
+                            fontWeight: FontWeight.bold,
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          visualDensity: VisualDensity.compact,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
+                        style: ResponsiveBreakpoints.isDesktop(context)
+                            ? WebButtonStyles.accentOutlined(
+                                context,
+                                size: WebButtonSize.toolbar,
+                              )
+                            : OutlinedButton.styleFrom(
+                                foregroundColor: colorScheme.primary,
+                                side: BorderSide(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
                       ),
                     ],
 
@@ -1029,13 +1081,23 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: modalScheme.primary,
-                    foregroundColor: modalScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  style: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? WebButtonStyles.primary(
+                          ctx,
+                          size: WebButtonSize.card,
+                        )
+                      : ElevatedButton.styleFrom(
+                          backgroundColor: modalScheme.primary,
+                          foregroundColor: modalScheme.onPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                  child: Text(
+                    userProf.tr('btn_close'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  child: Text(userProf.tr('btn_close'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

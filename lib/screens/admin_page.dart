@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 import 'login_screen.dart';
 import 'panduan_faq_screen.dart';
@@ -380,17 +382,32 @@ class _AdminPageState extends State<AdminPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
+                  style: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? WebButtonStyles.secondary(
+                          ctx,
+                          size: WebButtonSize.dialog,
+                        )
+                      : null,
                   child: Text(
                     'Batal',
-                    style: TextStyle(color: semantic.textSecondary),
+                    style: TextStyle(
+                      color: ResponsiveBreakpoints.isDesktop(ctx)
+                          ? null
+                          : semantic.textSecondary,
+                    ),
                   ),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    elevation: 0,
-                  ),
+                  style: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? WebButtonStyles.primary(
+                          ctx,
+                          size: WebButtonSize.dialog,
+                        )
+                      : ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
+                          elevation: 0,
+                        ),
                   onPressed: isSaving
                       ? null
                       : () async {
@@ -540,17 +557,26 @@ class _AdminPageState extends State<AdminPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 'Batal',
-                style: TextStyle(color: semantic.textSecondary),
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: semantic.danger,
-                foregroundColor: semantic.onDanger,
-                elevation: 0,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: semantic.danger,
+                      foregroundColor: semantic.onDanger,
+                      elevation: 0,
+                    ),
               onPressed: () async {
                 Navigator.pop(ctx);
                 final messenger = ScaffoldMessenger.of(context);
@@ -613,17 +639,26 @@ class _AdminPageState extends State<AdminPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 'Batal',
-                style: TextStyle(color: semantic.textSecondary),
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: semantic.danger,
-                foregroundColor: semantic.onDanger,
-                elevation: 0,
-              ),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.danger(ctx, size: WebButtonSize.dialog)
+                  : ElevatedButton.styleFrom(
+                      backgroundColor: semantic.danger,
+                      foregroundColor: semantic.onDanger,
+                      elevation: 0,
+                    ),
               onPressed: () async {
                 Navigator.pop(ctx);
                 if (!mounted) return;

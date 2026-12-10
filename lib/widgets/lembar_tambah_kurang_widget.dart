@@ -3,6 +3,8 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/addendum_model.dart';
 import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class LembarTambahKurangWidget extends StatelessWidget {
   final KegiatanModel kegiatan;
@@ -50,18 +52,30 @@ class LembarTambahKurangWidget extends StatelessWidget {
             if (onDownloadPdf != null) ...[
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: onDownloadPdf,
-                  icon: Icon(Icons.picture_as_pdf, size: 14, color: colorScheme.primary),
-                  label: Text(
-                    'Export PDF Tambah Kurang (18-Kolom)',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                ),
+                child: ResponsiveBreakpoints.isDesktop(context)
+                    ? WebActionButton(
+                        label: 'Export PDF Tambah Kurang (18-Kolom)',
+                        icon: Icons.picture_as_pdf_outlined,
+                        variant: WebButtonVariant.accentOutlined,
+                        size: WebButtonSize.compact,
+                        onPressed: onDownloadPdf,
+                      )
+                    : TextButton.icon(
+                        onPressed: onDownloadPdf,
+                        icon: Icon(
+                          Icons.picture_as_pdf,
+                          size: 14,
+                          color: colorScheme.primary,
+                        ),
+                        label: Text(
+                          'Export PDF Tambah Kurang (18-Kolom)',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ),
               ),
               const SizedBox(height: 6),
             ],

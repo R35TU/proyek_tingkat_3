@@ -23,8 +23,9 @@ import 'package:tata_saka_app/screens/laporan_mingguan_screen.dart';
 import 'package:tata_saka_app/screens/form_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/kelola_rkk_screen.dart';
 import 'package:tata_saka_app/screens/kelola_addendum_screen.dart';
-import 'package:tata_saka_app/widgets/lembar_tambah_kurang_widget.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/lembar_tambah_kurang_widget.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
@@ -1409,38 +1410,54 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 ],
               ),
               if (isKonsultan)
-                Container(
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  WebActionButton(
+                    label: 'Tambah',
+                    icon: Icons.add,
+                    variant: WebButtonVariant.accentOutlined,
+                    size: WebButtonSize.toolbar,
+                    onPressed: _addFolder,
+                  )
+                else
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(8),
-                      onTap: _addFolder,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                        child: Row(
-                          children: [
-                            Icon(Icons.add, size: 16, color: colorScheme.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Tambah',
-                              style: TextStyle(
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: _addFolder,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.add,
+                                size: 16,
                                 color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                'Tambah',
+                                style: TextStyle(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -1481,11 +1498,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       onPressed: _addFolder,
                       icon: const Icon(Icons.create_new_folder_outlined, size: 18),
                       label: const Text('Buat Folder Baru'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.primary(
+                              context,
+                              size: WebButtonSize.card,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
                     ),
                   ],
                 ],
@@ -1682,11 +1706,18 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                           onPressed: () => _uploadDocument(index),
                           icon: const Icon(Icons.upload_file, size: 16),
                           label: const Text('Upload Dokumen ke Folder Ini'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colorScheme.primary,
-                            side: BorderSide(color: colorScheme.primary),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
+                          style: ResponsiveBreakpoints.isDesktop(context)
+                              ? WebButtonStyles.accentOutlined(
+                                  context,
+                                  size: WebButtonSize.toolbar,
+                                )
+                              : OutlinedButton.styleFrom(
+                                  foregroundColor: colorScheme.primary,
+                                  side: BorderSide(color: colorScheme.primary),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
                         ),
                       ),
                     if (folder.name.toLowerCase().contains('mingguan')) ...[
@@ -1719,8 +1750,19 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: semantic.warning,
                           foregroundColor: semantic.onWarning,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          elevation: 0,
+                          minimumSize: ResponsiveBreakpoints.isDesktop(context)
+                              ? const Size(0, 42)
+                              : null,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: ResponsiveBreakpoints.isDesktop(context)
+                                ? 16
+                                : 12,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -1748,12 +1790,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         },
                         icon: const Icon(Icons.calendar_today, size: 16),
                         label: const Text('Buka Data Buku Harian'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
+                        style: ResponsiveBreakpoints.isDesktop(context)
+                            ? WebButtonStyles.primary(
+                                context,
+                                size: WebButtonSize.card,
+                              )
+                            : ElevatedButton.styleFrom(
+                                backgroundColor: colorScheme.primary,
+                                foregroundColor: colorScheme.onPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -1991,11 +2042,13 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                     child: Tooltip(
                       message: 'Edit Kegiatan',
                       child: Padding(
-                        padding: const EdgeInsets.all(4),
+                        padding: EdgeInsets.all(
+                          ResponsiveBreakpoints.isDesktop(context) ? 8 : 4,
+                        ),
                         child: Icon(
                           Icons.edit_outlined,
                           color: headerIconFg,
-                          size: 18,
+                          size: ResponsiveBreakpoints.isDesktop(context) ? 20 : 18,
                         ),
                       ),
                     ),
@@ -2646,13 +2699,35 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: semantic.accent,
-                    backgroundColor: semantic.surfaceVariant,
-                    side: BorderSide(color: semantic.accent.withValues(alpha: 0.45)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
-                  ),
+                  style: ResponsiveBreakpoints.isDesktop(context)
+                      ? WebButtonStyles.secondary(
+                          context,
+                          size: WebButtonSize.card,
+                        ).copyWith(
+                          foregroundColor: WidgetStatePropertyAll(
+                            semantic.accent,
+                          ),
+                          iconColor: WidgetStatePropertyAll(semantic.accent),
+                          side: WidgetStatePropertyAll(
+                            BorderSide(
+                              color: semantic.accent.withValues(alpha: 0.48),
+                            ),
+                          ),
+                        )
+                      : OutlinedButton.styleFrom(
+                          foregroundColor: semantic.accent,
+                          backgroundColor: semantic.surfaceVariant,
+                          side: BorderSide(
+                            color: semantic.accent.withValues(alpha: 0.45),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 11,
+                            horizontal: 10,
+                          ),
+                        ),
                   onPressed: () async {
                     final router = GoRouter.maybeOf(context);
                     if (router != null) {
@@ -2678,12 +2753,21 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                       });
                     }
                   },
-                  icon: Icon(isKonsultan ? Icons.edit_note : Icons.visibility_outlined, size: 18),
+                  icon: Icon(
+                    isKonsultan ? Icons.edit_note : Icons.visibility_outlined,
+                    size: 18,
+                  ),
                   label: Text(
                     isKonsultan
-                        ? (hasRkk ? 'Kelola Rincian Pekerjaan (RKK)' : 'Setup Rincian Kuantitas (RKK)')
+                        ? (hasRkk
+                            ? 'Kelola Rincian Pekerjaan (RKK)'
+                            : 'Setup Rincian Kuantitas (RKK)')
                         : 'Lihat Rincian Pekerjaan (RKK)',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize:
+                          ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2693,13 +2777,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
-                      elevation: 0,
-                    ),
+                    style: ResponsiveBreakpoints.isDesktop(context)
+                        ? WebButtonStyles.primary(
+                            context,
+                            size: WebButtonSize.card,
+                          )
+                        : ElevatedButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 11,
+                              horizontal: 10,
+                            ),
+                            elevation: 0,
+                          ),
                     onPressed: () async {
                       final router = GoRouter.maybeOf(context);
                       if (router != null) {
@@ -2725,14 +2819,23 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                         });
                       }
                     },
-                    icon: Icon(isKonsultan ? Icons.history_edu : Icons.visibility_outlined, size: 16),
+                    icon: Icon(
+                      isKonsultan
+                          ? Icons.history_edu
+                          : Icons.visibility_outlined,
+                      size: ResponsiveBreakpoints.isDesktop(context) ? 17 : 16,
+                    ),
                     label: Text(
                       isKonsultan
                           ? (_kegiatan.hasAddendum
                               ? 'Kelola Addendum (${_kegiatan.addendums.length}) & Tambah Kurang'
                               : 'Kelola Addendum (CCO)')
                           : 'Lihat Addendum & Tambah Kurang',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize:
+                            ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2852,29 +2955,51 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
               ),
               if (_kegiatan.hasAddendum) ...[
                 const SizedBox(width: 8),
-                InkWell(
-                  onTap: _bukaLembarTambahKurangLatest,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: colorScheme.primary.withValues(alpha: 0.35)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.description_outlined, size: 13, color: colorScheme.primary),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Lembar Tambah Kurang',
-                          style: TextStyle(fontSize: 10.5, color: colorScheme.primary, fontWeight: FontWeight.bold),
+                if (ResponsiveBreakpoints.isDesktop(context))
+                  WebActionButton(
+                    label: 'Lembar Tambah Kurang',
+                    icon: Icons.description_outlined,
+                    variant: WebButtonVariant.accentOutlined,
+                    size: WebButtonSize.compact,
+                    onPressed: _bukaLembarTambahKurangLatest,
+                  )
+                else
+                  InkWell(
+                    onTap: _bukaLembarTambahKurangLatest,
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: colorScheme.primary.withValues(alpha: 0.35),
                         ),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.description_outlined,
+                            size: 13,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Lembar Tambah Kurang',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ],
           ),

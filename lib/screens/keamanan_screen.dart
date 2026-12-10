@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class KeamananScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -281,9 +283,16 @@ class _KeamananScreenState extends State<KeamananScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
+              style: ResponsiveBreakpoints.isDesktop(ctx)
+                  ? WebButtonStyles.secondary(ctx, size: WebButtonSize.dialog)
+                  : null,
               child: Text(
                 'Batal',
-                style: TextStyle(color: semantic.textSecondary),
+                style: TextStyle(
+                  color: ResponsiveBreakpoints.isDesktop(ctx)
+                      ? null
+                      : semantic.textSecondary,
+                ),
               ),
             ),
             ElevatedButton(
@@ -291,8 +300,16 @@ class _KeamananScreenState extends State<KeamananScreen> {
                 backgroundColor: semantic.warning,
                 foregroundColor: semantic.onWarning,
                 elevation: 0,
+                minimumSize: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? const Size(88, 40)
+                    : null,
+                padding: ResponsiveBreakpoints.isDesktop(ctx)
+                    ? const EdgeInsets.symmetric(horizontal: 18, vertical: 10)
+                    : null,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(
+                    ResponsiveBreakpoints.isDesktop(ctx) ? 10 : 8,
+                  ),
                 ),
               ),
               onPressed: () {

@@ -4,6 +4,8 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/monthly_report_model.dart';
 import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'package:tata_saka_app/widgets/horizontal_drag_scroll_area.dart';
+import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class LembarLaporanBulananWidget extends StatefulWidget {
   final MonthlyReportModel report;
@@ -107,19 +109,27 @@ class _LembarLaporanBulananWidgetState extends State<LembarLaporanBulananWidget>
                           ),
                         );
                       },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
+                  style: ResponsiveBreakpoints.isDesktop(context)
+                      ? WebButtonStyles.primary(
+                          context,
+                          size: WebButtonSize.toolbar,
+                        )
+                      : ElevatedButton.styleFrom(
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                   icon: const Icon(Icons.picture_as_pdf, size: 16),
                   label: const Text(
                     'PDF',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
