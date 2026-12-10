@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -68,6 +69,9 @@ class _TataSakaAppState extends State<TataSakaApp> {
       builder: (context, userProf, _) {
         return MaterialApp.router(
           title: 'SAKA-REP',
+          onGenerateTitle: kIsWeb
+              ? (_) => 'SAKA-REP | Sistem Informasi Pengawasan Jalan'
+              : null,
           debugShowCheckedModeBanner: false,
           routerConfig: _router,
           builder: (context, child) => child == null
