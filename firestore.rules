@@ -7,12 +7,28 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // True bila dokumen profil pemanggil ber-role Admin (huruf besar, sesuai
-    // data yang dipakai aplikasi).
-    function isAdmin() {
+    // Profil pemanggil (dokumen users/{uid}).
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // True bila profil pemanggil ada dan ber-role sama dengan r
+    // (perbandingan tanpa beda huruf besar/kecil).
+    function hasRole(r) {
       return isSignedIn() &&
           exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+          myProfile().role is string &&
+          myProfile().role.lower() == r;
+    }
+
+    // True bila dokumen profil pemanggil ber-role Admin.
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    // Dinas bersifat pemantau: hanya membaca data proyek.
+    function isDinas() {
+      return hasRole('dinas');
     }
 
     // Profil pengguna: read publik agar pencarian username saat login dan
@@ -33,17 +49,23 @@ service cloud.firestore {
     // match /{document=**}: recursive wildcard juga mencakup users, dan semua
     // match yang cocok digabung dengan OR sehingga aturan ketat di atas akan
     // batal bila catch-all dibiarkan.
+    //
+    // Tulis ditolak untuk Dinas (pemantau). Peran lain yang sudah berjalan
+    // (Admin, Konsultan, Kontraktor) tetap seperti sebelumnya.
     match /contracts/{contractId} {
-      allow read, write: if isSignedIn();
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && !isDinas();
 
       // Subkoleksi kontrak: dokumen, laporans, laporanMingguan, dan lainnya.
       match /{subcollection=**} {
-        allow read, write: if isSignedIn();
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && !isDinas();
       }
     }
 
     match /timeline_events/{eventId} {
-      allow read, write: if isSignedIn();
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && !isDinas();
     }
   }
 }

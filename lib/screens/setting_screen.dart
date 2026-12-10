@@ -11,6 +11,7 @@ import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/screens/detail_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/edit_profil_screen.dart';
 import 'package:tata_saka_app/screens/keamanan_screen.dart';
+import 'package:tata_saka_app/screens/panduan_faq_screen.dart';
 import 'package:tata_saka_app/screens/pengaturan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
@@ -185,6 +186,72 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void _showFaqDialog() {
     final outerColorScheme = context.colorScheme;
+    final userProf = context.read<UserProfileProvider>();
+    final List<(String, String)> faqItems;
+    final String? roleKey;
+
+    if (userProf.isKontraktor) {
+      roleKey = 'kontraktor';
+      faqItems = const [
+        (
+          'Mengapa kegiatan saya belum muncul di Kegiatan Saya?',
+          'Pastikan Konsultan Pengawas telah menautkan akun Kontraktor Anda pada formulir kegiatan terkait.',
+        ),
+        (
+          'Bagaimana cara meninjau RKK & Addendum (CCO)?',
+          'Buka menu Kegiatan Saya > pilih kegiatan > klik Lihat Rincian Pekerjaan (RKK) atau Lihat Addendum & Tambah Kurang (dapat diekspor ke PDF).',
+        ),
+        (
+          'Bagaimana cara mengubah kata sandi akun?',
+          'Masuk ke Akun & Pengaturan > Keamanan & Sandi, lalu masukkan password saat ini dan password baru (min. 8 karakter, huruf besar/kecil, angka, simbol).',
+        ),
+        (
+          'Kontak Bantuan & Layanan Teknis',
+          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+        ),
+      ];
+    } else if (userProf.isDinas) {
+      roleKey = 'dinas';
+      faqItems = const [
+        (
+          'Mengapa kontrak instansi saya belum muncul?',
+          'Pastikan Konsultan Pengawas telah menautkan akun Dinas Anda melalui dropdown tautan akun Dinas pada formulir kontrak terkait.',
+        ),
+        (
+          'Bagaimana cara mengunduh PDF Laporan Harian, Mingguan, atau Bulanan?',
+          'Buka menu Laporan > pilih Laporan Harian, Mingguan, atau Bulanan > buka pratinjau dokumen > klik tombol PDF atau Export PDF.',
+        ),
+        (
+          'Mengapa tidak ada tombol Buat Laporan atau Edit?',
+          'Peran Dinas (Owner Dinas) bersifat pemantau (view-only); pembuatan, pengeditan, dan tanda tangan laporan dilakukan oleh Konsultan.',
+        ),
+        (
+          'Kontak Bantuan & Layanan Teknis',
+          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+        ),
+      ];
+    } else {
+      roleKey = userProf.isKonsultan ? 'konsultan' : null;
+      faqItems = const [
+        (
+          'Bagaimana cara membuat Laporan Harian?',
+          'Buka menu Buat Laporan (atau Laporan > Buat Laporan Harian) > pilih Kontrak & Kegiatan > isi bagian A–D, dokumentasi foto, serta lampiran aspal/beton bila perlu > Simpan.',
+        ),
+        (
+          'Kapan Laporan Mingguan & Bulanan dihitung?',
+          'Laporan Mingguan otomatis menjumlahkan volume laporan harian ke ringkasan BoQ (14 kolom), dan Laporan Bulanan mengelompokkan rekapitulasi setiap 4 minggu.',
+        ),
+        (
+          'Bagaimana membuat Addendum (CCO) & Tambah Kurang?',
+          'Buka Detail Kegiatan > klik Kelola Addendum (CCO) / Kelola Addendum & Tambah Kurang > buat addendum baru dan ekspor PDF bila diperlukan.',
+        ),
+        (
+          'Kontak Bantuan & Layanan Teknis',
+          'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
+        ),
+      ];
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -197,7 +264,7 @@ class _SettingScreenState extends State<SettingScreen> {
         final colorScheme = ctx.colorScheme;
         final semantic = ctx.semantic;
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -221,27 +288,36 @@ class _SettingScreenState extends State<SettingScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildFaqItem(
-                  ctx,
-                  'Bagaimana cara membuat Laporan Harian?',
-                  'Masuk ke tab Laporan > Buat Laporan Baru > Isi item pekerjaan, material, alat, tenaga kerja, cuaca, dan instruksi pengawas.',
+                for (final (q, a) in faqItems) _buildFaqItem(ctx, q, a),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        goTopLevelRoute(context, '/panduan');
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PanduanFaqScreen(role: roleKey),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.menu_book_outlined, size: 18),
+                    label: const Text('Buka Panduan & FAQ Lengkap'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
                 ),
-                _buildFaqItem(
-                  ctx,
-                  'Kapan Laporan Mingguan dihitung?',
-                  'Laporan mingguan secara otomatis menjumlahkan volume dari seluruh laporan harian pada minggu bersangkutan ke ringkasan BoQ.',
-                ),
-                _buildFaqItem(
-                  ctx,
-                  'Bagaimana membuat Addendum CCO?',
-                  'Buka menu Detail Kegiatan > Kelola Addendum & Tambah Kurang > Buat Addendum Baru.',
-                ),
-                _buildFaqItem(
-                  ctx,
-                  'Kontak Bantuan & Layanan Teknis',
-                  'Email: support@tatasaka.com\nTelepon/WA: +62 812-3456-7890 (Hari Kerja 08:00 - 17:00 WIB)',
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
               ],
             ),
           ),

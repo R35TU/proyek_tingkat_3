@@ -119,6 +119,14 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   bool _isDraggingPhoto = false;
 
+  /// Kunci tombol Simpan selama proses unggah & simpan berjalan, supaya satu
+  /// laporan tidak terkirim berkali-kali karena tombol ditekan berulang.
+  bool _isSaving = false;
+
+  /// Teks status selama menyimpan, mis. "Mengunggah foto 12/21".
+  /// Null berarti tidak ada proses simpan yang berjalan.
+  String? _saveStatus;
+
   // Field Tambahan / Custom (Murni bebas tanpa suggest nama dan isi)
   final List<Map<String, TextEditingController>> _customFields = [];
 
@@ -1208,10 +1216,21 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }
 
   /// Unggah foto & TTD base64 ke Cloudflare R2, ganti isi list dengan URL publik.
-  /// Gagal unggah → biarkan base64 (laporan tetap tersimpan).
-  Future<void> _uploadMediaKeR2(String folderBase) async {
+  /// Mengembalikan jumlah lampiran yang gagal diunggah (0 = semua berhasil).
+  Future<int> _uploadMediaKeR2(
+    String folderBase, {
+    void Function(String status)? onProgress,
+  }) async {
     final folder = 'laporan-harian/$folderBase';
     final stamp = DateTime.now().millisecondsSinceEpoch;
+    int gagal = 0;
+    final totalFoto = _fotoList.where((f) => f.startsWith('data:')).length;
+    final totalTtd = _ttdPengawasList
+        .where((t) => (t.signatureBase64 ?? '').startsWith('data:'))
+        .length;
+    int selesaiFoto = 0;
+    int selesaiTtd = 0;
+    if (totalFoto > 0) onProgress?.call('Mengunggah foto 0/$totalFoto');
     for (int i = 0; i < _fotoList.length; i++) {
       if (!_fotoList[i].startsWith('data:')) continue;
       final ext = _fotoList[i].contains('image/png') ? 'png' : 'jpg';
@@ -1220,7 +1239,12 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           base64String: _fotoList[i],
           remotePath: '$folder/foto-$stamp-$i.$ext',
         );
-      } catch (_) {}
+      } catch (e) {
+        gagal++;
+        debugPrint('[BuatLaporan] Gagal unggah foto ke-$i: $e');
+      }
+      selesaiFoto++;
+      onProgress?.call('Mengunggah foto $selesaiFoto/$totalFoto');
     }
     for (int i = 0; i < _ttdPengawasList.length; i++) {
       final s = _ttdPengawasList[i].signatureBase64;
@@ -1231,11 +1255,33 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               base64String: s,
               remotePath: '$folder/ttd-$stamp-$i.png',
             );
-      } catch (_) {}
+      } catch (e) {
+        gagal++;
+        debugPrint('[BuatLaporan] Gagal unggah TTD ke-$i: $e');
+      }
+      selesaiTtd++;
+      onProgress?.call('Mengunggah tanda tangan $selesaiTtd/$totalTtd');
     }
+    return gagal;
   }
 
   Future<void> _simpanLaporan() async {
+    // Abaikan tekanan ganda selama proses berjalan.
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await _simpanLaporanProses();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _saveStatus = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _simpanLaporanProses() async {
     if (_selectedContract == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Silakan pilih kontrak terlebih dahulu')),
@@ -1559,8 +1605,26 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     // Unggah foto & TTD ke Cloudflare R2 (ganti base64 → URL) sebelum menyusun payload.
     final kegIdRaw = (keg['id'] ?? keg['namaKegiatan'] ?? 'keg').toString();
     final kegId = kegIdRaw.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    await _uploadMediaKeR2('${_selectedContract!.id}/$kegId/$reportId');
+    final gagalUnggah = await _uploadMediaKeR2(
+      '${_selectedContract!.id}/$kegId/$reportId',
+      onProgress: (status) {
+        if (mounted) setState(() => _saveStatus = status);
+      },
+    );
     if (!mounted) return;
+    if (gagalUnggah > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal mengunggah $gagalUnggah lampiran. Laporan belum disimpan. '
+            'Periksa koneksi lalu tekan Simpan lagi.',
+          ),
+          backgroundColor: context.semantic.danger,
+        ),
+      );
+      return;
+    }
+    if (mounted) setState(() => _saveStatus = 'Menyimpan laporan…');
 
     // A. Clean Pekerjaan (dengan sub-items Material, Peralatan, Personil)
     final cleanPekerjaan = _pekerjaanList
@@ -1997,10 +2061,25 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     keg['laporans'] = existingReports;
     _selectedContract!.kegiatans[_selectedKegiatanIndex!] = keg;
 
-    Provider.of<ContractProvider>(
+    // Tunggu sinkron ke server. Kalau gagal, jangan tampilkan pesan berhasil
+    // dan jangan tutup form, supaya pengguna tahu laporan belum tersimpan.
+    final tersimpan = await Provider.of<ContractProvider>(
       context,
       listen: false,
-    ).updateContract(_selectedContract!);
+    ).updateContractVerified(_selectedContract!);
+    if (!mounted) return;
+    if (!tersimpan) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Laporan gagal disimpan ke server. Periksa koneksi lalu tekan '
+            'Simpan lagi. Jangan muat ulang halaman.',
+          ),
+          backgroundColor: context.semantic.danger,
+        ),
+      );
+      return;
+    }
 
     try {
       final timeline = Provider.of<TimelineProvider>(context, listen: false);
@@ -2155,7 +2234,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     final saveButton = Padding(
       padding: const EdgeInsets.only(right: 12),
       child: TextButton(
-        onPressed: _simpanLaporan,
+        onPressed: _isSaving ? null : _simpanLaporan,
         style: isDesktop
             ? WebButtonStyles.primary(context, size: WebButtonSize.toolbar)
             : TextButton.styleFrom(
@@ -2170,10 +2249,10 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 ),
               ),
         child: Text(
-          'Simpan',
+          _isSaving ? 'Menyimpan…' : 'Simpan',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: colorScheme.onPrimary,
+            color: isDesktop ? null : colorScheme.onPrimary,
             fontSize: isDesktop ? 13.5 : 13,
           ),
         ),
@@ -2234,7 +2313,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: _simpanLaporan,
+                onPressed: _isSaving ? null : _simpanLaporan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,
@@ -2244,9 +2323,11 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  widget.editReport != null
-                      ? 'Perbarui Buku Harian Standar'
-                      : 'Simpan Buku Harian Standar',
+                  _isSaving
+                      ? (_saveStatus ?? 'Menyimpan…')
+                      : (widget.editReport != null
+                            ? 'Perbarui Buku Harian Standar'
+                            : 'Simpan Buku Harian Standar'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -2260,8 +2341,44 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         ),
       );
 
+    final bodyWithProgress = _isSaving && _saveStatus != null
+        ? Column(
+            children: [
+              Material(
+                color: context.semantic.accentContainer,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _saveStatus!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        minHeight: 4,
+                        backgroundColor: context.colorScheme.surface,
+                        color: context.colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(child: mainBody),
+            ],
+          )
+        : mainBody;
+
     if (widget.isEmbedded) {
-      return mainBody;
+      return bodyWithProgress;
     }
 
     if (isDesktop) {
@@ -2270,7 +2387,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         activeMenu: 'buat_laporan',
         showBackButton: true,
         actions: [saveButton],
-        child: mainBody,
+        child: bodyWithProgress,
       );
     }
 
@@ -2294,7 +2411,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
         ),
         actions: [saveButton],
       ),
-      body: mainBody,
+      body: bodyWithProgress,
     );
   }
 
