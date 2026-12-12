@@ -11,6 +11,7 @@ import 'package:tata_saka_app/screens/detail_data_laporan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -248,47 +249,50 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
           Container(
             decoration: BoxDecoration(
               color: colorScheme.surface,
-              border: Border(bottom: BorderSide(color: colorScheme.outline)),
+              border: Border(bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.7))),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: semantic.surfaceVariant,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colorScheme.outline),
-              ),
-              child: TextField(
-                controller: _searchController,
-                style: TextStyle(color: colorScheme.onSurface),
-                onChanged: (val) {
-                  setState(() {
-                    _searchQuery = val.trim().toLowerCase();
-                  });
-                },
-                decoration: InputDecoration(
-                  filled: false,
-                  icon: Icon(Icons.search, color: semantic.textSecondary),
-                  hintText: 'Cari Proyek atau Kegiatan..',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  hintStyle: TextStyle(color: semantic.textSecondary),
-                  suffixIcon: _searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: Icon(
-                            Icons.clear,
-                            color: semantic.textSecondary,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {
-                              _searchQuery = '';
-                            });
-                          },
-                        )
-                      : null,
+            child: SakaCenteredContent(
+              maxWidth: 1240,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: semantic.surfaceVariant,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colorScheme.outline),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  style: TextStyle(color: colorScheme.onSurface),
+                  onChanged: (val) {
+                    setState(() {
+                      _searchQuery = val.trim().toLowerCase();
+                    });
+                  },
+                  decoration: InputDecoration(
+                    filled: false,
+                    icon: Icon(Icons.search_rounded, color: semantic.textSecondary),
+                    hintText: 'Cari Proyek atau Kegiatan..',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintStyle: TextStyle(color: semantic.textSecondary),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(
+                              Icons.clear,
+                              color: semantic.textSecondary,
+                              size: 20,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {
+                                _searchQuery = '';
+                              });
+                            },
+                          )
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -316,22 +320,14 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                 }
 
                 if (baseContracts.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Text(
-                        userProf.isDinas
-                            ? 'Tidak ada kontrak yang terdaftar untuk instansi dinas Anda.'
-                            : (userProf.isKontraktor
-                                  ? 'Belum ada kegiatan pelaporan yang ditugaskan kepada Anda.'
-                                  : 'Belum ada kontrak untuk dilapor.\nTambahkan kontrak baru pada menu Kontrak.'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: semantic.textSecondary,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
+                  return SakaEmptyState(
+                    icon: Icons.folder_off_outlined,
+                    title: 'Belum Ada Proyek untuk Dilapor',
+                    description: userProf.isDinas
+                        ? 'Tidak ada kontrak yang terdaftar untuk instansi dinas Anda.'
+                        : (userProf.isKontraktor
+                            ? 'Belum ada kegiatan pelaporan yang ditugaskan kepada Anda.'
+                            : 'Belum ada kontrak untuk dilapor. Tambahkan kontrak baru pada menu Kontrak.'),
                   );
                 }
 
@@ -357,14 +353,10 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                 }).toList();
 
                 if (filteredContracts.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Text(
-                        'Tidak ditemukan proyek atau kegiatan yang cocok.',
-                        style: TextStyle(color: semantic.textSecondary),
-                      ),
-                    ),
+                  return const SakaEmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: 'Tidak Ditemukan',
+                    description: 'Tidak ditemukan proyek atau kegiatan yang cocok.',
                   );
                 }
 
@@ -373,7 +365,10 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                   itemCount: filteredContracts.length,
                   itemBuilder: (context, index) {
                     final contract = filteredContracts[index];
-                    return _buildContractCard(contract, userProf);
+                    return SakaCenteredContent(
+                      maxWidth: 1240,
+                      child: _buildContractCard(contract, userProf),
+                    );
                   },
                 );
               },
@@ -426,29 +421,19 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
     final double progressPercentage = contract.progressPercent;
     final visibleEntries = contract.kegiatans.asMap().entries.where((entry) {
       if (!userProf.isKontraktor) return true;
       return _isKegiatanOwnedByContractor(entry.value, userProf);
     }).toList();
 
-    return Container(
+    return SakaSurfaceCard(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+      padding: EdgeInsets.zero,
+      enableHover: true,
+      accentTopColor: contract.status == 'Selesai'
+          ? semantic.success
+          : colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -511,48 +496,24 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: semantic.successContainer,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.circle,
-                              size: 8,
-                              color: semantic.success,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              contract.status == 'Selesai'
-                                  ? 'Selesai'
-                                  : 'Progres',
-                              style: TextStyle(
-                                color: semantic.success,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
+                      SakaStatusBadge(
+                        label: contract.status == 'Selesai' ? 'Selesai' : 'Progres',
+                        foregroundColor: semantic.success,
+                        backgroundColor: semantic.successContainer,
+                        showDot: true,
+                        fontSize: 11,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(6),
                           child: LinearProgressIndicator(
                             value: contract.progressFisik,
                             backgroundColor: semantic.surfaceVariant,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               colorScheme.primary,
                             ),
-                            minHeight: 6,
+                            minHeight: 7,
                           ),
                         ),
                       ),
@@ -560,9 +521,10 @@ class _DataLaporanScreenState extends State<DataLaporanScreen> {
                       Text(
                         '${progressPercentage.toStringAsFixed(1)}%',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                           color: colorScheme.onSurface,
-                          fontSize: 12,
+                          fontSize: 12.5,
                         ),
                       ),
                     ],

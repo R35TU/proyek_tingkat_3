@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +33,9 @@ import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/models/timeline_event_model.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
+import 'package:tata_saka_app/widgets/floating_glass_bottom_nav.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
@@ -49,7 +51,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final PageController _pageController = PageController();
   Timer? _timer;
   int _currentPage = 0;
   String _activeWebMenu = 'dashboard';
@@ -60,8 +61,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final uri = Uri.tryParse(clean);
     if (uri == null) return null;
     final path = uri.path.replaceAll('/', '').trim();
-    if (path.isEmpty || path == 'main' || path == 'dashboard')
+    if (path.isEmpty || path == 'main' || path == 'dashboard') {
       return 'dashboard';
+    }
     const validMenus = {
       'kontrak',
       'kegiatan',
@@ -396,28 +398,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      if (_pageController.hasClients) {
-        final contractCount = Provider.of<ContractProvider>(
-          context,
-          listen: false,
-        ).contracts.length;
-        if (contractCount > 1) {
-          int nextPage = _currentPage + 1;
-          if (nextPage >= contractCount) {
-            nextPage = 0;
-            _pageController.animateToPage(
-              nextPage,
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.fastOutSlowIn,
-            );
-          } else {
-            _pageController.animateToPage(
-              nextPage,
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.fastOutSlowIn,
-            );
-          }
-        }
+      if (!mounted) return;
+      final contractCount = Provider.of<ContractProvider>(
+        context,
+        listen: false,
+      ).contracts.length;
+      if (contractCount > 1) {
+        setState(() {
+          _currentPage = (_currentPage + 1) % contractCount;
+        });
       }
     });
   }
@@ -425,8 +414,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _pageController.dispose();
     super.dispose();
+  }
+
+  /// Architectural corporate key-value tag for displaying account role cleanly
+  /// in the Welcome Card without generic rounded pastel dot-pills.
+  Widget _buildRoleTag(BuildContext context, String roleLabel) {
+    final colorScheme = context.colorScheme;
+    final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? semantic.surfaceVariant : colorScheme.surface,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDark
+              ? colorScheme.outline
+              : colorScheme.primary.withValues(alpha: 0.28),
+          width: 1,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                color: isDark ? semantic.brandBlue : colorScheme.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                alignment: Alignment.center,
+                child: Text(
+                  'ROLE',
+                  style: TextStyle(
+                    color: isDark ? Colors.white : colorScheme.onPrimary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                    height: 1.1,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                child: Text(
+                  roleLabel,
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -483,201 +529,310 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
     final isDark = context.isDarkMode;
+    final int safePageIndex = contracts.isEmpty
+        ? 0
+        : _currentPage.clamp(0, contracts.length - 1);
+    final String roleLabel = safeUserProf.role.isNotEmpty
+        ? (safeUserProf.role[0].toUpperCase() +
+              safeUserProf.role.substring(1).toLowerCase())
+        : 'Konsultan';
+    final String baseSubtitle = safeUserProf.isDinas
+        ? safeUserProf.tr('dash_subtitle_dinas')
+        : safeUserProf.tr('dash_subtitle_konsultan');
 
+    final double basePad = isWeb ? 24.0 : 18.0;
     final Widget mainBody = SingleChildScrollView(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Welcome Section with Dynamic Branding
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      safeUserProf.tr('dash_welcome'),
-                      style: TextStyle(
-                        color: semantic.textSecondary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      safeUserProf.namaLengkap,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      safeUserProf.isDinas
-                          ? safeUserProf.tr('dash_subtitle_dinas')
-                          : safeUserProf.tr('dash_subtitle_konsultan'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: semantic.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                width: 52,
-                height: 52,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: semantic.documentPaper,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colorScheme.outline,
-                    width: 1,
-                  ),
-                  boxShadow: isDark
-                      ? const []
-                      : [
-                          BoxShadow(
-                            color: colorScheme.onSurface.withValues(alpha: 0.04),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
-                child: Image.asset(
-                  'assets/images/logoRev.png',
-                  fit: BoxFit.contain,
-                  cacheWidth: 160,
-                  errorBuilder: (context, error, stackTrace) => Icon(
-                    Icons.business,
-                    color: semantic.documentInk,
-                    size: 26,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // 3 Grid Stats (Corporate Slate harmonized)
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatCard(
-                  safeUserProf.tr('dash_total_kontrak'),
-                  totalKontrak.toString(),
-                  Icons.folder_outlined,
-                  colorScheme.primaryContainer,
-                  colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatCard(
-                  safeUserProf.tr('dash_kontrak_aktif'),
-                  kontrakAktif.toString(),
-                  Icons.trending_up,
-                  semantic.successContainer,
-                  semantic.success,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatCard(
-                  safeUserProf.tr('dash_kontrak_selesai'),
-                  kontrakSelesai.toString(),
-                  Icons.check_circle_outline,
-                  semantic.surfaceVariant,
-                  semantic.textSecondary,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 28),
-
-          // Carousel Section
-          if (contracts.isNotEmpty) ...[
-            SizedBox(
-              height: 200,
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentPage = index;
-                  });
-                },
-                itemCount: contracts.length,
-                itemBuilder: (context, index) {
-                  final contract = contracts[index];
-                  return _buildCarouselCard(contract);
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Carousel Dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                contracts.length,
-                (index) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _currentPage == index ? 24 : 8,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: _currentPage == index
-                        ? colorScheme.primary
-                        : colorScheme.outline,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ),
-          ] else ...[
-            Container(
-              padding: const EdgeInsets.all(24),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colorScheme.outline),
-              ),
-              child: Column(
+      padding: EdgeInsets.fromLTRB(
+        basePad,
+        basePad,
+        basePad,
+        basePad + SakaFloatingNavScope.bottomInsetOf(context),
+      ),
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Structured Welcome Hero Section
+            SakaSurfaceCard(
+              borderRadius: 18,
+              accentTopColor: semantic.brandBlue,
+              accentTopHeight: 3.5,
+              padding: EdgeInsets.all(isWeb ? 24 : 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(Icons.inbox, size: 48, color: semantic.textSecondary),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Belum ada kontrak',
-                    style: TextStyle(
-                      color: semantic.textSecondary,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          safeUserProf.tr('dash_welcome'),
+                          style: TextStyle(
+                            color: semantic.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          safeUserProf.namaLengkap,
+                          style: TextStyle(
+                            color: colorScheme.onSurface,
+                            fontSize: isWeb ? 24 : 20,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _buildRoleTag(context, roleLabel),
+                            Text(
+                              baseSubtitle,
+                              style: TextStyle(
+                                color: semantic.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (safeUserProf.companyOrAgency.trim().isNotEmpty) ...[
+                              Text(
+                                '·',
+                                style: TextStyle(
+                                  color: semantic.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                safeUserProf.companyOrAgency.trim(),
+                                style: TextStyle(
+                                  color: semantic.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Container(
+                    width: isWeb ? 60 : 52,
+                    height: isWeb ? 60 : 52,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: semantic.documentPaper,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: colorScheme.outline,
+                        width: 1,
+                      ),
+                      boxShadow: isDark
+                          ? const []
+                          : [
+                              BoxShadow(
+                                color: semantic.elevatedShadow.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                    ),
+                    child: Image.asset(
+                      'assets/images/logoRev.png',
+                      fit: BoxFit.contain,
+                      cacheWidth: 160,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.business,
+                        color: semantic.documentInk,
+                        size: 26,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+            const SizedBox(height: 20),
 
-          const SizedBox(height: 32),
-          _buildRecentActivitiesSection(
-            context,
-            safeUserProf,
-            timelineProv,
-            contracts,
-          ),
-        ],
+            // 2. 3 Grid Stats (SAKA-REP KPI Cards)
+            Row(
+              children: [
+                Expanded(
+                  child: SakaStatCard(
+                    title: safeUserProf.tr('dash_total_kontrak'),
+                    value: totalKontrak.toString(),
+                    icon: Icons.folder_outlined,
+                    iconBgColor: colorScheme.primaryContainer,
+                    iconColor: colorScheme.primary,
+                    compact: !isWeb,
+                  ),
+                ),
+                SizedBox(width: isWeb ? 16 : 10),
+                Expanded(
+                  child: SakaStatCard(
+                    title: safeUserProf.tr('dash_kontrak_aktif'),
+                    value: kontrakAktif.toString(),
+                    icon: Icons.trending_up_rounded,
+                    iconBgColor: semantic.successContainer,
+                    iconColor: semantic.success,
+                    compact: !isWeb,
+                  ),
+                ),
+                SizedBox(width: isWeb ? 16 : 10),
+                Expanded(
+                  child: SakaStatCard(
+                    title: safeUserProf.tr('dash_kontrak_selesai'),
+                    value: kontrakSelesai.toString(),
+                    icon: Icons.check_circle_outline_rounded,
+                    iconBgColor: semantic.surfaceVariant,
+                    iconColor: semantic.textSecondary,
+                    compact: !isWeb,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 26),
+
+            // 3. Contract Progress Showcase (Adaptive Height, No Truncation)
+            if (contracts.isNotEmpty) ...[
+              SakaSectionHeader(
+                title: 'Progres Kontrak',
+                badgeText: '${contracts.length} Kontrak',
+                accentColor: colorScheme.primary,
+                trailing: contracts.length > 1
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Kontrak Sebelumnya',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              setState(() {
+                                _currentPage =
+                                    (safePageIndex - 1 + contracts.length) %
+                                    contracts.length;
+                              });
+                            },
+                            icon: Icon(
+                              Icons.chevron_left_rounded,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '${safePageIndex + 1} / ${contracts.length}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: semantic.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Kontrak Berikutnya',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              setState(() {
+                                _currentPage =
+                                    (safePageIndex + 1) % contracts.length;
+                              });
+                            },
+                            icon: Icon(
+                              Icons.chevron_right_rounded,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onHorizontalDragEnd: contracts.length > 1
+                    ? (details) {
+                        final vx = details.primaryVelocity ?? 0;
+                        if (vx < -150) {
+                          setState(() {
+                            _currentPage =
+                                (safePageIndex + 1) % contracts.length;
+                          });
+                        } else if (vx > 150) {
+                          setState(() {
+                            _currentPage =
+                                (safePageIndex - 1 + contracts.length) %
+                                contracts.length;
+                          });
+                        }
+                      }
+                    : null,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: KeyedSubtree(
+                    key: ValueKey('dash_contract_${contracts[safePageIndex].id}'),
+                    child: _buildCarouselCard(contracts[safePageIndex]),
+                  ),
+                ),
+              ),
+              if (contracts.length > 1) ...[
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    contracts.length,
+                    (index) => InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () => setState(() => _currentPage = index),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        width: safePageIndex == index ? 26 : 8,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: safePageIndex == index
+                              ? colorScheme.primary
+                              : colorScheme.outline,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ] else ...[
+              const SakaEmptyState(
+                icon: Icons.inbox_outlined,
+                title: 'Belum ada kontrak',
+                description:
+                    'Data kontrak pengawasan atau perencanaan yang aktif akan tampil di sini.',
+              ),
+            ],
+
+            const SizedBox(height: 30),
+            _buildRecentActivitiesSection(
+              context,
+              safeUserProf,
+              timelineProv,
+              contracts,
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
 
@@ -861,10 +1016,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildCarouselCard(ContractModel contract) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
-    int totalKegiatan = contract.kegiatans.length;
-
-    bool isPengawasan = contract.jenisKegiatan.toLowerCase().contains(
+    final isWeb = ResponsiveBreakpoints.isDesktop(context);
+    final int totalKegiatan = contract.kegiatans.length;
+    final bool isSelesai = contract.status == 'Selesai';
+    final bool isPengawasan = contract.jenisKegiatan.toLowerCase().contains(
       'pengawasan',
     );
 
@@ -875,157 +1030,245 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? colorScheme.primary
         : semantic.warning;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline, width: 1.0),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+    final String progressLabel =
+        '${contract.progressPercent.toStringAsFixed(contract.progressPercent % 1 == 0 ? 0 : 1)}%';
+
+    void openContractDetail() {
+      final router = GoRouter.maybeOf(context);
+      if (router != null) {
+        router.go('/kontrak/${contract.id}?tab=0', extra: contract);
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DetailKontrakScreen(contract: contract),
+          ),
+        );
+      }
+    }
+
+    return SakaSurfaceCard(
+      enableHover: isWeb,
+      borderRadius: 18,
+      accentTopColor: isPengawasan ? semantic.brandBlue : semantic.warning,
+      accentTopHeight: 3.5,
+      padding: EdgeInsets.all(isWeb ? 22 : 18),
+      onTap: openContractDetail,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  contract.namaKontrak,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    color: colorScheme.onSurface,
-                  ),
+          // Header: Full wrapping contract title + status/category badges
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final bool sideBySide = constraints.maxWidth >= 560;
+              final titleWidget = Text(
+                contract.namaKontrak,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: isWeb ? 17 : 15.5,
+                  height: 1.35,
+                  letterSpacing: -0.25,
+                  color: colorScheme.onSurface,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: badgeBgColor,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: badgeTextColor.withValues(alpha: 0.25),
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  contract.jenisKegiatan,
-                  style: TextStyle(
-                    color: badgeTextColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              // Circular Progress
-              Stack(
-                alignment: Alignment.center,
+              );
+              final badgesWidget = Wrap(
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  SizedBox(
-                    height: 75,
-                    width: 75,
-                    child: CircularProgressIndicator(
-                      value: contract.progressFisik,
-                      strokeWidth: 8,
-                      backgroundColor: semantic.surfaceVariant,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        colorScheme.primary,
-                      ),
-                    ),
+                  SakaStatusBadge(
+                    label: contract.jenisKegiatan,
+                    foregroundColor: badgeTextColor,
+                    backgroundColor: badgeBgColor,
+                    fontSize: 11,
                   ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${contract.progressPercent.toStringAsFixed(contract.progressPercent % 1 == 0 ? 0 : 1)}%',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      Text(
-                        'Progres',
-                        style: TextStyle(
-                          color: semantic.textSecondary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  SakaStatusBadge(
+                    label: isSelesai ? 'Selesai' : 'Aktif',
+                    foregroundColor:
+                        isSelesai ? semantic.success : semantic.accent,
+                    backgroundColor: isSelesai
+                        ? semantic.successContainer
+                        : semantic.accentContainer,
+                    showDot: true,
+                    fontSize: 11,
                   ),
                 ],
-              ),
-              const SizedBox(width: 24),
-              // Legend
-              Expanded(
-                child: Column(
+              );
+
+              if (sideBySide) {
+                return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    Expanded(child: titleWidget),
+                    const SizedBox(width: 14),
+                    badgesWidget,
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  titleWidget,
+                  const SizedBox(height: 10),
+                  badgesWidget,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: colorScheme.outline),
+          const SizedBox(height: 16),
+          // Progress & Contract Metrics Row
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final progressRing = Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: semantic.surfaceVariant.withValues(alpha: 0.5),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colorScheme.outline),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      height: 82,
+                      width: 82,
+                      child: CircularProgressIndicator(
+                        value: contract.progressFisik,
+                        strokeWidth: 8,
+                        backgroundColor: colorScheme.outline.withValues(
+                          alpha: 0.45,
+                        ),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
+                        Text(
+                          progressLabel,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 17,
+                            color: colorScheme.onSurface,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Text(
-                          'Total Kegiatan',
+                          'Progres',
                           style: TextStyle(
                             color: semantic.textSecondary,
+                            fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 18.0),
-                      child: Text(
-                        totalKegiatan.toString(),
-                        style: TextStyle(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              final metricsGrid = Wrap(
+                spacing: isWeb ? 26 : 18,
+                runSpacing: 12,
+                children: [
+                  _buildContractMetricItem(
+                    context,
+                    icon: Icons.assignment_outlined,
+                    label: 'Total Kegiatan',
+                    value: totalKegiatan.toString(),
+                    highlight: true,
+                  ),
+                  if (contract.nomorSpk.trim().isNotEmpty)
+                    _buildContractMetricItem(
+                      context,
+                      icon: Icons.description_outlined,
+                      label: 'Nomor SPK',
+                      value: contract.nomorSpk,
+                    ),
+                  if (contract.sumberDana.trim().isNotEmpty)
+                    _buildContractMetricItem(
+                      context,
+                      icon: Icons.account_balance_wallet_outlined,
+                      label: 'Sumber Dana',
+                      value: contract.sumberDana,
+                    ),
+                  if (contract.nilaiKontrak.trim().isNotEmpty)
+                    _buildContractMetricItem(
+                      context,
+                      icon: Icons.payments_outlined,
+                      label: 'Nilai Kontrak',
+                      value: contract.nilaiKontrak,
+                    ),
+                ],
+              );
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  progressRing,
+                  SizedBox(width: isWeb ? 24 : 16),
+                  Expanded(child: metricsGrid),
+                  if (isWeb) ...[
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                      color: semantic.textSecondary,
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildContractMetricItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+    bool highlight = false,
+  }) {
+    final cs = context.colorScheme;
+    final sem = context.semantic;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13.5, color: sem.textSecondary),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: sem.textSecondary,
+                fontWeight: FontWeight.w600,
+                fontSize: 11.5,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: TextStyle(
+            color: cs.onSurface,
+            fontWeight: highlight ? FontWeight.w900 : FontWeight.w700,
+            fontSize: highlight ? 20 : 13.5,
+            fontFeatures: highlight
+                ? const [FontFeature.tabularFigures()]
+                : null,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1036,65 +1279,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Color bgColor,
     Color iconColor,
   ) {
-    final colorScheme = context.colorScheme;
-    final semantic = context.semantic;
-    final isDark = context.isDarkMode;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline, width: 1),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: semantic.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: iconColor, size: 16),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              color: colorScheme.onSurface,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
-      ),
+    return SakaStatCard(
+      title: title,
+      value: value,
+      icon: icon,
+      iconBgColor: bgColor,
+      iconColor: iconColor,
+      compact: !ResponsiveBreakpoints.isDesktop(context),
     );
   }
 
@@ -1145,7 +1336,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
+    final isWeb = ResponsiveBreakpoints.isDesktop(context);
     final actionColors = _timelineActionColors(context, event.actionType);
     final timeLabel = _formatTimelineEventTime(event);
     // Nama pelaku mengikuti profil terbaru (lewat UID), bukan nama lama yang
@@ -1156,90 +1347,164 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? 'Oleh: $actorName (${event.actorRole})'
         : 'Oleh: $actorName';
 
-    return Container(
+    return SakaSurfaceCard(
+      enableHover: isWeb,
+      borderRadius: 16,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline, width: 1),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Timeline node & vertical rail accent
+            Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: actionColors.bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: actionColors.fg.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Icon(event.icon, color: actionColors.fg, size: 19),
+                ),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    decoration: BoxDecoration(
+                      color: actionColors.fg.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
                 ),
               ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: actionColors.bg,
-              shape: BoxShape.circle,
             ),
-            child: Icon(event.icon, color: actionColors.fg, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        event.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                          fontSize: 13.5,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          event.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: colorScheme.onSurface,
+                            fontSize: 13.8,
+                            height: 1.3,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      timeLabel,
-                      style: TextStyle(
-                        color: semantic.textSecondary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceVariant,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: colorScheme.outline),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 12,
+                              color: semantic.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              timeLabel,
+                              style: TextStyle(
+                                color: semantic.textSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    event.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: semantic.textSecondary,
+                      fontSize: 12.8,
+                      height: 1.45,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  event.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: semantic.textSecondary,
-                    fontSize: 12.5,
-                    height: 1.35,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  actorLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: semantic.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceVariant.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.person_outline_rounded,
+                              size: 13,
+                              color: semantic.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                actorLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: colorScheme.onSurface.withValues(
+                                    alpha: 0.85,
+                                  ),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (event.entityType.isNotEmpty)
+                        SakaStatusBadge(
+                          label: event.entityType.replaceAll('_', ' '),
+                          foregroundColor: actionColors.fg,
+                          backgroundColor: actionColors.bg,
+                          fontSize: 10,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1250,7 +1515,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     TimelineProvider? timelineProv,
     List<ContractModel> contracts,
   ) {
-    final colorScheme = context.colorScheme;
     final semantic = context.semantic;
     final timelineEvents = timelineProv != null
         ? timelineProv.getFilteredEvents(userProfile: userProf)
@@ -1277,69 +1541,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final hasActivities = hasTimelineEvents || fallbackActivities.isNotEmpty;
 
+    void openTimeline() {
+      if (GoRouter.maybeOf(context) != null) {
+        goTopLevelRoute(context, '/timeline');
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const TimelineScreen(),
+          ),
+        );
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                'Aktivitas Terkini',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-            if (hasActivities)
-              ResponsiveBreakpoints.isDesktop(context)
-                  ? WebActionButton(
-                      label: 'Lihat Semua',
-                      trailingIcon: Icons.chevron_right_rounded,
-                      variant: WebButtonVariant.subtleText,
-                      size: WebButtonSize.toolbar,
-                      onPressed: () {
-                        if (GoRouter.maybeOf(context) != null) {
-                          goTopLevelRoute(context, '/timeline');
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const TimelineScreen(),
+        SakaSectionHeader(
+          title: 'Aktivitas Terkini',
+          accentColor: semantic.brandRed,
+          trailing: hasActivities
+              ? (ResponsiveBreakpoints.isDesktop(context)
+                    ? WebActionButton(
+                        label: 'Lihat Semua',
+                        trailingIcon: Icons.chevron_right_rounded,
+                        variant: WebButtonVariant.subtleText,
+                        size: WebButtonSize.toolbar,
+                        onPressed: openTimeline,
+                      )
+                    : InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: openTimeline,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          child: Text(
+                            'Lihat Semua',
+                            style: TextStyle(
+                              color: semantic.accent,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
                             ),
-                          );
-                        }
-                      },
-                    )
-                  : InkWell(
-                      onTap: () {
-                        if (GoRouter.maybeOf(context) != null) {
-                          goTopLevelRoute(context, '/timeline');
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const TimelineScreen(),
-                            ),
-                          );
-                        }
-                      },
-                      child: Text(
-                        'Lihat Semua',
-                        style: TextStyle(
-                          color: semantic.accent,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ),
-          ],
+                      ))
+              : null,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         if (hasTimelineEvents)
           Column(
             children: recentEvents
@@ -1369,38 +1619,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 .toList(),
           )
         else
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline, width: 1),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.history_toggle_off,
-                  size: 40,
-                  color: semantic.textSecondary,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Belum Ada Aktivitas Terkini',
-                  style: TextStyle(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Aktivitas pembuatan laporan dan dokumen akan tercatat di sini secara otomatis.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: semantic.textSecondary, fontSize: 11.5),
-                ),
-              ],
-            ),
+          const SakaEmptyState(
+            icon: Icons.history_toggle_off,
+            title: 'Belum Ada Aktivitas Terkini',
+            description:
+                'Aktivitas pembuatan laporan dan dokumen akan tercatat di sini secara otomatis.',
           ),
       ],
     );
@@ -1409,51 +1632,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildActivityItem(String title, String desc, String time) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
+    final isWeb = ResponsiveBreakpoints.isDesktop(context);
 
-    return Container(
+    return SakaSurfaceCard(
+      enableHover: isWeb,
+      borderRadius: 16,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline, width: 1),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.folder, color: colorScheme.primary),
+            child: Icon(Icons.folder, color: colorScheme.primary, size: 19),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Text(
                         title,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w800,
                           color: colorScheme.onSurface,
+                          fontSize: 13.8,
                         ),
                       ),
                     ),
@@ -1462,26 +1674,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       time,
                       style: TextStyle(
                         color: semantic.textSecondary,
-                        fontSize: 12,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
                   desc,
                   style: TextStyle(
                     color: semantic.textSecondary,
-                    fontSize: 13,
+                    fontSize: 12.8,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
-                  'Oleh: CV. Tata Saka (Konsultan)',
+                  'Oleh: CV. Tata Saka Consultant (Konsultan)',
                   style: TextStyle(
                     color: semantic.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1538,324 +1752,308 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bool isWeb = ResponsiveBreakpoints.isDesktop(context);
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
+    final double contractorBasePad = isWeb ? 24.0 : 18.0;
     final Widget contractorBody = SingleChildScrollView(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Welcome Section
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Selamat Datang,',
-                        style: TextStyle(
-                          color: semantic.textSecondary,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        userProf.namaLengkap,
-                        style: TextStyle(
-                          color: colorScheme.onSurface,
-                          fontSize: 18.5,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: semantic.accentContainer,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: semantic.accent.withValues(alpha: 0.25),
-                          ),
-                        ),
-                        child: Text(
-                          'Penyedia Jasa / Kontraktor Pelaksana',
-                          style: TextStyle(
-                            color: semantic.accent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: semantic.accentContainer,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: semantic.accent.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.engineering_outlined,
-                    color: semantic.accent,
-                    size: 26,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // 3 Stat Cards Khusus Kegiatan
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatCard(
-                  'Kegiatan Saya',
-                  myKegiatans.length.toString(),
-                  Icons.assignment_outlined,
-                  colorScheme.primaryContainer,
-                  colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatCard(
-                  'Rata-rata Progres',
-                  '${avgProgress.toStringAsFixed(1)}%',
-                  Icons.trending_up,
-                  semantic.successContainer,
-                  semantic.success,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatCard(
-                  'Status',
-                  'Aktif',
-                  Icons.check_circle_outline,
-                  semantic.surfaceVariant,
-                  semantic.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 26),
-
-          // Daftar Kegiatan Pelaksanaan Saya
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Kegiatan Pelaksanaan Saya',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${myKegiatans.length} Kegiatan',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: semantic.textSecondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          if (myKegiatans.isEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colorScheme.outline),
-              ),
-              child: Column(
+      padding: EdgeInsets.fromLTRB(
+        contractorBasePad,
+        contractorBasePad,
+        contractorBasePad,
+        contractorBasePad + SakaFloatingNavScope.bottomInsetOf(context),
+      ),
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Welcome Section
+            SakaSurfaceCard(
+              borderRadius: 18,
+              accentTopColor: semantic.warning,
+              accentTopHeight: 3.5,
+              padding: EdgeInsets.all(isWeb ? 22 : 18),
+              child: Row(
                 children: [
-                  Icon(
-                    Icons.assignment_late_outlined,
-                    size: 48,
-                    color: semantic.textSecondary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Belum Ada Kegiatan Ditugaskan',
-                    style: TextStyle(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Selamat Datang,',
+                          style: TextStyle(
+                            color: semantic.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          userProf.namaLengkap,
+                          style: TextStyle(
+                            color: colorScheme.onSurface,
+                            fontSize: isWeb ? 22 : 18.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _buildRoleTag(context, 'Kontraktor'),
+                            Text(
+                              'Penyedia Jasa / Kontraktor Pelaksana',
+                              style: TextStyle(
+                                color: semantic.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (userProf.companyOrAgency.trim().isNotEmpty) ...[
+                              Text(
+                                '·',
+                                style: TextStyle(
+                                  color: semantic.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                userProf.companyOrAgency.trim(),
+                                style: TextStyle(
+                                  color: semantic.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Kegiatan pelaksanaan yang ditugaskan kepada ${userProf.namaLengkap} akan tampil di sini.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: semantic.textSecondary,
-                      fontSize: 12,
+                  const SizedBox(width: 14),
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: semantic.accentContainer,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: semantic.accent.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.engineering_outlined,
+                      color: semantic.accent,
+                      size: 28,
                     ),
                   ),
                 ],
               ),
-            )
-          else
-            Column(
-              children: List.generate(myKegiatans.length, (idx) {
-                final k = myKegiatans[idx];
-                final parentContract = parentContracts[idx];
-                final kIndex = kegIndices[idx];
-                final prog = _calcKegiatanProgress(k, contract: parentContract);
+            ),
+            const SizedBox(height: 20),
 
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colorScheme.outline),
-                    boxShadow: isDark
-                        ? const []
-                        : [
-                            BoxShadow(
-                              color:
-                                  colorScheme.onSurface.withValues(alpha: 0.02),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+            // 3 Stat Cards Khusus Kegiatan
+            Row(
+              children: [
+                Expanded(
+                  child: _buildStatCard(
+                    'Kegiatan Saya',
+                    myKegiatans.length.toString(),
+                    Icons.assignment_outlined,
+                    colorScheme.primaryContainer,
+                    colorScheme.primary,
+                  ),
+                ),
+                SizedBox(width: isWeb ? 16 : 10),
+                Expanded(
+                  child: _buildStatCard(
+                    'Rata-rata Progres',
+                    '${avgProgress.toStringAsFixed(1)}%',
+                    Icons.trending_up,
+                    semantic.successContainer,
+                    semantic.success,
+                  ),
+                ),
+                SizedBox(width: isWeb ? 16 : 10),
+                Expanded(
+                  child: _buildStatCard(
+                    'Status',
+                    'Aktif',
+                    Icons.check_circle_outline,
+                    semantic.surfaceVariant,
+                    semantic.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 26),
+
+            // Daftar Kegiatan Pelaksanaan Saya
+            SakaSectionHeader(
+              title: 'Kegiatan Pelaksanaan Saya',
+              badgeText: '${myKegiatans.length} Kegiatan',
+              accentColor: semantic.warning,
+            ),
+            const SizedBox(height: 14),
+
+            if (myKegiatans.isEmpty)
+              SakaEmptyState(
+                icon: Icons.assignment_late_outlined,
+                title: 'Belum Ada Kegiatan Ditugaskan',
+                description:
+                    'Kegiatan pelaksanaan yang ditugaskan kepada ${userProf.namaLengkap} akan tampil di sini.',
+              )
+            else
+              Column(
+                children: List.generate(myKegiatans.length, (idx) {
+                  final k = myKegiatans[idx];
+                  final parentContract = parentContracts[idx];
+                  final kIndex = kegIndices[idx];
+                  final prog = _calcKegiatanProgress(
+                    k,
+                    contract: parentContract,
+                  );
+
+                  return SakaSurfaceCard(
+                    enableHover: isWeb,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: semantic.accentContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.assignment,
+                                color: semantic.accent,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    k['namaKegiatan'] ?? 'Nama Kegiatan',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                      color: colorScheme.onSurface,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${k['lokasi'] ?? '-'} • ${k['sumberDana'] ?? 'APBD'}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: semantic.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: semantic.accentContainer,
-                              borderRadius: BorderRadius.circular(10),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Nilai Kontrak Kegiatan:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: semantic.textSecondary,
+                              ),
                             ),
-                            child: Icon(
-                              Icons.assignment,
-                              color: semantic.accent,
-                              size: 20,
+                            Text(
+                              (k['nilaiKontrak'] ?? '-').toString(),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: colorScheme.onSurface,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  k['namaKegiatan'] ?? 'Nama Kegiatan',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14.5,
-                                    color: colorScheme.onSurface,
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        // Progress Bar
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(999),
+                                child: LinearProgressIndicator(
+                                  value: prog / 100.0,
+                                  minHeight: 8,
+                                  backgroundColor: semantic.surfaceVariant,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    colorScheme.primary,
                                   ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  '${k['lokasi'] ?? '-'} • ${k['sumberDana'] ?? 'APBD'}',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: semantic.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Nilai Kontrak Kegiatan:',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: semantic.textSecondary,
-                            ),
-                          ),
-                          Text(
-                            (k['nilaiKontrak'] ?? '-').toString(),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      // Progress Bar
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: prog / 100.0,
-                                minHeight: 8,
-                                backgroundColor: semantic.surfaceVariant,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  colorScheme.primary,
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            '${prog.toStringAsFixed(1)}%',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: colorScheme.onSurface,
+                            const SizedBox(width: 12),
+                            Text(
+                              '${prog.toStringAsFixed(1)}%',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                color: colorScheme.onSurface,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Divider(height: 1, color: colorScheme.outline),
-                      const SizedBox(height: 10),
-                      if (ResponsiveBreakpoints.isDesktop(context))
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: WebActionButton(
-                            label: 'Lihat Detail Kegiatan',
-                            trailingIcon: Icons.arrow_forward_rounded,
-                            variant: WebButtonVariant.accentOutlined,
-                            size: WebButtonSize.toolbar,
-                            onPressed: () {
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Divider(height: 1, color: colorScheme.outline),
+                        const SizedBox(height: 10),
+                        if (ResponsiveBreakpoints.isDesktop(context))
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: WebActionButton(
+                              label: 'Lihat Detail Kegiatan',
+                              trailingIcon: Icons.arrow_forward_rounded,
+                              variant: WebButtonVariant.accentOutlined,
+                              size: WebButtonSize.toolbar,
+                              onPressed: () {
+                                final router = GoRouter.maybeOf(context);
+                                if (router != null) {
+                                  router.go(
+                                    '/kegiatan/${parentContract.id}/$kIndex',
+                                    extra: parentContract,
+                                  );
+                                } else {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => DetailKegiatanScreen(
+                                        contract: parentContract,
+                                        kegiatanIndex: kIndex,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          )
+                        else
+                          InkWell(
+                            onTap: () {
                               final router = GoRouter.maybeOf(context);
                               if (router != null) {
                                 router.go(
@@ -1874,63 +2072,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 );
                               }
                             },
-                          ),
-                        )
-                      else
-                        InkWell(
-                          onTap: () {
-                            final router = GoRouter.maybeOf(context);
-                            if (router != null) {
-                              router.go(
-                                '/kegiatan/${parentContract.id}/$kIndex',
-                                extra: parentContract,
-                              );
-                            } else {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DetailKegiatanScreen(
-                                    contract: parentContract,
-                                    kegiatanIndex: kIndex,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'Lihat Detail Kegiatan',
+                                  style: TextStyle(
+                                    color: semantic.accent,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12.5,
                                   ),
                                 ),
-                              );
-                            }
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                'Lihat Detail Kegiatan',
-                                style: TextStyle(
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 12,
                                   color: semantic.accent,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12.5,
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: 12,
-                                color: semantic.accent,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
-                );
-              }),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            const SizedBox(height: 24),
+            _buildRecentActivitiesSection(
+              context,
+              userProf,
+              timelineProv,
+              contracts,
             ),
-          const SizedBox(height: 24),
-          _buildRecentActivitiesSection(
-            context,
-            userProf,
-            timelineProv,
-            contracts,
-          ),
-          const SizedBox(height: 20),
-        ],
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
 
@@ -2206,16 +2382,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       CircleAvatar(
                         radius: 18,
                         backgroundColor: colorScheme.primaryContainer,
-                        child: Text(
-                          userProf.namaLengkap.isNotEmpty
-                              ? userProf.namaLengkap[0].toUpperCase()
-                              : 'U',
-                          style: TextStyle(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
+                        backgroundImage: (!kIsWeb &&
+                                userProf.profileImagePath != null &&
+                                userProf.profileImagePath!.trim().isNotEmpty)
+                            ? FileImage(File(userProf.profileImagePath!))
+                            : null,
+                        child: (!kIsWeb &&
+                                userProf.profileImagePath != null &&
+                                userProf.profileImagePath!.trim().isNotEmpty)
+                            ? null
+                            : Text(
+                                userProf.namaLengkap.isNotEmpty
+                                    ? userProf.namaLengkap[0].toUpperCase()
+                                    : 'U',
+                                style: TextStyle(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(

@@ -15,6 +15,7 @@ import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/lembar_laporan_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/lembar_boq_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
@@ -932,19 +933,23 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
     } catch (_) {
       _isDinasHere = false;
     }
+    final inWebShell = WebShellScope.isInside(context);
     if (_isDinasHere) {
       return Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: AppBar(
-          backgroundColor: colorScheme.surface,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-          shape: Border(bottom: BorderSide(color: colorScheme.outline)),
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        backgroundColor:
+            inWebShell ? Colors.transparent : colorScheme.surfaceContainerLowest,
+        appBar: inWebShell
+            ? null
+            : AppBar(
+                backgroundColor: colorScheme.surface,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                shape: Border(bottom: BorderSide(color: colorScheme.outline)),
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1071,7 +1076,65 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
 
     final mainBody = Column(
       children: [
-        if (isDesktop || widget.isEmbedded) ...[
+        if (inWebShell)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+            child: SakaCenteredContent(
+              maxWidth: 1080,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SakaWebPageHeader(
+                    title: pageTitle,
+                    padding: const EdgeInsets.only(bottom: 10),
+                    actions: [
+                      TextButton(
+                        onPressed: _simpanLaporanMingguan,
+                        style: WebButtonStyles.primary(
+                          context,
+                          size: WebButtonSize.toolbar,
+                        ),
+                        child: const Text(
+                          'Simpan',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SakaSurfaceCard(
+                    padding: EdgeInsets.zero,
+                    borderRadius: 12,
+                    child: TabBar(
+                      controller: _tabController,
+                      labelColor: colorScheme.primary,
+                      unselectedLabelColor: semantic.textSecondary,
+                      indicatorColor: colorScheme.primary,
+                      dividerColor: Colors.transparent,
+                      indicatorWeight: 2.5,
+                      labelStyle: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                      tabs: const [
+                        Tab(
+                          icon: Icon(Icons.edit_note, size: 20),
+                          text: 'Form Input',
+                        ),
+                        Tab(
+                          icon: Icon(Icons.description_outlined, size: 20),
+                          text: 'Pratinjau Dokumen Fisik',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (isDesktop || widget.isEmbedded) ...[
           tabBarWidget,
           Divider(height: 1, thickness: 1, color: colorScheme.outline),
         ],
@@ -1087,7 +1150,7 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
       ],
     );
 
-    if (widget.isEmbedded) {
+    if (widget.isEmbedded || inWebShell) {
       return mainBody;
     }
 
@@ -1149,8 +1212,10 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
 
   Widget _buildFormInputTab(List<ContractModel> contracts) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+      padding: const EdgeInsets.all(20.0),
+      child: SakaCenteredContent(
+        maxWidth: 1080,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. SELECTOR KONTRAK & KEGIATAN
@@ -1181,6 +1246,7 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
           _buildSaveButton(),
           const SizedBox(height: 36),
         ],
+        ),
       ),
     );
   }
@@ -2168,24 +2234,10 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.03),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      padding: const EdgeInsets.all(16),
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(18),
+      accentTopColor: colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2195,7 +2247,7 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                     letterSpacing: -0.2,
@@ -2203,26 +2255,16 @@ class _BuatLaporanMingguanScreenState extends State<BuatLaporanMingguanScreen> w
                 ),
               ),
               if (badge != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: semantic.surfaceVariant,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: colorScheme.outline),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: semantic.textSecondary,
-                    ),
-                  ),
+                SakaStatusBadge(
+                  label: badge,
+                  foregroundColor: semantic.textSecondary,
+                  backgroundColor: semantic.surfaceVariant,
+                  fontSize: 11,
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: colorScheme.outline),
+          Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.7)),
           const SizedBox(height: 14),
           ...children,
         ],

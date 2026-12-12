@@ -1,3 +1,6 @@
+import 'dart:io' show File;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 /// Deskripsi satu item menu navigasi yang digunakan bersama oleh Sidebar Web
@@ -38,10 +42,12 @@ class SidebarMenuSection {
 /// mencegah double sidebar jika child screen masih memanggil WebDashboardLayout.
 class WebShellScope extends InheritedWidget {
   final bool isInsideShell;
+  final String? currentTitle;
 
   const WebShellScope({
     super.key,
     required this.isInsideShell,
+    this.currentTitle,
     required super.child,
   });
 
@@ -50,9 +56,15 @@ class WebShellScope extends InheritedWidget {
     return scope?.isInsideShell ?? false;
   }
 
+  static String? titleOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<WebShellScope>();
+    return scope?.currentTitle;
+  }
+
   @override
   bool updateShouldNotify(WebShellScope oldWidget) =>
-      isInsideShell != oldWidget.isInsideShell;
+      isInsideShell != oldWidget.isInsideShell ||
+      currentTitle != oldWidget.currentTitle;
 }
 
 /// Reusable Web Dashboard Layout Shell for Tata Saka Consultant.
@@ -356,15 +368,40 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
     showDialog(
       context: context,
       builder: (dialogCtx) {
+        final cs = dialogCtx.colorScheme;
         final semantic = dialogCtx.semantic;
         return AlertDialog(
-          title: const Text(
-            'Konfirmasi Keluar',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          backgroundColor: cs.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: cs.outline),
           ),
-          content: const Text(
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: semantic.dangerContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.logout_rounded,
+                  color: semantic.danger,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Konfirmasi Keluar',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
             'Apakah Anda yakin ingin keluar dari akun ini?',
-            style: TextStyle(fontSize: 13.5),
+            style: TextStyle(fontSize: 13.5, color: semantic.textSecondary),
           ),
           actions: [
             TextButton(
@@ -423,53 +460,30 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
 
     final colorScheme = context.colorScheme;
 
-    // Jika sudah berada di dalam ShellRoute WebDashboardLayout, hindari double sidebar!
+    // Jika sudah berada di dalam ShellRoute WebDashboardLayout, hindari double sidebar
+    // maupun header putih kedua yang bertumpuk di bawah Global Header.
     if (WebShellScope.isInside(context)) {
       final hasActions = widget.actions != null && widget.actions!.isNotEmpty;
       final hasFab = widget.floatingActionButton != null;
       if (!hasActions && !hasFab) {
         return widget.child;
       }
+      final shellTitle = (WebShellScope.titleOf(context) ?? '').trim().toLowerCase();
+      final childTitle = widget.title.trim().toLowerCase();
+      final isDuplicateTitle =
+          childTitle.isEmpty || (shellTitle.isNotEmpty && childTitle == shellTitle);
+
       return Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: widget.floatingActionButton,
         body: Column(
           children: [
             if (hasActions)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  border: Border(
-                    bottom: BorderSide(color: colorScheme.outline, width: 1),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colorScheme.onSurface,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    IconTheme(
-                      data: IconThemeData(color: colorScheme.onSurface),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: widget.actions!,
-                      ),
-                    ),
-                  ],
-                ),
+              SakaWebPageHeader(
+                maxWidth: 1240,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                title: isDuplicateTitle ? null : widget.title,
+                actions: widget.actions,
               ),
             Expanded(child: widget.child),
           ],
@@ -524,13 +538,13 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                 color: colorScheme.outline,
               ),
               Expanded(
-                child: Container(
-                  color: colorScheme.surfaceContainerLowest,
+                child: SakaWorkspaceBackdrop(
                   child: Column(
                     children: [
                       Expanded(
                         child: WebShellScope(
                           isInsideShell: true,
+                          currentTitle: widget.title,
                           child: widget.child,
                         ),
                       ),
@@ -549,39 +563,63 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
   Widget _buildWebFooter(BuildContext context) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border(top: BorderSide(color: colorScheme.outline, width: 1)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              '© 2026 CV. Tata Saka. Konsultan Pengawas & Perencana.',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: semantic.textSecondary,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
+    final isDark = context.isDarkMode;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+          decoration: BoxDecoration(
+            color: isDark
+                ? semantic.glassSurface.withValues(alpha: 0.85)
+                : semantic.glassSurface.withValues(alpha: 0.90),
+            border: Border(
+              top: BorderSide(color: colorScheme.outline, width: 1),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  '© 2026 CV. Tata Saka Consultant — Sistem Pengelolaan Data Proyek dan Pelaporan Konstruksi',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: semantic.textSecondary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 16),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: semantic.brandRed,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    'SAKA-REP — CV. Tata Saka Consultant',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colorScheme.onSurface.withValues(alpha: 0.8),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Text(
-            'Sistem Informasi Pengawasan Jalan',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: semantic.textSecondary.withValues(alpha: 0.8),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -593,11 +631,40 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     return AppBar(
-      backgroundColor: colorScheme.surface,
+      toolbarHeight: 60,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
+      flexibleSpace: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? semantic.glassSurface.withValues(alpha: 0.88)
+                  : semantic.glassSurface.withValues(alpha: 0.92),
+            ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                height: 2.5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      semantic.brandRed,
+                      semantic.brandBlue,
+                      colorScheme.primary,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Divider(height: 1, thickness: 1, color: colorScheme.outline),
@@ -607,11 +674,11 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
         children: [
           // 1. Tombol Minimize / Expand Sidebar di Header (sebelah kiri)
           Material(
-            color: semantic.surfaceVariant,
-            borderRadius: BorderRadius.circular(8),
+            color: semantic.surfaceVariant.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(10),
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              hoverColor: colorScheme.outline.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(10),
+              hoverColor: colorScheme.primary.withValues(alpha: 0.08),
               onTap: () {
                 WebDashboardLayout.isSidebarOpen.value =
                     !WebDashboardLayout.isSidebarOpen.value;
@@ -622,7 +689,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: colorScheme.outline,
                       width: 1,
@@ -643,11 +710,11 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
           if (widget.showBackButton) ...[
             const SizedBox(width: 8),
             Material(
-              color: semantic.surfaceVariant,
-              borderRadius: BorderRadius.circular(8),
+              color: semantic.surfaceVariant.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(10),
               child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                hoverColor: colorScheme.outline.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(10),
+                hoverColor: colorScheme.primary.withValues(alpha: 0.08),
                 onTap:
                     widget.onBack ??
                     () {
@@ -670,7 +737,7 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: colorScheme.outline,
                         width: 1,
@@ -697,9 +764,9 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorScheme.onSurface,
-                fontSize: 17,
+                fontSize: 17.5,
                 fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
+                letterSpacing: -0.3,
               ),
             ),
           ),
@@ -721,37 +788,76 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final isDark = context.isDarkMode;
+    final roleLower = userProf.role.toLowerCase();
+    final Color roleColor = roleLower == 'kontraktor'
+        ? semantic.warning
+        : (roleLower == 'dinas' ? semantic.success : semantic.accent);
+    final Color roleBg = roleLower == 'kontraktor'
+        ? semantic.warningContainer
+        : (roleLower == 'dinas'
+              ? semantic.successContainer
+              : semantic.accentContainer);
+    final imgPath = userProf.profileImagePath;
+    final bool hasLocalImage =
+        !kIsWeb && imgPath != null && imgPath.trim().isNotEmpty;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: semantic.surfaceVariant,
-        borderRadius: BorderRadius.circular(24),
+        color: isDark
+            ? semantic.surfaceVariant.withValues(alpha: 0.9)
+            : colorScheme.surface.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: colorScheme.outline, width: 1),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: semantic.elevatedShadow.withValues(alpha: 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(
-            radius: 13,
-            backgroundColor: semantic.accentContainer,
-            child: Text(
-              userProf.namaLengkap.isNotEmpty
-                  ? userProf.namaLengkap[0].toUpperCase()
-                  : 'U',
-              style: TextStyle(
-                color: semantic.accent,
-                fontWeight: FontWeight.w800,
-                fontSize: 11.5,
+          Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: roleColor.withValues(alpha: 0.45),
+                width: 1.2,
               ),
             ),
+            child: CircleAvatar(
+              radius: 13,
+              backgroundColor: roleBg,
+              backgroundImage:
+                  hasLocalImage ? FileImage(File(imgPath)) : null,
+              child: hasLocalImage
+                  ? null
+                  : Text(
+                      userProf.namaLengkap.isNotEmpty
+                          ? userProf.namaLengkap[0].toUpperCase()
+                          : 'U',
+                      style: TextStyle(
+                        color: roleColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                      ),
+                    ),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 9),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 140),
+                constraints: const BoxConstraints(maxWidth: 160),
                 child: Text(
                   userProf.namaLengkap.isNotEmpty
                       ? userProf.namaLengkap
@@ -765,16 +871,30 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
                   ),
                 ),
               ),
-              Text(
-                userProf.role.isNotEmpty
-                    ? (userProf.role[0].toUpperCase() +
-                          userProf.role.substring(1).toLowerCase())
-                    : 'User',
-                style: TextStyle(
-                  color: semantic.textSecondary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: roleColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    userProf.role.isNotEmpty
+                        ? (userProf.role[0].toUpperCase() +
+                              userProf.role.substring(1).toLowerCase())
+                        : 'User',
+                    style: TextStyle(
+                      color: semantic.textSecondary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -793,147 +913,291 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final isDark = context.isDarkMode;
     final double sidebarWidth = isDrawer ? 300 : (isCollapsed ? 76 : 260);
-    final sidebarBackground = colorScheme.surface;
+    final sidebarBackground = isDark
+        ? semantic.glassSurface.withValues(alpha: 0.90)
+        : semantic.glassSurface.withValues(alpha: 0.92);
     final headerDividerColor = colorScheme.outline;
 
-    return Container(
-      width: sidebarWidth,
-      height: double.infinity,
-      color: sidebarBackground,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // ─── Header: Branding Tata Saka & Collapse Action ───
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCollapsed ? 12 : 16,
-                vertical: 16,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: headerDividerColor, width: 1),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          width: sidebarWidth,
+          height: double.infinity,
+          color: sidebarBackground,
+          child: SafeArea(
+            child: Column(
+              children: [
+                // ─── Header: Branding Tata Saka & Collapse Action ───
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isCollapsed ? 12 : 16,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: headerDividerColor, width: 1),
+                    ),
+                  ),
+                  child: isCollapsed
+                      ? Center(
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: semantic.documentPaper,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colorScheme.outline,
+                                width: 1,
+                              ),
+                              boxShadow: isDark
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: semantic.elevatedShadow
+                                            .withValues(alpha: 0.08),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                            ),
+                            child: Image.asset(
+                              'assets/images/logoRev.png',
+                              fit: BoxFit.contain,
+                              cacheWidth: 144,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.business,
+                                color: semantic.documentInk,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: semantic.documentPaper,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: colorScheme.outline,
+                                  width: 1,
+                                ),
+                                boxShadow: isDark
+                                    ? const []
+                                    : [
+                                        BoxShadow(
+                                          color: semantic.elevatedShadow
+                                              .withValues(alpha: 0.08),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                              ),
+                              child: Image.asset(
+                                'assets/images/logoRev.png',
+                                fit: BoxFit.contain,
+                                cacheWidth: 144,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  Icons.business,
+                                  color: semantic.documentInk,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'CV. TATA SAKA CONSULTANT',
+                                    style: TextStyle(
+                                      color: colorScheme.onSurface,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'KONSULTAN TEKNIS',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: semantic.accent,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
-              ),
-              child: isCollapsed
-                  ? Center(
-                      child: Container(
-                        width: 42,
-                        height: 42,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: semantic.documentPaper,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: colorScheme.outline,
-                            width: 1,
-                          ),
-                        ),
-                        child: Image.asset(
-                          'assets/images/logoRev.png',
-                          fit: BoxFit.contain,
-                          cacheWidth: 144,
-                          errorBuilder: (_, __, ___) => Icon(
-                            Icons.business,
-                            color: semantic.documentInk,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Row(
+
+            // ─── User Profile Section ───
+            if (!isCollapsed)
+              Container(
+                margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? semantic.surfaceVariant.withValues(alpha: 0.7)
+                      : colorScheme.surface.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colorScheme.outline, width: 1),
+                ),
+                child: Builder(
+                  builder: (ctx) {
+                    final roleLower = userProf.role.toLowerCase();
+                    final Color roleColor = roleLower == 'kontraktor'
+                        ? semantic.warning
+                        : (roleLower == 'dinas'
+                              ? semantic.success
+                              : semantic.accent);
+                    final Color roleBg = roleLower == 'kontraktor'
+                        ? semantic.warningContainer
+                        : (roleLower == 'dinas'
+                              ? semantic.successContainer
+                              : semantic.accentContainer);
+                    final imgPath = userProf.profileImagePath;
+                    final bool hasLocalImg = !kIsWeb &&
+                        imgPath != null &&
+                        imgPath.trim().isNotEmpty;
+                    return Row(
                       children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: semantic.documentPaper,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: colorScheme.outline,
-                              width: 1,
-                            ),
-                          ),
-                          child: Image.asset(
-                            'assets/images/logoRev.png',
-                            fit: BoxFit.contain,
-                            cacheWidth: 144,
-                            errorBuilder: (_, __, ___) => Icon(
-                              Icons.business,
-                              color: semantic.documentInk,
-                              size: 24,
-                            ),
-                          ),
+                        CircleAvatar(
+                          radius: 17,
+                          backgroundColor: roleBg,
+                          backgroundImage:
+                              hasLocalImg ? FileImage(File(imgPath)) : null,
+                          child: hasLocalImg
+                              ? null
+                              : Text(
+                                  userProf.namaLengkap.isNotEmpty
+                                      ? userProf.namaLengkap[0].toUpperCase()
+                                      : 'U',
+                                  style: TextStyle(
+                                    color: roleColor,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                  ),
+                                ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'CV. TATA SAKA CONSULTANT',
+                                userProf.namaLengkap.isNotEmpty
+                                    ? userProf.namaLengkap
+                                    : userProf.username,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: colorScheme.onSurface,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.5,
+                                  fontSize: 12.2,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'KONSULTAN TEKNIS',
-                                style: TextStyle(
-                                  color: semantic.textSecondary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.3,
+                              const SizedBox(height: 3),
+                              SakaStatusBadge(
+                                label: userProf.role.toUpperCase(),
+                                foregroundColor: roleColor,
+                                backgroundColor: roleBg,
+                                fontSize: 9.2,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ],
+                    );
+                  },
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 4),
+                child: Tooltip(
+                  message: '${userProf.namaLengkap} (${userProf.role})',
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: colorScheme.primaryContainer,
+                    child: Text(
+                      userProf.namaLengkap.isNotEmpty
+                          ? userProf.namaLengkap[0].toUpperCase()
+                          : 'U',
+                      style: TextStyle(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
                     ),
-            ),
+                  ),
+                ),
+              ),
 
             // ─── Scrollable Menu Categories ───
             Expanded(
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
                   horizontal: isCollapsed ? 8 : 12,
                   vertical: 10,
                 ),
-                children: [
-                  for (final section in WebDashboardLayout.sidebarSectionsFor(
-                    userProf,
-                  )) ...[
-                    _buildSidebarCategory(
-                      context,
-                      section.title,
-                      isCollapsed,
-                      isDrawer,
-                    ),
-                    for (final item in section.items)
-                      _SidebarItemWidget(
-                        key: ValueKey(
-                          'sidebar_${isDrawer ? "drawer_" : ""}${item.key}',
-                        ),
-                        isDrawer: isDrawer,
-                        menuKey: item.key,
-                        label: item.label,
-                        icon: item.webIcon,
-                        isActive: activeMenuKey == item.key,
-                        isCollapsed: isCollapsed,
-                        onTap: () {
-                          if (isDrawer) Navigator.pop(context);
-                          _handleMenuClick(item.key);
-                        },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final section in WebDashboardLayout.sidebarSectionsFor(
+                      userProf,
+                    )) ...[
+                      _buildSidebarCategory(
+                        context,
+                        section.title,
+                        isCollapsed,
+                        isDrawer,
                       ),
-                    const SizedBox(height: 12),
+                      for (final item in section.items)
+                        _SidebarItemWidget(
+                          key: ValueKey(
+                            'sidebar_${isDrawer ? "drawer_" : ""}${item.key}',
+                          ),
+                          isDrawer: isDrawer,
+                          menuKey: item.key,
+                          label: item.label,
+                          icon: item.webIcon,
+                          isActive: activeMenuKey == item.key,
+                          isCollapsed: isCollapsed,
+                          onTap: () {
+                            if (isDrawer) Navigator.pop(context);
+                            _handleMenuClick(item.key);
+                          },
+                        ),
+                      const SizedBox(height: 12),
+                    ],
+                    const SizedBox(height: 8),
                   ],
-                  const SizedBox(height: 8),
-                ],
+                ),
               ),
             ),
 
@@ -1078,6 +1342,8 @@ class _WebDashboardLayoutState extends State<WebDashboardLayout> {
               ),
             ),
           ],
+        ),
+      ),
         ),
       ),
     );
@@ -1306,14 +1572,24 @@ class _SidebarItemWidgetState extends State<_SidebarItemWidget> {
             if (mounted) setState(() => _isHovered = false);
             widget.onTap();
           },
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               border: border,
+              boxShadow: (isItemActive && !isDark)
+                  ? [
+                      BoxShadow(
+                        color: colorScheme.primary.withValues(alpha: 0.16),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : const [],
             ),
             child: ClipRect(
               child: Row(

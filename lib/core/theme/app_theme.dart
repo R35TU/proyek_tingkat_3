@@ -35,6 +35,12 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color documentInk;
   final Color scrim;
 
+  final Color brandRed;
+  final Color brandBlue;
+  final Color glassSurface;
+  final Color glassBorder;
+  final Color elevatedShadow;
+
   const AppSemanticColors({
     required this.surfaceVariant,
     required this.textSecondary,
@@ -58,6 +64,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.documentPaper,
     required this.documentInk,
     required this.scrim,
+    this.brandRed = AppColors.lightBrandRed,
+    this.brandBlue = AppColors.lightBrandBlue,
+    this.glassSurface = AppColors.lightGlassSurface,
+    this.glassBorder = AppColors.lightGlassBorder,
+    this.elevatedShadow = AppColors.lightShadow,
   });
 
   static const AppSemanticColors light = AppSemanticColors(
@@ -83,6 +94,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     documentPaper: AppColors.lightDocumentPaper,
     documentInk: AppColors.lightDocumentInk,
     scrim: AppColors.lightScrim,
+    brandRed: AppColors.lightBrandRed,
+    brandBlue: AppColors.lightBrandBlue,
+    glassSurface: AppColors.lightGlassSurface,
+    glassBorder: AppColors.lightGlassBorder,
+    elevatedShadow: AppColors.lightShadow,
   );
 
   static const AppSemanticColors dark = AppSemanticColors(
@@ -108,6 +124,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     documentPaper: AppColors.darkDocumentPaper,
     documentInk: AppColors.darkDocumentInk,
     scrim: AppColors.darkScrim,
+    brandRed: AppColors.darkBrandRed,
+    brandBlue: AppColors.darkBrandBlue,
+    glassSurface: AppColors.darkGlassSurface,
+    glassBorder: AppColors.darkGlassBorder,
+    elevatedShadow: AppColors.darkShadow,
   );
 
   @override
@@ -134,6 +155,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? documentPaper,
     Color? documentInk,
     Color? scrim,
+    Color? brandRed,
+    Color? brandBlue,
+    Color? glassSurface,
+    Color? glassBorder,
+    Color? elevatedShadow,
   }) {
     return AppSemanticColors(
       surfaceVariant: surfaceVariant ?? this.surfaceVariant,
@@ -158,6 +184,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       documentPaper: documentPaper ?? this.documentPaper,
       documentInk: documentInk ?? this.documentInk,
       scrim: scrim ?? this.scrim,
+      brandRed: brandRed ?? this.brandRed,
+      brandBlue: brandBlue ?? this.brandBlue,
+      glassSurface: glassSurface ?? this.glassSurface,
+      glassBorder: glassBorder ?? this.glassBorder,
+      elevatedShadow: elevatedShadow ?? this.elevatedShadow,
     );
   }
 
@@ -190,6 +221,11 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       documentPaper: Color.lerp(documentPaper, other.documentPaper, t)!,
       documentInk: Color.lerp(documentInk, other.documentInk, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
+      brandRed: Color.lerp(brandRed, other.brandRed, t)!,
+      brandBlue: Color.lerp(brandBlue, other.brandBlue, t)!,
+      glassSurface: Color.lerp(glassSurface, other.glassSurface, t)!,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t)!,
+      elevatedShadow: Color.lerp(elevatedShadow, other.elevatedShadow, t)!,
     );
   }
 }
@@ -318,6 +354,7 @@ abstract final class AppTheme {
         color: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: outline, width: 1),
@@ -326,9 +363,22 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: isDark ? 0 : 8,
+        titleTextStyle: TextStyle(
+          color: onSurface,
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.2,
+          fontFamily: 'Inter',
+        ),
+        contentTextStyle: TextStyle(
+          color: textSecondary,
+          fontSize: 13.5,
+          height: 1.45,
+          fontFamily: 'Inter',
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: outline, width: 1),
         ),
       ),
@@ -337,8 +387,9 @@ abstract final class AppTheme {
         modalBackgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        showDragHandle: false,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       drawerTheme: DrawerThemeData(
@@ -349,7 +400,7 @@ abstract final class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: surface,
         surfaceTintColor: Colors.transparent,
-        elevation: isDark ? 0 : 3,
+        elevation: isDark ? 0 : 4,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: outline),
@@ -439,6 +490,32 @@ abstract final class AppTheme {
         unselectedLabelColor: textSecondary,
         indicatorColor: primary,
         dividerColor: outline,
+        labelStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w700,
+          fontSize: 13.5,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w500,
+          fontSize: 13.5,
+        ),
+      ),
+      dataTableTheme: DataTableThemeData(
+        headingRowColor: WidgetStatePropertyAll(surfaceVariant),
+        dividerThickness: 1,
+        headingTextStyle: TextStyle(
+          color: onSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 12.5,
+          fontFamily: 'Inter',
+        ),
+        dataTextStyle: TextStyle(
+          color: onSurface,
+          fontSize: 13,
+          fontFamily: 'Inter',
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: outline,
@@ -449,7 +526,10 @@ abstract final class AppTheme {
         backgroundColor: surfaceVariant,
         selectedColor: colorScheme.primaryContainer,
         side: BorderSide(color: outline),
-        labelStyle: TextStyle(color: onSurface),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+        ),
+        labelStyle: TextStyle(color: onSurface, fontSize: 12.5),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -513,14 +593,25 @@ abstract final class AppTheme {
         circularTrackColor: surfaceVariant,
       ),
       tooltipTheme: TooltipThemeData(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: isDark ? surfaceVariant : primary,
           borderRadius: BorderRadius.circular(8),
           border: isDark ? Border.all(color: outline) : null,
+          boxShadow: isDark
+              ? const []
+              : [
+                  BoxShadow(
+                    color: semantic.elevatedShadow,
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         textStyle: TextStyle(
           color: isDark ? onSurface : onPrimary,
           fontSize: 12,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

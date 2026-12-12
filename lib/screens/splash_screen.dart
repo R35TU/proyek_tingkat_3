@@ -187,13 +187,24 @@ class _SplashScreenState extends State<SplashScreen>
               left: 0,
               right: 0,
               child: IgnorePointer(
-                child: Image.asset(
-                  'assets/images/landingpage.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 150,
-                    color: colorScheme.primaryContainer,
-                  ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final screenHeight = MediaQuery.sizeOf(context).height;
+                    final waveHeight = (constraints.maxWidth * (735 / 1600))
+                        .clamp(120.0, screenHeight * 0.25);
+                    return SizedBox(
+                      width: double.infinity,
+                      height: waveHeight,
+                      child: CustomPaint(
+                        key: const ValueKey('splash_footer_wave'),
+                        painter: const SplashFooterPainter(
+                          baseColor: Color(0xFF000000),
+                          accentColor: Color(0xFF0E36EC),
+                          dangerColor: Color(0xFFE51C19),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -221,36 +232,44 @@ class SplashFooterPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paintBase = Paint()..color = baseColor;
-    final paintDanger = Paint()..color = dangerColor;
-    final paintAccent = Paint()..color = accentColor;
+    final w = size.width;
+    final h = size.height;
 
-    // Red Wave
-    final pathRed = Path();
-    pathRed.moveTo(0, size.height * 0.3);
-    pathRed.quadraticBezierTo(
-        size.width * 0.3, size.height * 0.5, size.width * 0.6, size.height * 0.8);
-    pathRed.lineTo(0, size.height * 0.8);
-    pathRed.close();
+    final paintBase = Paint()
+      ..color = baseColor
+      ..isAntiAlias = true;
+    final paintDanger = Paint()
+      ..color = dangerColor
+      ..isAntiAlias = true;
+    final paintAccent = Paint()
+      ..color = accentColor
+      ..isAntiAlias = true;
+
+    // Red crescent wave (left)
+    final pathRed = Path()
+      ..moveTo(0, h * 0.071)
+      ..quadraticBezierTo(w * 0.235, h * 0.398, w * 0.50, h * 0.448)
+      ..lineTo(w * 0.50, h)
+      ..lineTo(0, h)
+      ..close();
     canvas.drawPath(pathRed, paintDanger);
 
-    // Blue Wave
-    final pathBlue = Path();
-    pathBlue.moveTo(size.width, size.height * 0.2);
-    pathBlue.quadraticBezierTo(
-        size.width * 0.6, size.height * 0.6, size.width * 0.3, size.height * 0.9);
-    pathBlue.lineTo(size.width, size.height * 0.9);
-    pathBlue.close();
+    // Blue crescent wave (right)
+    final pathBlue = Path()
+      ..moveTo(w, h * 0.113)
+      ..quadraticBezierTo(w * 0.720, h * 0.410, w * 0.43, h * 0.444)
+      ..lineTo(w * 0.43, h)
+      ..lineTo(w, h)
+      ..close();
     canvas.drawPath(pathBlue, paintAccent);
 
-    // Base Wave
-    final pathBase = Path();
-    pathBase.moveTo(0, size.height * 0.5);
-    pathBase.quadraticBezierTo(
-        size.width * 0.5, size.height * 0.7, size.width, size.height * 0.5);
-    pathBase.lineTo(size.width, size.height);
-    pathBase.lineTo(0, size.height);
-    pathBase.close();
+    // Solid base wave (bottom)
+    final pathBase = Path()
+      ..moveTo(0, h * 0.261)
+      ..cubicTo(w * 0.28, h * 0.505, w * 0.72, h * 0.515, w, h * 0.283)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
     canvas.drawPath(pathBase, paintBase);
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 
 class UserAccount {
@@ -267,13 +268,8 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
           // Tabel Data Akun
           Expanded(
-            child: Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: colorScheme.outline, width: 1),
-              ),
-              color: colorScheme.surface,
-              elevation: 0,
+            child: SakaSurfaceCard(
+              borderRadius: 16,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [

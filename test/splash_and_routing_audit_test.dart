@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
@@ -130,6 +131,51 @@ void main() {
       expect(find.byType(DashboardScreen), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, '/dashboard');
       expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('2b. Mobile SplashScreen uses transparent-background vector footer wave without opaque landingpage.png', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+        SharedPreferences.setMockInitialValues({});
+        final userProf = UserProfileProvider();
+        await tester.pumpWidget(
+          ChangeNotifierProvider<UserProfileProvider>.value(
+            value: userProf,
+            child: MaterialApp(
+              theme: theme,
+              routes: {
+                '/landing': (_) => const SizedBox.shrink(),
+              },
+              home: const SplashScreen(),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final waveFinder = find.byKey(const ValueKey('splash_footer_wave'));
+        expect(waveFinder, findsOneWidget);
+        final customPaint = tester.widget<CustomPaint>(waveFinder);
+        expect(customPaint.painter, isA<SplashFooterPainter>());
+
+        final legacyWaveImage = find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName ==
+                  'assets/images/landingpage.png',
+        );
+        expect(legacyWaveImage, findsNothing);
+        expect(tester.takeException(), isNull);
+
+        // Advance past SplashScreen 1500ms timer so no timer stays pending.
+        await tester.pump(const Duration(milliseconds: 1600));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
     });
   });
 

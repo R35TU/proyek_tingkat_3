@@ -68,7 +68,7 @@ class _WebButtonMetrics {
           fontSize: 13.5,
           iconSize: 17,
           iconGap: 8,
-          borderRadius: 10,
+          borderRadius: 11,
         );
       case WebButtonSize.toolbar:
         return const _WebButtonMetrics(
@@ -77,7 +77,7 @@ class _WebButtonMetrics {
           fontSize: 13,
           iconSize: 16,
           iconGap: 7,
-          borderRadius: 9,
+          borderRadius: 10,
         );
       case WebButtonSize.compact:
         return const _WebButtonMetrics(
@@ -86,7 +86,7 @@ class _WebButtonMetrics {
           fontSize: 12.5,
           iconSize: 15,
           iconGap: 6,
-          borderRadius: 8,
+          borderRadius: 9,
         );
       case WebButtonSize.dialog:
         return const _WebButtonMetrics(

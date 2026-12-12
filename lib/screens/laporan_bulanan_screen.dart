@@ -12,6 +12,7 @@ import 'package:pdf/pdf.dart';
 import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
@@ -1036,8 +1037,10 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
     ];
 
     final mainBody = SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
+      padding: const EdgeInsets.all(20.0),
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Project Selector Card
@@ -1101,6 +1104,7 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
           ],
           const SizedBox(height: 24),
         ],
+        ),
       ),
     );
 
@@ -1146,24 +1150,10 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
   Widget _buildKegiatanSelectorCard(KegiatanModel kegModel, List<ContractModel> contracts) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(18),
+      accentTopColor: colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1292,7 +1282,6 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
   Widget _buildMonthCard(MonthlyReportModel report) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
     Color statusBgColor;
     Color statusTextColor;
@@ -1318,34 +1307,16 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
 
     final hasData = report.status != 'Belum Ada Data' || report.totalBobotBulanIni > 0;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outline,
-        ),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            _openLembarLaporanBulanan(context, report);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      enableHover: true,
+      accentTopColor: report.status == 'Selesai'
+          ? semantic.success
+          : (report.status == 'Sedang Berjalan' ? semantic.warning : null),
+      onTap: () {
+        _openLembarLaporanBulanan(context, report);
+      },
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top Row: Roman Badge & Title + Status Chip
@@ -1673,9 +1644,6 @@ class _LaporanBulananScreenState extends State<LaporanBulananScreen> {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 

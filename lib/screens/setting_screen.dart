@@ -14,7 +14,9 @@ import 'package:tata_saka_app/screens/keamanan_screen.dart';
 import 'package:tata_saka_app/screens/panduan_faq_screen.dart';
 import 'package:tata_saka_app/screens/pengaturan_screen.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
+import 'package:tata_saka_app/widgets/floating_glass_bottom_nav.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -439,280 +441,278 @@ class _SettingScreenState extends State<SettingScreen> {
       builder: (context, userProf, _) {
         final profileImage = userProf.profileImagePath;
         final isDesktop = ResponsiveBreakpoints.isDesktop(context);
+        final inWebShell = WebShellScope.isInside(context);
+
+        void openEditProfil() {
+          final router = GoRouter.maybeOf(context);
+          if (router != null) {
+            router.go('/akun/profil');
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EditProfilScreen()),
+            );
+          }
+        }
 
         final headerActions = [
           IconButton(
             icon: Icon(Icons.edit_outlined, color: semantic.accent),
             tooltip: 'Edit Profil',
-            onPressed: () {
-              final router = GoRouter.maybeOf(context);
-              if (router != null) {
-                router.go('/akun/profil');
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const EditProfilScreen()),
-                );
-              }
-            },
+            onPressed: openEditProfil,
           ),
           const SizedBox(width: 4),
         ];
 
         final mainBody = SingleChildScrollView(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ─── 1. PROFILE HEADER DENGAN GANTI FOTO ───
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: _showImageSourceDialog,
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              color: semantic.surfaceVariant,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: colorScheme.outline, width: 1.5),
-                            ),
-                            child: ClipOval(
-                              child: profileImage != null
-                                  ? Image.file(
-                                      File(profileImage),
-                                      width: 80,
-                                      height: 80,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) => Icon(
-                                        Icons.person,
-                                        size: 50,
-                                        color: semantic.textSecondary,
-                                      ),
-                                    )
-                                  : Icon(
-                                      Icons.person,
-                                      size: 50,
-                                      color: semantic.textSecondary,
-                                    ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: colorScheme.surface, width: 2),
-                            ),
-                            child: Icon(
-                              Icons.camera_alt,
-                              color: colorScheme.onPrimary,
-                              size: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            userProf.namaLengkap,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onSurface,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: semantic.accentContainer,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: semantic.accent.withValues(alpha: 0.25),
+            padding: EdgeInsets.fromLTRB(
+              20.0,
+              20.0,
+              20.0,
+              20.0 + SakaFloatingNavScope.bottomInsetOf(context),
+            ),
+            child: SakaCenteredContent(
+              maxWidth: 960,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ─── 1. PROFILE HEADER DENGAN GANTI FOTO ───
+                  SakaSurfaceCard(
+                    padding: const EdgeInsets.all(22),
+                    accentTopColor: colorScheme.primary,
+                    child: Row(
+                      children: [
+                        GestureDetector(
+                          onTap: _showImageSourceDialog,
+                          child: Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              Container(
+                                width: 80,
+                                height: 80,
+                                decoration: BoxDecoration(
+                                  color: semantic.surfaceVariant,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: colorScheme.outline, width: 1.5),
+                                ),
+                                child: ClipOval(
+                                  child: profileImage != null
+                                      ? Image.file(
+                                          File(profileImage),
+                                          width: 80,
+                                          height: 80,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) => Icon(
+                                            Icons.person,
+                                            size: 50,
+                                            color: semantic.textSecondary,
+                                          ),
+                                        )
+                                      : Icon(
+                                          Icons.person,
+                                          size: 50,
+                                          color: semantic.textSecondary,
+                                        ),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              userProf.role,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: semantic.accent,
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: colorScheme.surface, width: 2),
+                                ),
+                                child: Icon(
+                                  Icons.camera_alt,
+                                  color: colorScheme.onPrimary,
+                                  size: 13,
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-
-                // ─── 2. INFORMASI PROFIL CARD ───
-                Text(
-                  userProf.tr('profil_info'),
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colorScheme.outline),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildProfileItem(Icons.person_outline, userProf.tr('nama_lengkap'), userProf.namaLengkap),
-                      Divider(height: 1, color: colorScheme.outline),
-                      _buildProfileItem(Icons.badge_outlined, userProf.tr('username'), userProf.username),
-                      Divider(height: 1, color: colorScheme.outline),
-                      _buildProfileItem(Icons.verified_user_outlined, userProf.tr('role'), userProf.role),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // ─── 3. PROYEK TERKAIT ───
-                Text(
-                  userProf.tr('proyek_terkait'),
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Consumer<ContractProvider>(
-                  builder: (context, provider, child) {
-                    // Hanya proyek yang benar-benar terkait akun ini:
-                    // kontraktor → kegiatan yang ditugaskan kepadanya,
-                    // dinas → kontrak dengan dinasUid/nama instansinya.
-                    final contracts = ContractAccess.visibleContracts(
-                      provider.contracts,
-                      userProf,
-                    );
-                    if (contracts.isEmpty) {
-                      final emptyMessage = userProf.isKontraktor
-                          ? 'Belum ada kegiatan yang ditugaskan kepada akun Anda.'
-                          : (userProf.isDinas
-                              ? 'Belum ada proyek yang terkait dengan instansi Anda.'
-                              : 'Belum ada proyek atau kontrak aktif.');
-                      return Container(
-                        padding: const EdgeInsets.all(20),
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: colorScheme.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: colorScheme.outline),
-                        ),
-                        child: Center(
-                          child: Text(
-                            emptyMessage,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: semantic.textSecondary, fontSize: 13),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                userProf.namaLengkap,
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: colorScheme.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 6),
+                              SakaStatusBadge(
+                                label: userProf.role,
+                                foregroundColor: semantic.accent,
+                                backgroundColor: semantic.accentContainer,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (inWebShell) ...[
+                          const SizedBox(width: 12),
+                          WebActionButton(
+                            label: 'Edit Profil',
+                            icon: Icons.edit_outlined,
+                            variant: WebButtonVariant.secondary,
+                            size: WebButtonSize.toolbar,
+                            onPressed: openEditProfil,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  // ─── 2. INFORMASI PROFIL CARD ───
+                  Text(
+                    userProf.tr('profil_info'),
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SakaSurfaceCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        _buildProfileItem(Icons.person_outline, userProf.tr('nama_lengkap'), userProf.namaLengkap),
+                        Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                        _buildProfileItem(Icons.badge_outlined, userProf.tr('username'), userProf.username),
+                        Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                        _buildProfileItem(Icons.verified_user_outlined, userProf.tr('role'), userProf.role),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ─── 3. PROYEK TERKAIT ───
+                  Text(
+                    userProf.tr('proyek_terkait'),
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Consumer<ContractProvider>(
+                    builder: (context, provider, child) {
+                      // Hanya proyek yang benar-benar terkait akun ini:
+                      // kontraktor → kegiatan yang ditugaskan kepadanya,
+                      // dinas → kontrak dengan dinasUid/nama instansinya.
+                      final contracts = ContractAccess.visibleContracts(
+                        provider.contracts,
+                        userProf,
                       );
-                    }
-                    return Column(
-                      children: contracts
-                          .map((c) => _buildContractCard(c, userProf))
-                          .toList(),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
+                      if (contracts.isEmpty) {
+                        final emptyMessage = userProf.isKontraktor
+                            ? 'Belum ada kegiatan yang ditugaskan kepada akun Anda.'
+                            : (userProf.isDinas
+                                ? 'Belum ada proyek yang terkait dengan instansi Anda.'
+                                : 'Belum ada proyek atau kontrak aktif.');
+                        return SakaSurfaceCard(
+                          padding: const EdgeInsets.all(20),
+                          child: Center(
+                            child: Text(
+                              emptyMessage,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 13),
+                            ),
+                          ),
+                        );
+                      }
+                      return Column(
+                        children: contracts
+                            .map((c) => _buildContractCard(c, userProf))
+                            .toList(),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
-                // ─── 4. MENU LAINNYA ───
-                Text(
-                  userProf.tr('menu_lainnya'),
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                  // ─── 4. MENU LAINNYA ───
+                  Text(
+                    userProf.tr('menu_lainnya'),
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colorScheme.outline),
+                  const SizedBox(height: 12),
+                  SakaSurfaceCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        _buildMenuItem(
+                          Icons.settings_outlined,
+                          userProf.tr('pengaturan'),
+                          userProf.tr('pengaturan_sub'),
+                          onTap: () {
+                            final router = GoRouter.maybeOf(context);
+                            if (router != null) {
+                              router.go('/akun/pengaturan');
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const PengaturanScreen()),
+                              );
+                            }
+                          },
+                        ),
+                        Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                        _buildMenuItem(
+                          Icons.security_outlined,
+                          userProf.tr('keamanan'),
+                          userProf.tr('keamanan_sub'),
+                          onTap: () {
+                            final router = GoRouter.maybeOf(context);
+                            if (router != null) {
+                              router.go('/akun/keamanan');
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const KeamananScreen()),
+                              );
+                            }
+                          },
+                        ),
+                        Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                        _buildMenuItem(
+                          Icons.help_outline,
+                          userProf.tr('pusat_bantuan'),
+                          userProf.tr('pusat_bantuan_sub'),
+                          onTap: _showFaqDialog,
+                        ),
+                        Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                        _buildMenuItem(
+                          Icons.logout_rounded,
+                          userProf.tr('logout'),
+                          userProf.tr('logout_sub'),
+                          iconBg: semantic.dangerContainer,
+                          iconColor: semantic.danger,
+                          titleColor: semantic.danger,
+                          onTap: _showLogoutDialog,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      _buildMenuItem(
-                        Icons.settings_outlined,
-                        userProf.tr('pengaturan'),
-                        userProf.tr('pengaturan_sub'),
-                        onTap: () {
-                          final router = GoRouter.maybeOf(context);
-                          if (router != null) {
-                            router.go('/akun/pengaturan');
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const PengaturanScreen()),
-                            );
-                          }
-                        },
-                      ),
-                      Divider(height: 1, color: colorScheme.outline),
-                      _buildMenuItem(
-                        Icons.security_outlined,
-                        userProf.tr('keamanan'),
-                        userProf.tr('keamanan_sub'),
-                        onTap: () {
-                          final router = GoRouter.maybeOf(context);
-                          if (router != null) {
-                            router.go('/akun/keamanan');
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const KeamananScreen()),
-                            );
-                          }
-                        },
-                      ),
-                      Divider(height: 1, color: colorScheme.outline),
-                      _buildMenuItem(
-                        Icons.help_outline,
-                        userProf.tr('pusat_bantuan'),
-                        userProf.tr('pusat_bantuan_sub'),
-                        onTap: _showFaqDialog,
-                      ),
-                      Divider(height: 1, color: colorScheme.outline),
-                      _buildMenuItem(
-                        Icons.logout_rounded,
-                        userProf.tr('logout'),
-                        userProf.tr('logout_sub'),
-                        iconBg: semantic.dangerContainer,
-                        iconColor: semantic.danger,
-                        titleColor: semantic.danger,
-                        onTap: _showLogoutDialog,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 36),
-              ],
+                  const SizedBox(height: 36),
+                ],
+              ),
             ),
           );
 
-        if (widget.isEmbedded) {
+        if (widget.isEmbedded || inWebShell) {
           return mainBody;
         }
 

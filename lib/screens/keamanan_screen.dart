@@ -4,7 +4,9 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class KeamananScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -230,10 +232,13 @@ class _KeamananScreenState extends State<KeamananScreen> {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: widget.isEmbedded
+      backgroundColor:
+          hideAppBar ? Colors.transparent : colorScheme.surfaceContainerLowest,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: colorScheme.surface,
@@ -256,29 +261,29 @@ class _KeamananScreenState extends State<KeamananScreen> {
             ),
       body: Consumer<UserProfileProvider>(
         builder: (context, userProf, child) {
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            children: [
-              // ─── 1. UBAH PASSWORD CARD ───
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 10),
-                child: Text(
-                  'Ubah Password',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: SakaCenteredContent(
+              maxWidth: 820,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ─── 1. UBAH PASSWORD CARD ───
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 10),
+                    child: Text(
+                      'Ubah Password',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colorScheme.outline),
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Column(
+                  SakaSurfaceCard(
+                    padding: const EdgeInsets.all(20),
+                    accentTopColor: colorScheme.primary,
+                    child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Password Saat Ini
@@ -596,7 +601,9 @@ class _KeamananScreenState extends State<KeamananScreen> {
                 ),
               ),
               const SizedBox(height: 36),
-            ],
+                ],
+              ),
+            ),
           );
         },
       ),

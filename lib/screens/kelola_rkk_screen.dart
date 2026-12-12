@@ -9,7 +9,9 @@ import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/clean_text_form_field.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class KelolaRkkScreen extends StatefulWidget {
   final ContractModel contract;
@@ -1944,11 +1946,13 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
     final bool isMelebihi = _nilaiKontrakKegiatan > 0 ? (!isSesuai && diff > 0) : (!isSesuai && totalBobotVal > 100.0);
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: widget.isEmbedded
+      backgroundColor:
+          hideAppBar ? Colors.transparent : colorScheme.surfaceContainerLowest,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: colorScheme.surface,
@@ -2086,7 +2090,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
           final keg = widget.contract.kegiatans[widget.kegiatanIndex];
           final adds = (keg['addendums'] as List?) ?? [];
 
-          return CustomScrollView(
+          return SakaCenteredContent(
+            maxWidth: 1280,
+            child: CustomScrollView(
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -2094,6 +2100,22 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+              if (inWebShell)
+                SakaWebPageHeader(
+                  title: 'Rincian Kuantitas Kontrak',
+                  subtitle: _namaKegiatan,
+                  padding: const EdgeInsets.only(bottom: 14),
+                  actions: [
+                    if (!isReadOnly)
+                      WebActionButton(
+                        label: 'Simpan',
+                        icon: Icons.save_outlined,
+                        variant: WebButtonVariant.primary,
+                        size: WebButtonSize.toolbar,
+                        onPressed: _saveRkk,
+                      ),
+                  ],
+                ),
               // ─── BANNER INFORMASI JIKA SUDAH ADA ADDENDUM CCO ───
               if (adds.isNotEmpty) ...[
                 Container(
@@ -2143,22 +2165,11 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
               ],
 
               // ─── 1. EXECUTIVE PROGRESS CARD (TOTAL HARGA & BOBOT SESUAI KEGIATAN) ───
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colorScheme.outline),
-                  boxShadow: isDark
-                      ? const []
-                      : [
-                          BoxShadow(
-                            color: colorScheme.onSurface.withValues(alpha: 0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                ),
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(20),
+                accentTopColor: isSesuai
+                    ? semantic.success
+                    : (isKurang ? semantic.warning : semantic.danger),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2497,15 +2508,10 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
 
               // ─── 2. EMPTY STATE ───
               if (_rkkDivisiList.isEmpty)
-                Container(
+                SakaSurfaceCard(
                   padding: const EdgeInsets.symmetric(
                     vertical: 36,
                     horizontal: 24,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     children: [
@@ -2634,23 +2640,9 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                       final subtotalHarga = _getDivisiSubtotalHarga(div);
                       final subtotalBobot = _getDivisiSubtotalBobot(div);
 
-                return Container(
+                return SakaSurfaceCard(
                   margin: const EdgeInsets.only(bottom: 18),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colorScheme.outline),
-                    boxShadow: isDark
-                        ? const []
-                        : [
-                            BoxShadow(
-                              color: colorScheme.onSurface.withValues(alpha: 0.03),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                  padding: EdgeInsets.zero,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -3009,6 +3001,7 @@ class _KelolaRkkScreenState extends State<KelolaRkkScreen> {
                 ),
               ),
             ],
+            ),
           );
         },
       ),

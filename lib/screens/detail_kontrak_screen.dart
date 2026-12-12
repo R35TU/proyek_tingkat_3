@@ -20,6 +20,7 @@ import 'package:tata_saka_app/screens/detail_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/tambah_kontrak_screen.dart';
 import 'package:tata_saka_app/screens/form_kegiatan_screen.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/router/app_router.dart';
@@ -1478,22 +1479,27 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       }
     }
 
+    final inWebShell = WebShellScope.isInside(context);
     if (!_isContractAvailable) {
       if (contractProvider.isLoading) {
         return Scaffold(
-          backgroundColor: colorScheme.surfaceContainerLowest,
+          backgroundColor:
+              inWebShell ? Colors.transparent : colorScheme.surfaceContainerLowest,
           body: const Center(child: CircularProgressIndicator()),
         );
       }
       return Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => goBackOrParent(context, '/kontrak'),
-          ),
-          title: const Text('Detail Kontrak'),
-        ),
+        backgroundColor:
+            inWebShell ? Colors.transparent : colorScheme.surfaceContainerLowest,
+        appBar: inWebShell
+            ? null
+            : AppBar(
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => goBackOrParent(context, '/kontrak'),
+                ),
+                title: const Text('Detail Kontrak'),
+              ),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1600,7 +1606,45 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
     final mainBody = Column(
       children: [
-        if (isDesktop || widget.isEmbedded) ...[
+        if (inWebShell)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+            child: SakaCenteredContent(
+              maxWidth: 1240,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SakaWebPageHeader(
+                    title: contract.namaKontrak,
+                    subtitle: contract.nomorSpk.isNotEmpty
+                        ? 'No. SPK: ${contract.nomorSpk}'
+                        : null,
+                    padding: const EdgeInsets.only(bottom: 10),
+                    actions: headerActions,
+                  ),
+                  SakaSurfaceCard(
+                    padding: EdgeInsets.zero,
+                    borderRadius: 12,
+                    child: TabBar(
+                      controller: _tabController,
+                      labelColor: colorScheme.primary,
+                      unselectedLabelColor: semantic.textSecondary,
+                      indicatorColor: colorScheme.primary,
+                      dividerColor: Colors.transparent,
+                      indicatorWeight: 3,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+                      tabs: const [
+                        Tab(text: 'Umum'),
+                        Tab(text: 'Administrasi'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (isDesktop || widget.isEmbedded) ...[
           tabBarWidget,
           Divider(height: 1, thickness: 1, color: colorScheme.outline),
         ],
@@ -1624,6 +1668,14 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
             child: const Icon(Icons.add),
           )
         : null;
+
+    if (inWebShell) {
+      return Scaffold(
+        backgroundColor: Colors.transparent,
+        floatingActionButton: fab,
+        body: mainBody,
+      );
+    }
 
     if (widget.isEmbedded) {
       return mainBody;
@@ -1724,201 +1776,205 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Progres Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: semantic.successContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.circle, size: 8, color: semantic.success),
-                const SizedBox(width: 6),
-                Text(
-                  contract.status == 'Selesai' ? 'Selesai' : 'Progres',
-                  style: TextStyle(
-                    color: semantic.success,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Hero Header Kontrak
+            SakaSurfaceCard(
+              padding: const EdgeInsets.all(22),
+              accentTopColor: contract.status == 'Selesai'
+                  ? semantic.success
+                  : colorScheme.primary,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SakaStatusBadge(
+                        label: contract.status == 'Selesai' ? 'Selesai' : 'Progres',
+                        foregroundColor: semantic.success,
+                        backgroundColor: semantic.successContainer,
+                        showDot: true,
+                      ),
+                      if (contract.jenisKegiatan.isNotEmpty)
+                        SakaStatusBadge(
+                          label: contract.jenisKegiatan,
+                          foregroundColor: colorScheme.primary,
+                          backgroundColor: colorScheme.primaryContainer,
+                          icon: Icons.engineering_outlined,
+                        ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Title
-          Text(
-            contract.namaKontrak,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // SPK Info
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.description_outlined, size: 16, color: semantic.textSecondary),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  'SPK: ${contract.nomorSpk.isNotEmpty ? contract.nomorSpk : '-'}',
-                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(Icons.calendar_today_outlined, size: 16, color: semantic.textSecondary),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  'Mulai SPK: ${contract.tglMulaiSpk.isNotEmpty ? contract.tglMulaiSpk : '-'}',
-                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          
-          // SPMK Info
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.assignment_outlined, size: 16, color: semantic.textSecondary),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  'SPMK: ${contract.nomorSpmk.isNotEmpty ? contract.nomorSpmk : '-'}',
-                  style: TextStyle(color: semantic.textSecondary, fontSize: 14),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Tanggal SPMK
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Mulai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Text(
-                      contract.tglMulaiSpmk.isNotEmpty ? contract.tglMulaiSpmk : '-',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 14),
+                  const SizedBox(height: 14),
+                  Text(
+                    contract.namaKontrak,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      height: 1.3,
+                      letterSpacing: -0.3,
+                      color: colorScheme.onSurface,
                     ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Selesai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Text(
-                      contract.tglSelesaiSpmk.isNotEmpty ? contract.tglSelesaiSpmk : '-',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontSize: 14),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-
-          // Spesifikasi Kontrak
-          Text(
-            'Spesifikasi Kontrak',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
-            child: Column(
-              children: [
-                _buildSpecItem('Tipe Kontrak', contract.jenisKegiatan),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem('Instansi Jasa', contract.instansiDinas.isNotEmpty ? contract.instansiDinas.join(', ') : '-'),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem(
-                  'Nilai Kontrak',
-                  contract.nilaiKontrak.isNotEmpty
-                      ? (contract.nilaiKontrak.startsWith('Rp')
-                          ? contract.nilaiKontrak
-                          : 'Rp ${contract.nilaiKontrak}')
-                      : '-',
-                ),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem('Masa Pelaksanaan', '${contract.hariKalender} Hari Kalender'),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem('Sumber Dana', contract.sumberDana),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem('Konsultan Pengawas', 'CV. Tata Saka Konsultan'),
-                Divider(height: 1, color: colorScheme.outline),
-                _buildSpecItem('Deskripsi', contract.deskripsi),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
-
-          // Struktur Personel Konsultan (Tepat di bawah Spesifikasi Kontrak)
-          Text(
-            'Struktur Personel Konsultan',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
-            child: Column(
-              children: [
-                _buildSpecItem(
-                  'Site Engineer',
-                  contract.siteEngineer.isNotEmpty ? contract.siteEngineer : '-',
-                ),
-                Divider(height: 1, color: colorScheme.outline),
-                if (contract.inspektors.isNotEmpty) ...[
-                  for (int i = 0; i < contract.inspektors.length; i++) ...[
-                    _buildSpecItem(
-                      contract.inspektors.length > 1 ? 'Inspektor ${i + 1}' : 'Inspektor',
-                      contract.inspektors[i],
-                    ),
-                    Divider(height: 1, color: colorScheme.outline),
-                  ],
-                ] else ...[
-                  _buildSpecItem('Inspektor', '-'),
-                  Divider(height: 1, color: colorScheme.outline),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 20,
+                    runSpacing: 10,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.description_outlined, size: 16, color: semantic.textSecondary),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'SPK: ${contract.nomorSpk.isNotEmpty ? contract.nomorSpk : '-'}',
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 13.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.calendar_today_outlined, size: 16, color: semantic.textSecondary),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Mulai SPK: ${contract.tglMulaiSpk.isNotEmpty ? contract.tglMulaiSpk : '-'}',
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 13.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.assignment_outlined, size: 16, color: semantic.textSecondary),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'SPMK: ${contract.nomorSpmk.isNotEmpty ? contract.nomorSpmk : '-'}',
+                              style: TextStyle(color: semantic.textSecondary, fontSize: 13.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.7)),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Mulai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
+                            const SizedBox(height: 4),
+                            Text(
+                              contract.tglMulaiSpmk.isNotEmpty ? contract.tglMulaiSpmk : '-',
+                              style: TextStyle(fontWeight: FontWeight.w700, color: colorScheme.onSurface, fontSize: 14),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Selesai SPMK', style: TextStyle(color: semantic.textSecondary, fontSize: 12)),
+                            const SizedBox(height: 4),
+                            Text(
+                              contract.tglSelesaiSpmk.isNotEmpty ? contract.tglSelesaiSpmk : '-',
+                              style: TextStyle(fontWeight: FontWeight.w700, color: colorScheme.onSurface, fontSize: 14),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
-                _buildSpecItem(
-                  'Administrasi',
-                  contract.administrasi.isNotEmpty ? contract.administrasi : '-',
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 32),
+            const SizedBox(height: 28),
+
+            // Spesifikasi Kontrak
+            const SakaSectionHeader(
+              title: 'Spesifikasi Kontrak',
+              icon: Icons.fact_check_outlined,
+            ),
+            const SizedBox(height: 14),
+            SakaSurfaceCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _buildSpecItem('Tipe Kontrak', contract.jenisKegiatan),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem('Instansi Jasa', contract.instansiDinas.isNotEmpty ? contract.instansiDinas.join(', ') : '-'),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem(
+                    'Nilai Kontrak',
+                    contract.nilaiKontrak.isNotEmpty
+                        ? (contract.nilaiKontrak.startsWith('Rp')
+                            ? contract.nilaiKontrak
+                            : 'Rp ${contract.nilaiKontrak}')
+                        : '-',
+                  ),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem('Masa Pelaksanaan', '${contract.hariKalender} Hari Kalender'),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem('Sumber Dana', contract.sumberDana),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem('Konsultan Pengawas', 'CV. Tata Saka Konsultan'),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  _buildSpecItem('Deskripsi', contract.deskripsi),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Struktur Personel Konsultan (Tepat di bawah Spesifikasi Kontrak)
+            const SakaSectionHeader(
+              title: 'Struktur Personel Konsultan',
+              icon: Icons.groups_outlined,
+            ),
+            const SizedBox(height: 14),
+            SakaSurfaceCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _buildSpecItem(
+                    'Site Engineer',
+                    contract.siteEngineer.isNotEmpty ? contract.siteEngineer : '-',
+                  ),
+                  Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  if (contract.inspektors.isNotEmpty) ...[
+                    for (int i = 0; i < contract.inspektors.length; i++) ...[
+                      _buildSpecItem(
+                        contract.inspektors.length > 1 ? 'Inspektor ${i + 1}' : 'Inspektor',
+                        contract.inspektors[i],
+                      ),
+                      Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                    ],
+                  ] else ...[
+                    _buildSpecItem('Inspektor', '-'),
+                    Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.6)),
+                  ],
+                  _buildSpecItem(
+                    'Administrasi',
+                    contract.administrasi.isNotEmpty ? contract.administrasi : '-',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
 
           // Kegiatan
           Row(
@@ -2001,14 +2057,9 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           ),
           const SizedBox(height: 16),
           if (kegiatanEntries.isEmpty)
-            Container(
+            SakaSurfaceCard(
               padding: const EdgeInsets.all(24),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: semantic.surfaceVariant,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colorScheme.outline),
-              ),
+              backgroundColor: semantic.surfaceVariant,
               child: Text(
                 isKonsultan
                     ? 'Belum ada kegiatan yang didaftarkan pada kontrak ini.\nTekan "+ Tambah" untuk menambahkan kegiatan.'
@@ -2016,7 +2067,7 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
                         ? 'Belum ada kegiatan yang ditugaskan kepada akun Anda pada kontrak ini.'
                         : 'Belum ada kegiatan yang didaftarkan pada kontrak ini.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: semantic.textSecondary, height: 1.4),
+                style: TextStyle(color: semantic.textSecondary, height: 1.45),
               ),
             )
           else
@@ -2025,13 +2076,13 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
           const SizedBox(height: 40),
         ],
       ),
+    ),
     );
   }
 
   Widget _buildKegiatanItem(_KegiatanData kegiatan, int index, {bool isKonsultan = true}) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
     final liveContract = _resolveLiveContract(listen: false) ?? contract;
     final Map<String, dynamic> liveKegMap =
         (index >= 0 && index < liveContract.kegiatans.length)
@@ -2042,182 +2093,141 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
       contract: liveContract,
     );
 
-    return Container(
+    return SakaSurfaceCard(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () async {
-            final live = _resolveLiveContract(listen: false) ?? contract;
-            final router = GoRouter.maybeOf(context);
-            if (router != null) {
-              router.go(
-                '/kontrak/${live.id}/kegiatan/$index',
-                extra: live,
-              );
-              return;
-            }
-            await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailKegiatanScreen(
-                  contract: live,
-                  kegiatanIndex: index,
-                ),
-              ),
-            );
-            // Refresh on return in case they edited anything inside
-            if (mounted) {
-              setState(() {
-                _reloadFromContract(_resolveLiveContract(listen: false) ?? contract);
-              });
-            }
-          },
-          onLongPress: isKonsultan ? () => _showKegiatanOptions(index) : null,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
+      padding: const EdgeInsets.all(16),
+      enableHover: true,
+      accentTopColor: kegProgress > 0 ? semantic.success : colorScheme.primary,
+      onLongPress: isKonsultan ? () => _showKegiatanOptions(index) : null,
+      onTap: () async {
+        final live = _resolveLiveContract(listen: false) ?? contract;
+        final router = GoRouter.maybeOf(context);
+        if (router != null) {
+          router.go(
+            '/kontrak/${live.id}/kegiatan/$index',
+            extra: live,
+          );
+          return;
+        }
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DetailKegiatanScreen(
+              contract: live,
+              kegiatanIndex: index,
+            ),
+          ),
+        );
+        // Refresh on return in case they edited anything inside
+        if (mounted) {
+          setState(() {
+            _reloadFromContract(_resolveLiveContract(listen: false) ?? contract);
+          });
+        }
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.work_outline, color: colorScheme.primary, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.work_outline, color: colorScheme.primary, size: 22),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        kegiatan.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.location_on_outlined, size: 14, color: semantic.textSecondary),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              kegiatan.lokasi,
-                              style: TextStyle(color: semantic.textSecondary, fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.person_outline, size: 14, color: semantic.textSecondary),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              'Kontraktor: ${kegiatan.kontraktor}',
-                              style: TextStyle(color: semantic.textSecondary, fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (kegiatan.nilaiKontrak.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: semantic.successContainer,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.monetization_on_outlined, size: 12, color: semantic.success),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  kegiatan.nilaiKontrak,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: semantic.success,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: (kegProgress / 100.0).clamp(0.0, 1.0),
-                                minHeight: 6,
-                                backgroundColor: semantic.surfaceVariant,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  kegProgress > 0
-                                      ? semantic.success
-                                      : colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${kegProgress.toStringAsFixed(2)}%',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                Text(
+                  kegiatan.name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onSurface,
+                    fontSize: 15.5,
+                    height: 1.35,
                   ),
                 ),
-                if (isKonsultan)
-                  IconButton(
-                    icon: Icon(Icons.more_vert, color: semantic.textSecondary, size: 20),
-                    splashRadius: 20,
-                    onPressed: () => _showKegiatanOptions(index),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.location_on_outlined, size: 14, color: semantic.textSecondary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        kegiatan.lokasi,
+                        style: TextStyle(color: semantic.textSecondary, fontSize: 12.5),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.person_outline, size: 14, color: semantic.textSecondary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Kontraktor: ${kegiatan.kontraktor}',
+                        style: TextStyle(color: semantic.textSecondary, fontSize: 12.5),
+                      ),
+                    ),
+                  ],
+                ),
+                if (kegiatan.nilaiKontrak.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  SakaStatusBadge(
+                    label: kegiatan.nilaiKontrak,
+                    foregroundColor: semantic.success,
+                    backgroundColor: semantic.successContainer,
+                    icon: Icons.monetization_on_outlined,
+                    fontSize: 11,
                   ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: (kegProgress / 100.0).clamp(0.0, 1.0),
+                          minHeight: 7,
+                          backgroundColor: semantic.surfaceVariant,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            kegProgress > 0
+                                ? semantic.success
+                                : colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${kegProgress.toStringAsFixed(2)}%',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-        ),
+          if (isKonsultan)
+            IconButton(
+              icon: Icon(Icons.more_vert, color: semantic.textSecondary, size: 20),
+              splashRadius: 20,
+              onPressed: () => _showKegiatanOptions(index),
+            ),
+        ],
       ),
     );
   }
@@ -2262,77 +2272,73 @@ class _DetailKontrakScreenState extends State<DetailKontrakScreen> with SingleTi
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
 
-    return ListView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
-      children: [
-        Text(
-          'Folder Administrasi',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SakaSectionHeader(
+              title: 'Folder Administrasi',
+              icon: Icons.folder_copy_outlined,
+            ),
+            const SizedBox(height: 16),
+            if (_folders.isEmpty)
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(28.0),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(Icons.folder_open_outlined, size: 36, color: semantic.textSecondary),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Belum Ada Folder Dokumen Kontrak',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: colorScheme.onSurface),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Folder administrasi bersih tanpa default. Tambah folder baru untuk mengelola berkas.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
+                    ),
+                    if (isKonsultan) ...[
+                      const SizedBox(height: 18),
+                      ElevatedButton.icon(
+                        onPressed: _addFolder,
+                        icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                        label: const Text('Buat Folder Baru'),
+                        style: ResponsiveBreakpoints.isDesktop(context)
+                            ? WebButtonStyles.primary(
+                                context,
+                                size: WebButtonSize.card,
+                              )
+                            : ElevatedButton.styleFrom(
+                                backgroundColor: colorScheme.primary,
+                                foregroundColor: colorScheme.onPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ..._folders.asMap().entries.map((entry) {
+              int index = entry.key;
+              _FolderData folder = entry.value;
+              return _buildFolderItem(folder, index, isKonsultan: isKonsultan);
+            }),
+          ],
         ),
-        const SizedBox(height: 16),
-        if (_folders.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(28.0),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: semantic.surfaceVariant,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.folder_open_outlined, size: 36, color: semantic.textSecondary),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Belum Ada Folder Dokumen Kontrak',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: colorScheme.onSurface),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Folder administrasi bersih tanpa default. Tambah folder baru untuk mengelola berkas.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
-                ),
-                if (isKonsultan) ...[
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: _addFolder,
-                    icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                    label: const Text('Buat Folder Baru'),
-                    style: ResponsiveBreakpoints.isDesktop(context)
-                        ? WebButtonStyles.primary(
-                            context,
-                            size: WebButtonSize.card,
-                          )
-                        : ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ..._folders.asMap().entries.map((entry) {
-          int index = entry.key;
-          _FolderData folder = entry.value;
-          return _buildFolderItem(folder, index, isKonsultan: isKonsultan);
-        }),
-      ],
+      ),
     );
   }
 

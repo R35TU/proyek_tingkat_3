@@ -11,6 +11,7 @@ import 'package:tata_saka_app/screens/setting_screen.dart';
 import 'package:tata_saka_app/screens/timeline_screen.dart';
 import 'package:tata_saka_app/services/auth_service.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
+import 'package:tata_saka_app/widgets/floating_glass_bottom_nav.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 
 class MainLayout extends StatefulWidget {
@@ -215,6 +216,10 @@ class _MainLayoutState extends State<MainLayout> {
     }
 
     final bool isWeb = ResponsiveBreakpoints.isDesktop(context);
+    final bool isFloatingAndroid = !isWeb && useAndroidFloatingGlassNav(context);
+    final double floatingClearance = isFloatingAndroid
+        ? MediaQuery.viewPaddingOf(context).bottom + 94.0
+        : 0.0;
 
     return PopScope(
       canPop: false,
@@ -223,33 +228,51 @@ class _MainLayoutState extends State<MainLayout> {
         await _handleDashboardBack();
       },
       child: Scaffold(
-        body: screens[_currentIndex],
+        extendBody: isFloatingAndroid,
+        body: SakaFloatingNavScope(
+          isActive: isFloatingAndroid,
+          bottomClearance: floatingClearance,
+          child: isFloatingAndroid
+              ? MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: screens[_currentIndex],
+                )
+              : screens[_currentIndex],
+        ),
         bottomNavigationBar: isWeb
             ? null
-            : Container(
-                decoration: BoxDecoration(
-                  color: navBg,
-                  border: Border(top: BorderSide(color: navBorder, width: 1)),
-                ),
-                child: BottomNavigationBar(
-                  elevation: 0,
-                  currentIndex: _currentIndex,
-                  onTap: _onTabTapped,
-                  type: BottomNavigationBarType.fixed,
-                  backgroundColor: navBg,
-                  selectedItemColor: selectedColor,
-                  unselectedItemColor: unselectedColor,
-                  selectedLabelStyle: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                  ),
-                  items: navItems,
-                ),
-              ),
+            : (isFloatingAndroid
+                ? SakaFloatingGlassBottomNav(
+                    key: const ValueKey('saka_mobile_bottom_nav'),
+                    currentIndex: _currentIndex,
+                    items: navItems,
+                    onTap: _onTabTapped,
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      color: navBg,
+                      border: Border(top: BorderSide(color: navBorder, width: 1)),
+                    ),
+                    child: BottomNavigationBar(
+                      elevation: 0,
+                      currentIndex: _currentIndex,
+                      onTap: _onTabTapped,
+                      type: BottomNavigationBarType.fixed,
+                      backgroundColor: navBg,
+                      selectedItemColor: selectedColor,
+                      unselectedItemColor: unselectedColor,
+                      selectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                      ),
+                      items: navItems,
+                    ),
+                  )),
       ),
     );
   }
