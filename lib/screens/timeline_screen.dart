@@ -8,8 +8,11 @@ import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/utils/contract_access.dart';
+import 'package:tata_saka_app/widgets/floating_glass_bottom_nav.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class TimelineScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -135,9 +138,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
       }
     }
 
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
+    final isDesktopWebShell =
+        inWebShell && ResponsiveBreakpoints.isDesktop(context);
+
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: widget.isEmbedded
+      backgroundColor: hideAppBar ? Colors.transparent : bgColor,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: cardColor,
@@ -202,166 +210,382 @@ class _TimelineScreenState extends State<TimelineScreen> {
       ),
       body: Column(
         children: [
-          // ─── 1. SEARCH & FAST FILTERS ───
-          Container(
-            color: cardColor,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              children: [
-                // Search Input Field
-                TextField(
-                  controller: _searchController,
-                  style: TextStyle(color: textDark, fontSize: 13),
-                  onChanged: (val) {
-                    setState(() {
-                      _searchQuery = val;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: userProf.tr('timeline_search_hint'),
-                    hintStyle: TextStyle(color: textLight, fontSize: 13),
-                    prefixIcon: Icon(Icons.search, color: textLight, size: 18),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(Icons.clear, color: textLight, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {
-                                _searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                    filled: true,
-                    fillColor: semantic.surfaceVariant,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: borderColor),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-                    ),
-                  ),
-                ),
-
-                // Selector Dropdown Kegiatan (jika tersedia > 1)
-                if (availableKegiatans.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: semantic.surfaceVariant,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedKegiatanName ?? 'Semua Kegiatan',
-                        isExpanded: true,
-                        dropdownColor: cardColor,
-                        icon: Icon(Icons.arrow_drop_down, color: textLight, size: 20),
-                        style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
-                        items: [
-                          DropdownMenuItem<String>(
-                            value: 'Semua Kegiatan',
-                            child: Text(
-                              userProf.tr('timeline_filter_activity'),
-                              overflow: TextOverflow.ellipsis,
+          if (isDesktopWebShell)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: SakaCenteredContent(
+                maxWidth: 1120,
+                child: SakaSurfaceCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SizedBox(
+                              height: 40,
+                              child: TextField(
+                                controller: _searchController,
+                                style: TextStyle(color: textDark, fontSize: 13),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _searchQuery = val;
+                                  });
+                                },
+                                decoration: InputDecoration(
+                                  hintText: userProf.tr('timeline_search_hint'),
+                                  hintStyle:
+                                      TextStyle(color: textLight, fontSize: 13),
+                                  prefixIcon: Icon(Icons.search,
+                                      color: textLight, size: 18),
+                                  suffixIcon: _searchQuery.isNotEmpty
+                                      ? IconButton(
+                                          icon: Icon(Icons.clear,
+                                              color: textLight, size: 18),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() {
+                                              _searchQuery = '';
+                                            });
+                                          },
+                                        )
+                                      : null,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 12),
+                                  filled: true,
+                                  fillColor: semantic.surfaceVariant,
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(color: borderColor),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                        color: colorScheme.primary, width: 1.5),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          ...availableKegiatans.map(
-                            (keg) => DropdownMenuItem<String>(
-                              value: keg,
-                              child: Text(keg, overflow: TextOverflow.ellipsis),
+                          if (availableKegiatans.isNotEmpty) ...[
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 260,
+                              height: 40,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                color: semantic.surfaceVariant,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value:
+                                      _selectedKegiatanName ?? 'Semua Kegiatan',
+                                  isExpanded: true,
+                                  dropdownColor: cardColor,
+                                  icon: Icon(Icons.arrow_drop_down,
+                                      color: textLight, size: 20),
+                                  style: TextStyle(
+                                      color: textDark,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600),
+                                  items: [
+                                    DropdownMenuItem<String>(
+                                      value: 'Semua Kegiatan',
+                                      child: Text(
+                                        userProf.tr('timeline_filter_activity'),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    ...availableKegiatans.map(
+                                      (keg) => DropdownMenuItem<String>(
+                                        value: keg,
+                                        child: Text(keg,
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == 'Semua Kegiatan' ||
+                                          val == null) {
+                                        _selectedKegiatanName = null;
+                                      } else {
+                                        _selectedKegiatanName = val;
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(width: 12),
+                          Container(
+                            height: 40,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: semantic.surfaceVariant,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: borderColor),
+                            ),
+                            alignment: Alignment.center,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.history, size: 15, color: textDark),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${filteredEvents.length} Aktivitas',
+                                  style: TextStyle(
+                                    color: textDark,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                        onChanged: (val) {
-                          setState(() {
-                            if (val == 'Semua Kegiatan' || val == null) {
-                              _selectedKegiatanName = null;
-                            } else {
-                              _selectedKegiatanName = val;
-                            }
-                          });
-                        },
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _categoryTabs.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(width: 8),
+                          itemBuilder: (context, idx) {
+                            final tab = _categoryTabs[idx];
+                            final isSelected = _selectedCategory == tab['key'];
+                            final label = userProf.tr(tab['labelKey']);
+                            final icon = tab['icon'] as IconData;
+
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _selectedCategory = tab['key'];
+                                });
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? colorScheme.primary
+                                      : semantic.surfaceVariant,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? colorScheme.primary
+                                        : colorScheme.outline,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      icon,
+                                      size: 14,
+                                      color: isSelected
+                                          ? colorScheme.onPrimary
+                                          : semantic.textSecondary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      label,
+                                      style: TextStyle(
+                                        color: isSelected
+                                            ? colorScheme.onPrimary
+                                            : colorScheme.onSurface,
+                                        fontSize: 12,
+                                        fontWeight: isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else ...[
+            // ─── 1. SEARCH & FAST FILTERS ───
+            Container(
+              color: cardColor,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: SakaCenteredContent(
+                maxWidth: 1120,
+                child: Column(
+                children: [
+                  // Search Input Field
+                  TextField(
+                    controller: _searchController,
+                    style: TextStyle(color: textDark, fontSize: 13),
+                    onChanged: (val) {
+                      setState(() {
+                        _searchQuery = val;
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: userProf.tr('timeline_search_hint'),
+                      hintStyle: TextStyle(color: textLight, fontSize: 13),
+                      prefixIcon: Icon(Icons.search, color: textLight, size: 18),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(Icons.clear, color: textLight, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _searchQuery = '';
+                                });
+                              },
+                            )
+                          : null,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      filled: true,
+                      fillColor: semantic.surfaceVariant,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
                       ),
                     ),
                   ),
+
+                  // Selector Dropdown Kegiatan (jika tersedia > 1)
+                  if (availableKegiatans.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedKegiatanName ?? 'Semua Kegiatan',
+                          isExpanded: true,
+                          dropdownColor: cardColor,
+                          icon: Icon(Icons.arrow_drop_down, color: textLight, size: 20),
+                          style: TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.w600),
+                          items: [
+                            DropdownMenuItem<String>(
+                              value: 'Semua Kegiatan',
+                              child: Text(
+                                userProf.tr('timeline_filter_activity'),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ...availableKegiatans.map(
+                              (keg) => DropdownMenuItem<String>(
+                                value: keg,
+                                child: Text(keg, overflow: TextOverflow.ellipsis),
+                              ),
+                            ),
+                          ],
+                          onChanged: (val) {
+                            setState(() {
+                              if (val == 'Semua Kegiatan' || val == null) {
+                                _selectedKegiatanName = null;
+                              } else {
+                                _selectedKegiatanName = val;
+                              }
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+            ),
 
-          // ─── 2. HORIZONTAL CATEGORY FILTER CHIPS ───
-          Container(
-            color: cardColor,
-            height: 48,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _categoryTabs.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final tab = _categoryTabs[idx];
-                final isSelected = _selectedCategory == tab['key'];
-                final label = userProf.tr(tab['labelKey']);
-                final icon = tab['icon'] as IconData;
+            // ─── 2. HORIZONTAL CATEGORY FILTER CHIPS ───
+            Container(
+              color: cardColor,
+              height: 48,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _categoryTabs.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, idx) {
+                  final tab = _categoryTabs[idx];
+                  final isSelected = _selectedCategory == tab['key'];
+                  final label = userProf.tr(tab['labelKey']);
+                  final icon = tab['icon'] as IconData;
 
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedCategory = tab['key'];
-                    });
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? colorScheme.primary
-                          : semantic.surfaceVariant,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedCategory = tab['key'];
+                      });
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
                         color: isSelected
                             ? colorScheme.primary
-                            : colorScheme.outline,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icon,
-                          size: 14,
+                            : semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
                           color: isSelected
-                              ? colorScheme.onPrimary
-                              : semantic.textSecondary,
+                              ? colorScheme.primary
+                              : colorScheme.outline,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          label,
-                          style: TextStyle(
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 14,
                             color: isSelected
                                 ? colorScheme.onPrimary
-                                : colorScheme.onSurface,
-                            fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                : semantic.textSecondary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 6),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? colorScheme.onPrimary
+                                  : colorScheme.onSurface,
+                              fontSize: 12,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-          Divider(height: 1, color: borderColor),
+            Divider(height: 1, color: borderColor),
+          ],
 
           // ─── 3. TIMELINE EVENT LIST ───
           Expanded(
@@ -509,12 +733,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final bool showLoadMore = timelineProv.hasMoreEvents;
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + SakaFloatingNavScope.bottomInsetOf(context),
+      ),
       itemCount: groupKeys.length + (showLoadMore ? 1 : 0),
       itemBuilder: (context, gIdx) {
         if (gIdx >= groupKeys.length) {
           final loading = timelineProv.isLoadingMoreEvents;
-          return Padding(
+          return SakaCenteredContent(
+            maxWidth: 1120,
+            child: Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 24),
             child: Center(
               child: OutlinedButton.icon(
@@ -535,12 +766,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 label: Text(loading ? 'Memuat...' : 'Muat lebih banyak'),
               ),
             ),
+            ),
           );
         }
         final groupTitle = groupKeys[gIdx];
         final groupEvents = grouped[groupTitle]!;
 
-        return Column(
+        return SakaCenteredContent(
+          maxWidth: 1120,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Sticky-style Period Header Badge
@@ -592,6 +826,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
               );
             }),
           ],
+        ),
         );
       },
     );
@@ -623,7 +858,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final cardBg = colorScheme.surface;
     final borderColor = colorScheme.outline;
     final textDark = colorScheme.onSurface;
     final textLight = semantic.textSecondary;
@@ -682,25 +916,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
           // ─── Right Content Card ───
           Expanded(
-            child: Container(
+            child: SakaSurfaceCard(
               margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: borderColor),
-                boxShadow: isDark
-                    ? const []
-                    : [
-                        BoxShadow(
-                          color: colorScheme.onSurface.withValues(alpha: 0.03),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(14.0),
-                child: Column(
+              padding: const EdgeInsets.all(16),
+              enableHover: true,
+              accentTopColor: actionColors.fg,
+              child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Card Header: Action Badge & Time (Responsive Wrap to prevent overflow)
@@ -877,7 +1098,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       ],
                     ),
                   ],
-                ),
               ),
             ),
           ),

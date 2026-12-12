@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/floating_glass_bottom_nav.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -67,7 +68,11 @@ class AppShellLayout extends StatelessWidget {
           ? 'Dashboard Kontraktor'
           : userProf.tr('nav_dashboard');
     }
-    if (clean == '/kontrak') return userProf.tr('nav_kontrak');
+    if (clean == '/kontrak') {
+      return userProf.language == 'EN'
+          ? userProf.tr('nav_kontrak')
+          : 'Daftar Kontrak';
+    }
     if (clean == '/kontrak/tambah') return 'Tambah Kontrak Baru';
     if (clean.contains('/edit')) return 'Edit Kontrak';
     if (clean.contains('/rkk')) return 'RAB / BoQ (Rencana Kerja)';
@@ -262,54 +267,91 @@ class AppShellLayout extends StatelessWidget {
       recordShellRouteHistory(currentPath);
     }
     final currentIdx = _mobileTabIndex(currentPath, isKontraktor);
+    final isFloatingAndroid = useAndroidFloatingGlassNav(context);
+    final floatingActive = isTopLevelTab && isFloatingAndroid;
+    final double floatingClearance =
+        floatingActive ? MediaQuery.viewPaddingOf(context).bottom + 94.0 : 0.0;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          child,
-          if (isTopLevelTab)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: PopScope(
-                  canPop: false,
-                  onPopInvokedWithResult: (didPop, _) async {
-                    if (didPop) return;
-                    await _handleMobileBack(context, currentPath);
-                  },
-                  child: const SizedBox.shrink(),
-                ),
+    final Widget shellStack = Stack(
+      children: [
+        child,
+        if (isTopLevelTab)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (didPop, _) async {
+                  if (didPop) return;
+                  await _handleMobileBack(context, currentPath);
+                },
+                child: const SizedBox.shrink(),
               ),
             ),
-        ],
+          ),
+      ],
+    );
+
+    return Scaffold(
+      extendBody: floatingActive,
+      body: SakaFloatingNavScope(
+        isActive: floatingActive,
+        bottomClearance: floatingClearance,
+        child: floatingActive
+            ? MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: shellStack,
+              )
+            : shellStack,
       ),
       bottomNavigationBar: isTopLevelTab
-          ? Container(
-              decoration: BoxDecoration(
-                color: navBg,
-                border: Border(top: BorderSide(color: navBorder, width: 0.8)),
-              ),
-              child: BottomNavigationBar(
-                elevation: 0,
-                currentIndex: currentIdx,
-                onTap: (index) {
-                  if (index < 0 || index >= tabPaths.length) return;
-                  goTopLevelRoute(context, tabPaths[index]);
-                },
-                type: BottomNavigationBarType.fixed,
-                backgroundColor: navBg,
-                selectedItemColor: selectedColor,
-                unselectedItemColor: unselectedColor,
-                selectedLabelStyle: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-                unselectedLabelStyle: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                ),
-                items: navItems,
-              ),
-            )
+          ? (isFloatingAndroid
+              ? SakaFloatingGlassBottomNav(
+                  key: const ValueKey('saka_mobile_bottom_nav'),
+                  currentIndex: currentIdx,
+                  items: navItems,
+                  onTap: (index) {
+                    if (index < 0 || index >= tabPaths.length) return;
+                    goTopLevelRoute(context, tabPaths[index]);
+                  },
+                )
+              : Container(
+                  decoration: BoxDecoration(
+                    color: navBg,
+                    border: Border(top: BorderSide(color: navBorder, width: 1)),
+                    boxShadow: context.isDarkMode
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color:
+                                  semantic.elevatedShadow.withValues(alpha: 0.08),
+                              blurRadius: 12,
+                              offset: const Offset(0, -3),
+                            ),
+                          ],
+                  ),
+                  child: BottomNavigationBar(
+                    elevation: 0,
+                    currentIndex: currentIdx,
+                    onTap: (index) {
+                      if (index < 0 || index >= tabPaths.length) return;
+                      goTopLevelRoute(context, tabPaths[index]);
+                    },
+                    type: BottomNavigationBarType.fixed,
+                    backgroundColor: navBg,
+                    selectedItemColor: selectedColor,
+                    unselectedItemColor: unselectedColor,
+                    selectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12,
+                    ),
+                    items: navItems,
+                  ),
+                ))
           : null,
     );
   }

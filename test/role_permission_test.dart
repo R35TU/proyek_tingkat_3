@@ -294,7 +294,7 @@ void main() {
       await tester.pumpWidget(buildNavTestWidget(userProf));
       await tester.pumpAndSettle();
 
-      final navBar = find.byType(BottomNavigationBar);
+      final navBar = find.byKey(const ValueKey('saka_mobile_bottom_nav'));
       expect(navBar, findsOneWidget);
 
       // Should have 4 tabs: Dashboard, Kegiatan Saya, Timeline, Akun
@@ -312,7 +312,7 @@ void main() {
       await tester.pumpWidget(buildNavTestWidget(userProf));
       await tester.pumpAndSettle();
 
-      final navBar = find.byType(BottomNavigationBar);
+      final navBar = find.byKey(const ValueKey('saka_mobile_bottom_nav'));
       expect(navBar, findsOneWidget);
 
       // Should have 5 tabs: Dashboard, Kontrak, Laporan, Timeline, Akun
@@ -330,7 +330,7 @@ void main() {
       await tester.pumpWidget(buildNavTestWidget(userProf));
       await tester.pumpAndSettle();
 
-      final navBar = find.byType(BottomNavigationBar);
+      final navBar = find.byKey(const ValueKey('saka_mobile_bottom_nav'));
       expect(navBar, findsOneWidget);
 
       // Should have 5 tabs: Dashboard, Kontrak, Laporan, Timeline, Akun

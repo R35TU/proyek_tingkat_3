@@ -18,6 +18,7 @@ import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/widgets/horizontal_drag_scroll_area.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -3083,7 +3084,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
 
     final headerActions = [
-      if (liveContract.kegiatans.length > 1)
+      if (liveContract.kegiatans.length > 1) ...[
         PopupMenuButton<int>(
           tooltip: 'Ganti Kegiatan',
           color: colorScheme.surface,
@@ -3163,165 +3164,214 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             }).toList();
           },
         ),
-      const SizedBox(width: 8),
+        const SizedBox(width: 8),
+      ],
     ];
+
+    final showContractSub = liveContract.namaKontrak.trim().isNotEmpty &&
+        liveContract.namaKontrak.trim().toLowerCase() !=
+            namaKegiatan.trim().toLowerCase();
+
+    final statusAndMetaChips = Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            color: semantic.successContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.circle, size: 6.5, color: semantic.success),
+              const SizedBox(width: 4),
+              Text(
+                liveContract.status == 'Selesai' ? 'Selesai' : 'Progres',
+                style: TextStyle(
+                  color: semantic.success,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            color: semantic.accentContainer,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: semantic.accent.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.trending_up, size: 11.5, color: semantic.accent),
+              const SizedBox(width: 4),
+              Text(
+                'Progres: ${kegProgress.toStringAsFixed(2)}%',
+                style: TextStyle(
+                  color: semantic.accent,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (lokasi != '-')
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: semantic.surfaceVariant,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.location_on_outlined, size: 11.5, color: semantic.textSecondary),
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Text(
+                    lokasi,
+                    style: TextStyle(color: semantic.textSecondary, fontSize: 10.5),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (kontraktor != '-')
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: semantic.surfaceVariant,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.person_outline, size: 11.5, color: semantic.textSecondary),
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Text(
+                    kontraktor,
+                    style: TextStyle(color: semantic.textSecondary, fontSize: 10.5),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
 
     final mainBody = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Card (Kegiatan & Kontrak Info)
+          // Header Card (Kegiatan & Kontrak Info) — Compact Strip
           Container(
             decoration: BoxDecoration(
               color: colorScheme.surface,
-              border: Border(bottom: BorderSide(color: colorScheme.outline)),
+              border: Border(bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.7))),
             ),
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: semantic.surfaceVariant,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: colorScheme.outline),
-                  ),
-                  child: Icon(Icons.work_outline, color: colorScheme.primary, size: 28),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 20 : 14,
+              vertical: 10,
+            ),
+            child: SakaCenteredContent(
+              maxWidth: 1240,
+              child: LayoutBuilder(
+                builder: (context, headerConstraints) {
+                  final inlineChipsOnRight =
+                      isDesktop && headerConstraints.maxWidth >= 980;
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        namaKegiatan,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
+                      Container(
+                        width: isDesktop ? 36 : 40,
+                        height: isDesktop ? 36 : 40,
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceVariant,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: colorScheme.outline),
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        child: Icon(
+                          Icons.work_outline,
+                          color: colorScheme.primary,
+                          size: isDesktop ? 18 : 20,
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.description_outlined, size: 14, color: semantic.textSecondary),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              liveContract.namaKontrak,
-                              style: TextStyle(color: semantic.textSecondary, fontSize: 13),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: semantic.successContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.circle, size: 7, color: semantic.success),
-                                const SizedBox(width: 4),
-                                Text(
-                                  liveContract.status == 'Selesai' ? 'Selesai' : 'Progres',
-                                  style: TextStyle(
-                                    color: semantic.success,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Tooltip(
+                              message: namaKegiatan,
+                              child: Text(
+                                namaKegiatan,
+                                style: TextStyle(
+                                  fontSize: isDesktop ? 14.5 : 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
                                 ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: semantic.accentContainer,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: semantic.accent.withValues(alpha: 0.35)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.trending_up, size: 12, color: semantic.accent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Progres: ${kegProgress.toStringAsFixed(2)}%',
-                                  style: TextStyle(
-                                    color: semantic.accent,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (lokasi != '-')
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: semantic.surfaceVariant,
-                                borderRadius: BorderRadius.circular(12),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                            ),
+                            if (showContractSub) ...[
+                              const SizedBox(height: 2),
+                              Row(
                                 children: [
-                                  Icon(Icons.location_on_outlined, size: 12, color: semantic.textSecondary),
+                                  Icon(
+                                    Icons.description_outlined,
+                                    size: 12.5,
+                                    color: semantic.textSecondary,
+                                  ),
                                   const SizedBox(width: 4),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(maxWidth: 140),
+                                  Expanded(
                                     child: Text(
-                                      lokasi,
-                                      style: TextStyle(color: semantic.textSecondary, fontSize: 11),
+                                      liveContract.namaKontrak,
+                                      style: TextStyle(
+                                        color: semantic.textSecondary,
+                                        fontSize: 11.5,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          if (kontraktor != '-')
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: semantic.surfaceVariant,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.person_outline, size: 12, color: semantic.textSecondary),
-                                  const SizedBox(width: 4),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(maxWidth: 140),
-                                    child: Text(
-                                      kontraktor,
-                                      style: TextStyle(color: semantic.textSecondary, fontSize: 11),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
+                            ],
+                            if (!inlineChipsOnRight) ...[
+                              const SizedBox(height: 5),
+                              statusAndMetaChips,
+                            ],
+                          ],
+                        ),
                       ),
+                      if (inlineChipsOnRight) ...[
+                        const SizedBox(width: 14),
+                        Flexible(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: statusAndMetaChips,
+                          ),
+                        ),
+                      ],
                     ],
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
           ),
 
@@ -3329,10 +3379,15 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           Container(
               decoration: BoxDecoration(
                 color: colorScheme.surface,
-                border: Border(bottom: BorderSide(color: colorScheme.outline)),
+                border: Border(bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.7))),
               ),
-              padding: const EdgeInsets.only(top: 16, bottom: 16),
-              child: GestureDetector(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 20 : 8,
+                vertical: isDesktop ? 7 : 8,
+              ),
+              child: SakaCenteredContent(
+                maxWidth: 1240,
+                child: GestureDetector(
                 onHorizontalDragEnd: (details) {
                   if (details.primaryVelocity != null) {
                     if (details.primaryVelocity! < -200) {
@@ -3342,98 +3397,181 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     }
                   }
                 },
-                child: Column(
-                  children: [
-                    // Month Header with Nav Buttons
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: isDesktop
+                    ? Row(
                         children: [
                           IconButton(
-                            icon: Icon(Icons.chevron_left, color: colorScheme.onSurface, size: 28),
-                            splashRadius: 22,
+                            icon: Icon(Icons.chevron_left, color: colorScheme.onSurface, size: 20),
+                            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                            padding: EdgeInsets.zero,
+                            splashRadius: 18,
                             tooltip: 'Minggu Sebelumnya',
                             onPressed: _goToPreviousWeek,
                           ),
-                          Flexible(
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: () async {
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: _selectedDate,
-                                  firstDate: DateTime(2020),
-                                  lastDate: DateTime(2035),
-                                );
-                                if (picked != null) {
-                                  setState(() {
-                                    _selectedDate = DateTime(picked.year, picked.month, picked.day);
-                                    _currentWeekMonday = _getMondayOfWeek(_selectedDate);
-                                  });
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: colorScheme.onSurface,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(Icons.arrow_drop_down, color: colorScheme.primary),
-                                    ],
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: _selectedDate,
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime(2035),
+                              );
+                              if (picked != null) {
+                                setState(() {
+                                  _selectedDate = DateTime(picked.year, picked.month, picked.day);
+                                  _currentWeekMonday = _getMondayOfWeek(_selectedDate);
+                                });
+                              }
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.onSurface,
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 2),
+                                  Icon(Icons.arrow_drop_down, size: 18, color: colorScheme.primary),
+                                ],
                               ),
                             ),
                           ),
                           IconButton(
-                            icon: Icon(Icons.chevron_right, color: colorScheme.onSurface, size: 28),
-                            splashRadius: 22,
+                            icon: Icon(Icons.chevron_right, color: colorScheme.onSurface, size: 20),
+                            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                            padding: EdgeInsets.zero,
+                            splashRadius: 18,
                             tooltip: 'Minggu Selanjutnya',
                             onPressed: _goToNextWeek,
                           ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            color: colorScheme.outline.withValues(alpha: 0.7),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Row(
+                              children: List.generate(7, (i) {
+                                final dayDate = _currentWeekMonday.add(Duration(days: i));
+                                final dayName = _namaHariSingkat[i];
+                                return Expanded(
+                                  child: Center(
+                                    child: _buildDayItem(dayName, dayDate, compact: true),
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          // Month Header with Nav Buttons
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  icon: Icon(Icons.chevron_left, color: colorScheme.onSurface, size: 22),
+                                  constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                                  padding: EdgeInsets.zero,
+                                  splashRadius: 18,
+                                  tooltip: 'Minggu Sebelumnya',
+                                  onPressed: _goToPreviousWeek,
+                                ),
+                                Flexible(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () async {
+                                      final picked = await showDatePicker(
+                                        context: context,
+                                        initialDate: _selectedDate,
+                                        firstDate: DateTime(2020),
+                                        lastDate: DateTime(2035),
+                                      );
+                                      if (picked != null) {
+                                        setState(() {
+                                          _selectedDate = DateTime(picked.year, picked.month, picked.day);
+                                          _currentWeekMonday = _getMondayOfWeek(_selectedDate);
+                                        });
+                                      }
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              '${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
+                                              style: TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: colorScheme.onSurface,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Icon(Icons.arrow_drop_down, color: colorScheme.primary, size: 20),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.chevron_right, color: colorScheme.onSurface, size: 22),
+                                  constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                                  padding: EdgeInsets.zero,
+                                  splashRadius: 18,
+                                  tooltip: 'Minggu Selanjutnya',
+                                  onPressed: _goToNextWeek,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          // 7 Days of the Week
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: List.generate(7, (i) {
+                                final dayDate = _currentWeekMonday.add(Duration(days: i));
+                                final dayName = _namaHariSingkat[i];
+                                return _buildDayItem(dayName, dayDate, compact: true);
+                              }),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    // 7 Days of the Week
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: List.generate(7, (i) {
-                          final dayDate = _currentWeekMonday.add(Duration(days: i));
-                          final dayName = _namaHariSingkat[i];
-                          return _buildDayItem(dayName, dayDate);
-                        }),
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
 
             // Date Subtitle
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+              child: SakaCenteredContent(
+                maxWidth: 1240,
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
                       '${_namaHariPanjang[_selectedDate.weekday - 1]}, ${_selectedDate.day.toString().padLeft(2, '0')} ${_namaBulan[_selectedDate.month - 1]} ${_selectedDate.year}',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
                       ),
@@ -3453,6 +3591,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                     ),
                   ],
                 ],
+                ),
               ),
             ),
 
@@ -3460,11 +3599,14 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             Expanded(
               child: reportsOnSelectedDate.isNotEmpty
                   ? ListView.builder(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
                       itemCount: reportsOnSelectedDate.length,
                       itemBuilder: (context, index) {
                         final report = reportsOnSelectedDate[index];
-                        return _buildReportItem(report, index, isKonsultan: isKonsultan);
+                        return SakaCenteredContent(
+                          maxWidth: 1240,
+                          child: _buildReportItem(report, index, isKonsultan: isKonsultan),
+                        );
                       },
                     )
                   : Center(
@@ -3570,7 +3712,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
     );
   }
 
-  Widget _buildDayItem(String dayName, DateTime date) {
+  Widget _buildDayItem(String dayName, DateTime date, {bool compact = false}) {
     final cs = context.colorScheme;
     final sem = context.semantic;
     final isDark = context.isDarkMode;
@@ -3584,55 +3726,62 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
           _selectedDate = date;
         });
       },
-      child: Column(
-        children: [
-          Text(
-            dayName,
-            style: TextStyle(
-              fontSize: 12,
-              color: isSelected ? cs.primary : sem.textSecondary,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 1 : 0,
+          vertical: compact ? 2 : 0,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              dayName,
+              style: TextStyle(
+                fontSize: compact ? 10.5 : 12,
+                color: isSelected ? cs.primary : sem.textSecondary,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isSelected ? cs.primary : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                date.day.toString().padLeft(2, '0'),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? cs.onPrimary : cs.onSurface,
+            SizedBox(height: compact ? 3 : 8),
+            Container(
+              width: compact ? 28 : 38,
+              height: compact ? 28 : 38,
+              decoration: BoxDecoration(
+                color: isSelected ? cs.primary : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  date.day.toString().padLeft(2, '0'),
+                  style: TextStyle(
+                    fontSize: compact ? 12.5 : 14,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? cs.onPrimary : cs.onSurface,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          // Green Dot for Report marker (titik warna hijau indikator laporan)
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: hasReport ? sem.success : Colors.transparent,
-              shape: BoxShape.circle,
-              boxShadow: (hasReport && !isDark)
-                  ? [
-                      BoxShadow(
-                        color: sem.success.withValues(alpha: 0.5),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
-                  : const [],
+            SizedBox(height: compact ? 3 : 4),
+            // Green Dot for Report marker (titik warna hijau indikator laporan)
+            Container(
+              width: compact ? 6 : 7,
+              height: compact ? 6 : 7,
+              decoration: BoxDecoration(
+                color: hasReport ? sem.success : Colors.transparent,
+                shape: BoxShape.circle,
+                boxShadow: (hasReport && !isDark)
+                    ? [
+                        BoxShadow(
+                          color: sem.success.withValues(alpha: 0.5),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : const [],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -3640,23 +3789,11 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
   Widget _buildReportItem(Map<String, dynamic> report, int index, {bool isKonsultan = true}) {
     final cs = context.colorScheme;
     final sem = context.semantic;
-    final isDark = context.isDarkMode;
-    return Container(
+    return SakaSurfaceCard(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cs.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: sem.documentInk.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+      padding: EdgeInsets.zero,
+      enableHover: true,
+      accentTopColor: sem.success,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -3665,8 +3802,7 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: sem.surfaceVariant,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
-              border: Border(bottom: BorderSide(color: cs.outline)),
+              border: Border(bottom: BorderSide(color: cs.outline.withValues(alpha: 0.7))),
             ),
             child: Row(
               children: [
@@ -3684,45 +3820,31 @@ class _DetailDataLaporanScreenState extends State<DetailDataLaporanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              'Laporan Pengawasan Harian',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                                color: cs.onSurface,
-                              ),
+                          Text(
+                            'Laporan Pengawasan Harian',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: cs.onSurface,
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: sem.successContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.check_circle, size: 10, color: sem.success),
-                                const SizedBox(width: 4),
-                                Text(
-                                  report['status'] ?? 'Terverifikasi',
-                                  style: TextStyle(
-                                    color: sem.success,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          SakaStatusBadge(
+                            label: report['status'] ?? 'Terverifikasi',
+                            foregroundColor: sem.success,
+                            backgroundColor: sem.successContainer,
+                            icon: Icons.check_circle,
+                            fontSize: 10.5,
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${report['tanggalFormatted'] ?? report['tanggal']} â€¢ ${report['auditor'] ?? 'CV. Tata Saka'}',
+                        '${report['tanggalFormatted'] ?? report['tanggal']} • ${report['auditor'] ?? 'CV. Tata Saka'}',
                         style: TextStyle(color: sem.textSecondary, fontSize: 12),
                       ),
                     ],

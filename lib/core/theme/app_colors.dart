@@ -39,6 +39,13 @@ abstract final class AppColors {
   static const Color lightDocumentInk = Color(0xFF0F172A);
   static const Color lightScrim = Color(0xFF0F172A);
 
+  // Brand & Architectural Depth Tokens (Landing & Login Visual Identity)
+  static const Color lightBrandRed = Color(0xFFC4121A);
+  static const Color lightBrandBlue = Color(0xFF09239C);
+  static const Color lightGlassSurface = Color(0xCCFFFFFF);
+  static const Color lightGlassBorder = Color(0xD9E2E8F0);
+  static const Color lightShadow = Color(0x100F1626);
+
   // ─── DARK PALETTE (Official Spec) ───
   static const Color darkBackground = Color(0xFF0B1220);
   static const Color darkSurface = Color(0xFF161F32);
@@ -72,4 +79,11 @@ abstract final class AppColors {
   static const Color darkDocumentPaper = Color(0xFFF8FAFC);
   static const Color darkDocumentInk = Color(0xFF0F172A);
   static const Color darkScrim = Color(0xFF000000);
+
+  // Brand & Architectural Depth Tokens (Dark Mode)
+  static const Color darkBrandRed = Color(0xFFF87171);
+  static const Color darkBrandBlue = Color(0xFF6085FF);
+  static const Color darkGlassSurface = Color(0xCC161F32);
+  static const Color darkGlassBorder = Color(0xD92A3754);
+  static const Color darkShadow = Color(0x40000000);
 }

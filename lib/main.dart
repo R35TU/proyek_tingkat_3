@@ -77,7 +77,7 @@ class _TataSakaAppState extends State<TataSakaApp> {
         return MaterialApp.router(
           title: 'SAKA-REP',
           onGenerateTitle: kIsWeb
-              ? (_) => 'SAKA-REP | Sistem Informasi Pengawasan Jalan'
+              ? (_) => 'SAKA-REP — CV. Tata Saka Consultant'
               : null,
           debugShowCheckedModeBanner: false,
           routerConfig: _router,

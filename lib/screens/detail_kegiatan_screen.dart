@@ -24,10 +24,12 @@ import 'package:tata_saka_app/screens/form_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/kelola_rkk_screen.dart';
 import 'package:tata_saka_app/screens/kelola_addendum_screen.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/lembar_tambah_kurang_widget.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 import 'package:tata_saka_app/utils/progress_calculator.dart';
+import 'package:tata_saka_app/utils/role_access.dart';
 import 'package:tata_saka_app/utils/rupiah_input_formatter.dart';
 
 class _DocData {
@@ -1312,6 +1314,7 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     }
     final isKonsultan = userProf?.isKonsultan ?? true;
     final isKontraktor = userProf?.isKontraktor ?? false;
+    final userRole = userProf?.role ?? 'Konsultan';
 
     // Filter folder untuk kontraktor: laporan harian & mingguan ditutup total
     final displayFolders = isKontraktor
@@ -1364,51 +1367,62 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
         ),
     ];
 
-    final mainBody = ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          // Info Kegiatan Top Section (Executive Card)
-          _buildExecutiveGeneralInfo(isKonsultan: isKonsultan),
+    final mainBody = SingleChildScrollView(
+      padding: const EdgeInsets.all(20.0),
+      child: SakaCenteredContent(
+        maxWidth: 1240,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Info Kegiatan Top Section (Executive Card)
+            _buildExecutiveGeneralInfo(isKonsultan: isKonsultan),
 
-          const SizedBox(height: 18),
+            const SizedBox(height: 18),
 
-          // Action Card: Rincian Kuantitas & Bobot Pekerjaan (RKK)
-          _buildRkkActionCard(isKonsultan: isKonsultan),
+            // Action Card: Rincian Kuantitas & Bobot Pekerjaan (RKK)
+            _buildRkkActionCard(isKonsultan: isKonsultan, userRole: userRole),
 
-          const SizedBox(height: 28),
+            const SizedBox(height: 28),
 
           // Administrasi Section
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    'Folder Administrasi',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: semantic.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${displayFolders.length}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: semantic.textSecondary,
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Folder Administrasi',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${displayFolders.length}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: semantic.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              if (isKonsultan) const SizedBox(width: 8),
               if (isKonsultan)
                 if (ResponsiveBreakpoints.isDesktop(context))
                   WebActionButton(
@@ -1463,37 +1477,31 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
           const SizedBox(height: 16),
           
           if (displayFolders.isEmpty)
-            Container(
+            SakaSurfaceCard(
               padding: const EdgeInsets.all(28.0),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colorScheme.outline),
-              ),
               child: Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: semantic.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(Icons.folder_open_outlined, size: 36, color: semantic.textSecondary),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     'Belum Ada Folder Dokumen',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: colorScheme.onSurface),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: colorScheme.onSurface),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     'Folder administrasi bersih tanpa default. Buat folder baru untuk mengelola berkas.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                   ),
                   if (isKonsultan) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     ElevatedButton.icon(
                       onPressed: _addFolder,
                       icon: const Icon(Icons.create_new_folder_outlined, size: 18),
@@ -1522,12 +1530,14 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
             return _buildFolderItem(folder, index, isKonsultan: isKonsultan);
           }),
         ],
-      );
+        ),
+      ),
+    );
 
     if (isDesktop) {
       return WebDashboardLayout(
         title: 'Detail Kegiatan: $_namaKegiatan',
-        activeMenu: 'kontrak',
+        activeMenu: isKontraktor ? 'kegiatan' : 'kontrak',
         showBackButton: true,
         actions: headerActions,
         child: mainBody,
@@ -1992,29 +2002,15 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
         : colorScheme.onPrimary.withValues(alpha: 0.72);
     final Color sectionBg = semantic.tableStripe;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return SakaSurfaceCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header — clean, modern, corporate slate / dark surfaceVariant
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
             decoration: BoxDecoration(
               color: headerBg,
               border: Border(bottom: BorderSide(color: borderColor)),
@@ -2024,12 +2020,10 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 Expanded(
                   child: Text(
                     _namaKegiatan,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: headerFg,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       height: 1.4,
                     ),
                   ),
@@ -2572,10 +2566,12 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
     );
   }
 
-  Widget _buildRkkActionCard({bool isKonsultan = true}) {
+  Widget _buildRkkActionCard({
+    bool isKonsultan = true,
+    String userRole = 'Konsultan',
+  }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
     final rawRkk = _kegiatan.activeRkkDivisiList;
     int totalItems = 0;
     double totalBobot = 0.0;
@@ -2589,23 +2585,15 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
 
     final hasRkk = rawRkk.isNotEmpty && totalItems > 0;
     final is100Percent = (totalBobot - 100.0).abs() < 0.05;
+    final baseRoute = _kegiatanBaseRoute(context);
+    final canOpenRkk = RoleAccess.canAccess(userRole, '$baseRoute/rkk');
+    final canOpenAddendum =
+        hasRkk && RoleAccess.canAccess(userRole, '$baseRoute/addendum');
+    final showActionButtons = canOpenRkk || canOpenAddendum;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
-      padding: const EdgeInsets.all(18),
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      accentTopColor: hasRkk ? (is100Percent ? semantic.success : semantic.warning) : colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2624,226 +2612,229 @@ class _DetailKegiatanScreenState extends State<DetailKegiatanScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            'Rincian Kuantitas & Bobot Pekerjaan',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onSurface,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        Text(
+                          'Rincian Kuantitas & Bobot Pekerjaan',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.onSurface,
                           ),
                         ),
-                        if (_kegiatan.hasAddendum) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: semantic.accentContainer,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: semantic.accent.withValues(alpha: 0.45)),
-                            ),
-                            child: Text(
-                              'Addendum ${_kegiatan.latestAddendum?['nomorAddendum'] ?? '01'}',
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: semantic.accent),
-                            ),
+                        if (_kegiatan.hasAddendum)
+                          SakaStatusBadge(
+                            label: 'Addendum ${_kegiatan.latestAddendum?['nomorAddendum'] ?? '01'}',
+                            foregroundColor: semantic.accent,
+                            backgroundColor: semantic.accentContainer,
+                            fontSize: 10.5,
                           ),
-                        ],
                       ],
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       hasRkk
                           ? '${rawRkk.length} Divisi • $totalItems Item Pekerjaan'
                           : 'Belum diisi • Acuan dropdown laporan harian & BoQ mingguan',
-                      style: TextStyle(fontSize: 12, color: semantic.textSecondary),
+                      style: TextStyle(fontSize: 12.5, color: semantic.textSecondary),
                     ),
                   ],
                 ),
               ),
               if (hasRkk) ...[
                 const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: is100Percent ? semantic.successContainer : semantic.warningContainer,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: is100Percent
-                          ? semantic.success.withValues(alpha: 0.45)
-                          : semantic.warning.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: Text(
-                    '${totalBobot.toStringAsFixed(1)}%',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: is100Percent ? semantic.success : semantic.warning,
-                    ),
-                  ),
+                SakaStatusBadge(
+                  label: '${totalBobot.toStringAsFixed(1)}%',
+                  foregroundColor: is100Percent ? semantic.success : semantic.warning,
+                  backgroundColor: is100Percent ? semantic.successContainer : semantic.warningContainer,
+                  fontSize: 12,
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 16),
-          Divider(height: 1, color: colorScheme.outline),
-          const SizedBox(height: 14),
+          if (showActionButtons) ...[
+            const SizedBox(height: 16),
+            Divider(height: 1, color: colorScheme.outline),
+            const SizedBox(height: 14),
 
-          // Two elegant side-by-side action buttons
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: ResponsiveBreakpoints.isDesktop(context)
-                      ? WebButtonStyles.secondary(
+            // Two elegant side-by-side action buttons
+            Row(
+              children: [
+                if (canOpenRkk)
+                  Expanded(
+                    child: OutlinedButton(
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.secondary(
+                              context,
+                              size: WebButtonSize.card,
+                            ).copyWith(
+                              foregroundColor: WidgetStatePropertyAll(
+                                semantic.accent,
+                              ),
+                              iconColor: WidgetStatePropertyAll(semantic.accent),
+                              side: WidgetStatePropertyAll(
+                                BorderSide(
+                                  color: semantic.accent.withValues(alpha: 0.48),
+                                ),
+                              ),
+                            )
+                          : OutlinedButton.styleFrom(
+                              foregroundColor: semantic.accent,
+                              backgroundColor: semantic.surfaceVariant,
+                              side: BorderSide(
+                                color: semantic.accent.withValues(alpha: 0.45),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 11,
+                                horizontal: 10,
+                              ),
+                            ),
+                      onPressed: () async {
+                        final router = GoRouter.maybeOf(context);
+                        if (router != null) {
+                          router.go(
+                            '$baseRoute/rkk',
+                            extra: _resolveLiveContract(listen: false),
+                          );
+                          return;
+                        }
+                        final changed = await Navigator.push<bool>(
                           context,
-                          size: WebButtonSize.card,
-                        ).copyWith(
-                          foregroundColor: WidgetStatePropertyAll(
-                            semantic.accent,
-                          ),
-                          iconColor: WidgetStatePropertyAll(semantic.accent),
-                          side: WidgetStatePropertyAll(
-                            BorderSide(
-                              color: semantic.accent.withValues(alpha: 0.48),
+                          MaterialPageRoute(
+                            builder: (_) => KelolaRkkScreen(
+                              contract: _resolveLiveContract(listen: false),
+                              kegiatanIndex: widget.kegiatanIndex,
+                              readOnly: !isKonsultan,
                             ),
                           ),
-                        )
-                      : OutlinedButton.styleFrom(
-                          foregroundColor: semantic.accent,
-                          backgroundColor: semantic.surfaceVariant,
-                          side: BorderSide(
-                            color: semantic.accent.withValues(alpha: 0.45),
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 11,
-                            horizontal: 10,
-                          ),
-                        ),
-                  onPressed: () async {
-                    final router = GoRouter.maybeOf(context);
-                    if (router != null) {
-                      router.go(
-                        '${_kegiatanBaseRoute(context)}/rkk',
-                        extra: _resolveLiveContract(listen: false),
-                      );
-                      return;
-                    }
-                    final changed = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => KelolaRkkScreen(
-                          contract: _resolveLiveContract(listen: false),
-                          kegiatanIndex: widget.kegiatanIndex,
-                          readOnly: !isKonsultan,
-                        ),
-                      ),
-                    );
-                    if (changed == true || mounted) {
-                      setState(() {
-                        _loadData();
-                      });
-                    }
-                  },
-                  icon: Icon(
-                    isKonsultan ? Icons.edit_note : Icons.visibility_outlined,
-                    size: 18,
-                  ),
-                  label: Text(
-                    isKonsultan
-                        ? (hasRkk
-                            ? 'Kelola Rincian Pekerjaan (RKK)'
-                            : 'Setup Rincian Kuantitas (RKK)')
-                        : 'Lihat Rincian Pekerjaan (RKK)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize:
-                          ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              if (hasRkk) ...[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ResponsiveBreakpoints.isDesktop(context)
-                        ? WebButtonStyles.primary(
-                            context,
-                            size: WebButtonSize.card,
-                          )
-                        : ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 11,
-                              horizontal: 10,
-                            ),
-                            elevation: 0,
-                          ),
-                    onPressed: () async {
-                      final router = GoRouter.maybeOf(context);
-                      if (router != null) {
-                        router.go(
-                          '${_kegiatanBaseRoute(context)}/addendum',
-                          extra: _resolveLiveContract(listen: false),
                         );
-                        return;
-                      }
-                      final changed = await Navigator.push<bool>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => KelolaAddendumScreen(
-                            contract: _resolveLiveContract(listen: false),
-                            kegiatanIndex: widget.kegiatanIndex,
-                            readOnly: !isKonsultan,
+                        if (changed == true || mounted) {
+                          setState(() {
+                            _loadData();
+                          });
+                        }
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isKonsultan
+                                ? Icons.edit_note
+                                : Icons.visibility_outlined,
+                            size: 18,
                           ),
-                        ),
-                      );
-                      if (changed == true || mounted) {
-                        setState(() {
-                          _loadData();
-                        });
-                      }
-                    },
-                    icon: Icon(
-                      isKonsultan
-                          ? Icons.history_edu
-                          : Icons.visibility_outlined,
-                      size: ResponsiveBreakpoints.isDesktop(context) ? 17 : 16,
-                    ),
-                    label: Text(
-                      isKonsultan
-                          ? (_kegiatan.hasAddendum
-                              ? 'Kelola Addendum (${_kegiatan.addendums.length}) & Tambah Kurang'
-                              : 'Kelola Addendum (CCO)')
-                          : 'Lihat Addendum & Tambah Kurang',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize:
-                            ResponsiveBreakpoints.isDesktop(context) ? 13 : 12,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              isKonsultan
+                                  ? (hasRkk
+                                      ? 'Kelola Rincian Pekerjaan (RKK)'
+                                      : 'Setup Rincian Kuantitas (RKK)')
+                                  : 'Lihat Rincian Pekerjaan (RKK)',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: ResponsiveBreakpoints.isDesktop(context)
+                                    ? 13
+                                    : 12,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
+                if (canOpenRkk && canOpenAddendum) const SizedBox(width: 10),
+                if (canOpenAddendum)
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ResponsiveBreakpoints.isDesktop(context)
+                          ? WebButtonStyles.primary(
+                              context,
+                              size: WebButtonSize.card,
+                            )
+                          : ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 11,
+                                horizontal: 10,
+                              ),
+                              elevation: 0,
+                            ),
+                      onPressed: () async {
+                        final router = GoRouter.maybeOf(context);
+                        if (router != null) {
+                          router.go(
+                            '$baseRoute/addendum',
+                            extra: _resolveLiveContract(listen: false),
+                          );
+                          return;
+                        }
+                        final changed = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => KelolaAddendumScreen(
+                              contract: _resolveLiveContract(listen: false),
+                              kegiatanIndex: widget.kegiatanIndex,
+                              readOnly: !isKonsultan,
+                            ),
+                          ),
+                        );
+                        if (changed == true || mounted) {
+                          setState(() {
+                            _loadData();
+                          });
+                        }
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isKonsultan
+                                ? Icons.history_edu
+                                : Icons.visibility_outlined,
+                            size: ResponsiveBreakpoints.isDesktop(context)
+                                ? 17
+                                : 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              isKonsultan
+                                  ? (_kegiatan.hasAddendum
+                                      ? 'Kelola Addendum (${_kegiatan.addendums.length}) & Tambah Kurang'
+                                      : 'Kelola Addendum (CCO)')
+                                  : 'Lihat Addendum & Tambah Kurang',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: ResponsiveBreakpoints.isDesktop(context)
+                                    ? 13
+                                    : 12,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

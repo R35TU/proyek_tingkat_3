@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tata_saka_app/models/contract_model.dart';
 import 'package:tata_saka_app/providers/contract_provider.dart';
 import 'package:tata_saka_app/providers/timeline_provider.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
 import 'package:tata_saka_app/screens/buat_laporan_screen.dart';
 import 'package:tata_saka_app/screens/dashboard_screen.dart';
+import 'package:tata_saka_app/screens/detail_kegiatan_screen.dart';
 import 'package:tata_saka_app/screens/laporan_screen.dart';
 import 'package:tata_saka_app/screens/login_screen.dart';
 import 'package:tata_saka_app/screens/tambah_kontrak_screen.dart';
@@ -305,5 +307,170 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, '/login');
     });
+  });
+
+  group('DetailKegiatanScreen — kartu RKK sesuai RoleAccess (Web & Mobile)', () {
+    ContractModel buildContractWithRkkAndAddendum() {
+      final rkkDivisi = [
+        {
+          'kodeDivisi': 'DIV 1',
+          'namaDivisi': 'Umum',
+          'items': [
+            {
+              'nomorMataPembayaran': '1.2',
+              'uraianPekerjaan': 'Mobilisasi',
+              'satuan': 'Ls',
+              'volume': 1.0,
+              'hargaSatuan': 1000000.0,
+              'totalHarga': 1000000.0,
+              'nilaiBobot': 100.0,
+            },
+          ],
+        },
+      ];
+      return ContractModel(
+        id: 'kontrak-rkk-01',
+        jenisKegiatan: 'Pengawasan Teknis',
+        namaKontrak: 'Paket Uji RKK',
+        nomorSpk: '001/SPK/2026',
+        tglMulaiSpk: '01 Juli 2026',
+        nomorSpmk: '001/SPMK/2026',
+        tglMulaiSpmk: '01 Juli 2026',
+        tglSelesaiSpmk: '31 Oktober 2026',
+        hariKalender: 120,
+        nilaiKontrak: 'Rp 1.000.000,00',
+        instansiDinas: ['DPU-PR'],
+        sumberDana: 'APBD',
+        deskripsi: 'Pengawasan Jalan',
+        kegiatans: [
+          {
+            'namaKegiatan': 'Ruas Jalan RKK',
+            'lokasi': 'Purbalingga',
+            'kontraktor': 'CV Testing',
+            'sumberDana': 'APBD',
+            'nilaiKontrak': 'Rp 1.000.000,00',
+            'rkkDivisiList': rkkDivisi,
+            'rkkKontrakAwal': rkkDivisi,
+            'addendums': [
+              {
+                'id': 'add-01',
+                'nomorAddendum': '01',
+                'judul': 'Addendum 01',
+                'rkkDivisiList': rkkDivisi,
+              },
+            ],
+            'laporans': [],
+          },
+        ],
+      );
+    }
+
+    Future<void> pumpDetailKegiatan(
+      WidgetTester tester, {
+      required Size viewport,
+      required String role,
+      required ContractModel contract,
+    }) async {
+      tester.view.physicalSize = viewport;
+      tester.view.devicePixelRatio = 1.0;
+
+      SharedPreferences.setMockInitialValues({
+        'user_profile_data': jsonEncode({
+          'uid': 'u-${role.toLowerCase()}',
+          'username': role.toLowerCase(),
+          'role': role,
+          'namaLengkap': 'Akun $role',
+          'companyOrAgency': role == 'Dinas' ? 'DPU-PR' : 'CV Testing',
+        }),
+      });
+      final userProf = UserProfileProvider();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<UserProfileProvider>.value(value: userProf),
+            ChangeNotifierProvider<ContractProvider>(
+              create: (_) => ContractProvider(),
+            ),
+            ChangeNotifierProvider<TimelineProvider>(
+              create: (_) => TimelineProvider(),
+            ),
+          ],
+          child: MaterialApp(
+            home: DetailKegiatanScreen(
+              contract: contract,
+              kegiatanIndex: 0,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final scrollableFinder = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Rincian Kuantitas & Bobot Pekerjaan'),
+        250,
+        scrollable: scrollableFinder.last,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'Kontraktor dan Dinas tidak melihat tombol RKK/Addendum pada Web & Mobile',
+      (tester) async {
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final contract = buildContractWithRkkAndAddendum();
+
+        for (final viewport in [const Size(1280, 800), const Size(390, 844)]) {
+          for (final role in [kontraktorRole, dinasRole]) {
+            await pumpDetailKegiatan(
+              tester,
+              viewport: viewport,
+              role: role,
+              contract: contract,
+            );
+
+            expect(
+              find.text('Rincian Kuantitas & Bobot Pekerjaan'),
+              findsOneWidget,
+            );
+            expect(find.text('Lihat Rincian Pekerjaan (RKK)'), findsNothing);
+            expect(find.text('Kelola Rincian Pekerjaan (RKK)'), findsNothing);
+            expect(find.text('Lihat Addendum & Tambah Kurang'), findsNothing);
+            expect(
+              find.text('Kelola Addendum (1) & Tambah Kurang'),
+              findsNothing,
+            );
+            expect(tester.takeException(), isNull);
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'Konsultan tetap melihat tombol Kelola RKK dan Addendum pada Web & Mobile',
+      (tester) async {
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final contract = buildContractWithRkkAndAddendum();
+
+        for (final viewport in [const Size(1280, 800), const Size(390, 844)]) {
+          await pumpDetailKegiatan(
+            tester,
+            viewport: viewport,
+            role: konsultanRole,
+            contract: contract,
+          );
+
+          expect(find.text('Kelola Rincian Pekerjaan (RKK)'), findsOneWidget);
+          expect(
+            find.text('Kelola Addendum (1) & Tambah Kurang'),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 }

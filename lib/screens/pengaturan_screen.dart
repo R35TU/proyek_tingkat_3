@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class PengaturanScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -296,10 +298,13 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
     final semantic = context.semantic;
     final cardBg = colorScheme.surface;
     final borderColor = colorScheme.outline;
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: widget.isEmbedded
+      backgroundColor:
+          hideAppBar ? Colors.transparent : colorScheme.surfaceContainerLowest,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: cardBg,
@@ -337,27 +342,28 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
             themeIcon = Icons.settings_suggest_outlined;
           }
 
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            children: [
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: SakaCenteredContent(
+              maxWidth: 880,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               // ─── 1. PREFERENSI APLIKASI ───
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 10),
                 child: Text(
                   userProf.tr('settings_preferences'),
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onSurface,
                   ),
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
-                ),
+              SakaSurfaceCard(
+                padding: EdgeInsets.zero,
+                accentTopColor: colorScheme.primary,
                 child: Column(
                   children: [
                     _buildNavRow(
@@ -401,14 +407,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   ),
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: borderColor.withValues(alpha: 0.7),
-                  ),
-                ),
+              SakaSurfaceCard(
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
                     _buildSwitchRow(
@@ -476,14 +476,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                   ),
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: borderColor.withValues(alpha: 0.7),
-                  ),
-                ),
+              SakaSurfaceCard(
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
                     _buildNavRow(
@@ -523,6 +517,8 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
               ),
               const SizedBox(height: 56),
             ],
+              ),
+            ),
           );
         },
       ),

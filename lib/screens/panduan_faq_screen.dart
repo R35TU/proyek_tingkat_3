@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 /// Langkah panduan: langkah bernomor, sub-bullet, atau sub-heading (A./B./C.).
 class _GuideStep {
@@ -1219,9 +1221,14 @@ class _PanduanFaqScreenState extends State<PanduanFaqScreen>
     final single = _singleRoleContent;
     if (single != null) {
       final palette = _paletteFor(context, single.key);
+      final inWebShell = WebShellScope.isInside(context);
       return Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: _buildAppBar(context, accentColor: palette.primary),
+        backgroundColor: inWebShell
+            ? Colors.transparent
+            : colorScheme.surfaceContainerLowest,
+        appBar: inWebShell
+            ? null
+            : _buildAppBar(context, accentColor: palette.primary),
         body: _buildRoleTab(
           context,
           content: single,
@@ -1345,17 +1352,18 @@ class _PanduanFaqScreenState extends State<PanduanFaqScreen>
   }) {
     final isWide = MediaQuery.sizeOf(context).width >= 760;
 
-    return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isWide ? 28 : 16,
-        vertical: 18,
-      ),
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 920),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SakaWorkspaceBackdrop(
+      child: ListView(
+        padding: EdgeInsets.symmetric(
+          horizontal: isWide ? 28 : 16,
+          vertical: 18,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ─── Kartu hero intro peran ───
                 _buildHeroCard(context, content: content, palette: palette),
@@ -1394,6 +1402,7 @@ class _PanduanFaqScreenState extends State<PanduanFaqScreen>
           ),
         ),
       ],
+      ),
     );
   }
 

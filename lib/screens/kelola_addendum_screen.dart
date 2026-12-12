@@ -15,7 +15,9 @@ import 'package:tata_saka_app/models/addendum_model.dart';
 import 'package:tata_saka_app/screens/pdf_viewer_screen.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class KelolaAddendumScreen extends StatefulWidget {
   final ContractModel contract;
@@ -420,15 +422,17 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
     final isReadOnly = widget.readOnly ?? !(userProf?.isKonsultan ?? true);
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
     final activeVersionTitle = _kegiatan.hasAddendum
         ? 'Addendum ${_kegiatan.addendums.last['nomorAddendum']} (CCO Aktif)'
         : 'Kontrak Awal (RAB Original)';
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: widget.isEmbedded
+      backgroundColor:
+          hideAppBar ? Colors.transparent : colorScheme.surfaceContainerLowest,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: colorScheme.surface,
@@ -460,27 +464,24 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // ─── 1. STATUS VERSI AKTIF CARD ───
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-              boxShadow: isDark
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: colorScheme.onSurface.withValues(alpha: 0.03),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-            ),
-            child: Row(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: SakaCenteredContent(
+          maxWidth: 1240,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (inWebShell)
+                SakaWebPageHeader(
+                  title: 'Addendum & Perhitungan Tambah Kurang',
+                  subtitle: _kegiatan.namaKegiatan,
+                  padding: const EdgeInsets.only(bottom: 14),
+                ),
+              // ─── 1. STATUS VERSI AKTIF CARD ───
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(18),
+                accentTopColor: colorScheme.primary,
+                child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
@@ -523,13 +524,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: semantic.textSecondary, letterSpacing: 0.6),
           ),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
+          SakaSurfaceCard(
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 Container(
@@ -615,13 +611,8 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
           const SizedBox(height: 8),
 
           if (_kegiatan.addendums.isEmpty)
-            Container(
+            SakaSurfaceCard(
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colorScheme.outline),
-              ),
               child: Column(
                 children: [
                   Icon(Icons.change_circle_outlined, size: 36, color: semantic.textSecondary),
@@ -685,26 +676,12 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
               final ket = add['keterangan']?.toString() ?? '';
               final isLatest = idx == _kegiatan.addendums.length - 1;
 
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isLatest ? colorScheme.primary.withValues(alpha: 0.6) : colorScheme.outline,
-                    width: isLatest ? 1.5 : 1.0,
-                  ),
-                  boxShadow: isDark
-                      ? const []
-                      : [
-                          BoxShadow(
-                            color: colorScheme.onSurface.withValues(alpha: 0.03),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
-                padding: const EdgeInsets.all(14),
+              return SakaSurfaceCard(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(16),
+                enableHover: true,
+                borderColor: isLatest ? colorScheme.primary.withValues(alpha: 0.6) : null,
+                accentTopColor: isLatest ? semantic.success : null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -867,7 +844,9 @@ class _KelolaAddendumScreenState extends State<KelolaAddendumScreen> {
                 ),
               );
             }),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

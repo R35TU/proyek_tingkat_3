@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/providers/user_profile_provider.dart';
 import 'package:tata_saka_app/router/app_router.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
+import 'package:tata_saka_app/widgets/web_action_button.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class EditProfilScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -225,10 +228,13 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
+    final inWebShell = WebShellScope.isInside(context);
+    final hideAppBar = widget.isEmbedded || inWebShell;
 
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: widget.isEmbedded
+      backgroundColor:
+          hideAppBar ? Colors.transparent : colorScheme.surfaceContainerLowest,
+      appBar: hideAppBar
           ? null
           : AppBar(
               backgroundColor: colorScheme.surface,
@@ -263,10 +269,32 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
             ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 10),
+        child: SakaCenteredContent(
+          maxWidth: 820,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (inWebShell)
+                SakaWebPageHeader(
+                  subtitle: 'Perbarui foto profil dan nama lengkap akun Anda.',
+                  padding: const EdgeInsets.only(bottom: 14),
+                  actions: [
+                    WebActionButton(
+                      label: 'Simpan Profil',
+                      icon: Icons.save_rounded,
+                      variant: WebButtonVariant.primary,
+                      size: WebButtonSize.toolbar,
+                      onPressed: _saveProfile,
+                    ),
+                  ],
+                ),
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(24),
+                accentTopColor: colorScheme.primary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                const SizedBox(height: 6),
 
             // ─── 1. AVATAR PROFILE DENGAN BADGE KAMERA ───
             Center(
@@ -461,8 +489,12 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 16),
           ],
+        ),
+              ),
+            ],
+          ),
         ),
       ),
     );

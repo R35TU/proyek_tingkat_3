@@ -5,6 +5,7 @@ import 'package:tata_saka_app/models/kegiatan_model.dart';
 import 'package:tata_saka_app/screens/kelola_rkk_screen.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -254,7 +255,6 @@ class _FormAddendumScreenState extends State<FormAddendumScreen> {
         : 'Buat Addendum Baru (CCO)';
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
     final saveButton = Padding(
       padding: const EdgeInsets.only(right: 12),
@@ -284,18 +284,18 @@ class _FormAddendumScreenState extends State<FormAddendumScreen> {
       ),
     );
 
-    final mainBody = ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // ─── 1. KARTU INFORMASI ADDENDUM ───
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-            ),
-            child: Column(
+    final mainBody = SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: SakaCenteredContent(
+        maxWidth: 1080,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ─── 1. KARTU INFORMASI ADDENDUM ───
+            SakaSurfaceCard(
+              padding: const EdgeInsets.all(18),
+              accentTopColor: colorScheme.primary,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -348,22 +348,9 @@ class _FormAddendumScreenState extends State<FormAddendumScreen> {
           const SizedBox(height: 16),
 
           // ─── 2. LIVE SUMMARY CARD TAMBAH KURANG ───
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colorScheme.outline),
-              boxShadow: isDark
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: colorScheme.onSurface.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-            ),
+          SakaSurfaceCard(
+            padding: const EdgeInsets.all(18),
+            accentTopColor: netSelisih.abs() < 1000 ? semantic.success : semantic.warning,
             child: Column(
               children: [
                 Row(
@@ -662,7 +649,9 @@ class _FormAddendumScreenState extends State<FormAddendumScreen> {
             );
           }),
         ],
-      );
+        ),
+      ),
+    );
 
     if (isDesktop) {
       return WebDashboardLayout(

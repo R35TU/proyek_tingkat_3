@@ -100,21 +100,21 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
     final baseDec = widget.decoration ??
         InputDecoration(
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           filled: true,
           fillColor: widget.readOnly
               ? colorScheme.surfaceContainerLowest
               : semantic.surfaceVariant,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide(color: colorScheme.outline),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide(color: colorScheme.outline),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
           ),
         );
@@ -151,10 +151,10 @@ class _CleanTextFormFieldState extends State<CleanTextFormField> {
             child: Text(
               widget.label!,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
-                letterSpacing: 0.3,
+                letterSpacing: 0.25,
               ),
             ),
           ),

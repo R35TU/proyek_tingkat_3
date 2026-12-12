@@ -25,6 +25,7 @@ import 'package:tata_saka_app/utils/image_memory_cache.dart';
 import 'package:tata_saka_app/utils/plat_nomor_util.dart';
 import 'package:tata_saka_app/widgets/clean_text_form_field.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/signature_pad_widget.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
@@ -2141,18 +2142,22 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     } catch (_) {
       _isDinasHere = false;
     }
+    final inWebShell = WebShellScope.isInside(context);
     if (_isDinasHere) {
       return Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLowest,
-        appBar: AppBar(
-          backgroundColor: colorScheme.surface,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        backgroundColor:
+            inWebShell ? Colors.transparent : colorScheme.surfaceContainerLowest,
+        appBar: inWebShell
+            ? null
+            : AppBar(
+                backgroundColor: colorScheme.surface,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -2260,10 +2265,35 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
     );
 
     final mainBody = SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(20.0),
+      child: SakaCenteredContent(
+        maxWidth: 1080,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (inWebShell)
+              SakaWebPageHeader(
+                title: pageTitle,
+                subtitle:
+                    'Lengkapi catatan pekerjaan, sumber daya, cuaca, dan dokumentasi lapangan.',
+                padding: const EdgeInsets.only(bottom: 14),
+                actions: [
+                  TextButton(
+                    onPressed: _isSaving ? null : _simpanLaporan,
+                    style: WebButtonStyles.primary(
+                      context,
+                      size: WebButtonSize.toolbar,
+                    ),
+                    child: Text(
+                      _isSaving ? 'Menyimpan…' : 'Simpan',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             // 1. TANGGAL PENGAWASAN
             _buildOfficialHeader(dateFormatted, lokasiAuto, sumberDanaAuto),
             const SizedBox(height: 16),
@@ -2339,6 +2369,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
             const SizedBox(height: 36),
           ],
         ),
+        ),
       );
 
     final bodyWithProgress = _isSaving && _saveStatus != null
@@ -2377,7 +2408,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
           )
         : mainBody;
 
-    if (widget.isEmbedded) {
+    if (widget.isEmbedded || inWebShell) {
       return bodyWithProgress;
     }
 
@@ -5558,23 +5589,9 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
   }) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: semantic.documentInk.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      padding: const EdgeInsets.all(16),
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(18),
+      accentTopColor: colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -5584,7 +5601,7 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                     letterSpacing: -0.2,
@@ -5592,29 +5609,16 @@ class _BuatLaporanScreenState extends State<BuatLaporanScreen> {
                 ),
               ),
               if (badge != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: semantic.surfaceVariant,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: colorScheme.outline),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: semantic.textSecondary,
-                    ),
-                  ),
+                SakaStatusBadge(
+                  label: badge,
+                  foregroundColor: semantic.textSecondary,
+                  backgroundColor: semantic.surfaceVariant,
+                  fontSize: 11,
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: colorScheme.outline),
+          Divider(height: 1, color: colorScheme.outline.withValues(alpha: 0.7)),
           const SizedBox(height: 14),
           ...children,
         ],

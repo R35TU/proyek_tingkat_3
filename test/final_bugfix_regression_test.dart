@@ -222,7 +222,7 @@ void main() {
         expect(find.byIcon(Icons.arrow_back), findsNothing);
 
         // Navigate via BottomNav: Dashboard -> Kontrak -> Timeline -> Akun
-        final navBar = find.byType(BottomNavigationBar);
+        final navBar = find.byKey(const ValueKey('saka_mobile_bottom_nav'));
         await tester.tap(
           find.descendant(of: navBar, matching: find.text('Kontrak')),
         );
@@ -284,7 +284,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final navBar = find.byType(BottomNavigationBar);
+        final navBar = find.byKey(const ValueKey('saka_mobile_bottom_nav'));
         await tester.tap(
           find.descendant(of: navBar, matching: find.text('Kontrak')),
         );

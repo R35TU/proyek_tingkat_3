@@ -30,6 +30,7 @@ import 'package:tata_saka_app/screens/timeline_screen.dart';
 import 'package:tata_saka_app/utils/role_access.dart';
 import 'package:tata_saka_app/widgets/app_shell_layout.dart';
 import 'package:tata_saka_app/widgets/role_guard.dart';
+import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 final List<String> _shellRouteHistory = <String>[];
 
@@ -658,12 +659,19 @@ class _ContractResolver extends StatelessWidget {
       return builder(found);
     }
     if (provider.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: WebShellScope.isInside(context)
+            ? Colors.transparent
+            : null,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
+    final inWebShell = WebShellScope.isInside(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Kontrak Tidak Ditemukan')),
+      backgroundColor: inWebShell ? Colors.transparent : null,
+      appBar: inWebShell
+          ? null
+          : AppBar(title: const Text('Kontrak Tidak Ditemukan')),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

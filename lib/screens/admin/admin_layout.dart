@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/screens/admin/admin_login_screen.dart';
 import 'package:tata_saka_app/screens/admin/user_management_page.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 
 class AdminLayout extends StatefulWidget {
   const AdminLayout({super.key});
@@ -129,7 +130,9 @@ class _AdminLayoutState extends State<AdminLayout> {
               color: colorScheme.outline,
             ),
             // AREA KONTEN UTAMA
-            Expanded(child: _pages[_selectedIndex]),
+            Expanded(
+              child: SakaWorkspaceBackdrop(child: _pages[_selectedIndex]),
+            ),
           ],
         ),
       ),

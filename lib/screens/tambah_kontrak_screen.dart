@@ -14,6 +14,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/services.dart';
 import '../utils/rupiah_input_formatter.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class TambahKontrakScreen extends StatefulWidget {
@@ -278,96 +279,119 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
 
     final mainBody = SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Jenis Kegiatan
-            DropdownButtonFormField<String>(
-              value: _jenisKegiatan,
-              dropdownColor: colorScheme.surface,
-              decoration: InputDecoration(
-                labelText: 'Jenis Kegiatan',
-                labelStyle: TextStyle(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-                filled: true,
-                fillColor: semantic.surfaceVariant,
-                prefixIcon: Icon(Icons.engineering, color: semantic.textSecondary),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: SakaCenteredContent(
+          maxWidth: 960,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SakaSectionHeader(
+                title: widget.contractToEdit != null
+                    ? 'Pembaruan Data Kontrak'
+                    : 'Registrasi Kontrak Baru',
+                subtitle: 'Lengkapi informasi pokok SPK, SPMK, instansi terkait, dan struktur personel konsultan.',
+                icon: Icons.edit_document,
               ),
-              items: ['Pengawasan Teknis', 'Perencanaan Teknis'].map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
+              const SizedBox(height: 18),
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(22),
+                accentTopColor: colorScheme.primary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Jenis Kegiatan
+                    DropdownButtonFormField<String>(
+                      value: _jenisKegiatan,
+                      dropdownColor: colorScheme.surface,
+                      decoration: InputDecoration(
+                        labelText: 'Jenis Kegiatan',
+                        labelStyle: TextStyle(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        filled: true,
+                        fillColor: semantic.surfaceVariant,
+                        prefixIcon: Icon(Icons.engineering, color: semantic.textSecondary),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: colorScheme.primary, width: 2),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      ),
+                      items: ['Pengawasan Teknis', 'Perencanaan Teknis'].map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(
+                            value,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (newValue) {
+                        setState(() {
+                          _jenisKegiatan = newValue;
+                        });
+                      },
                     ),
-                  ),
-                );
-              }).toList(),
-              onChanged: (newValue) {
-                setState(() {
-                  _jenisKegiatan = newValue;
-                });
-              },
-            ),
-            const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-            // Nama Kegiatan
-            _buildTextField(
-              controller: _namaController,
-              label: 'Nama Kegiatan / Kontrak',
-              icon: Icons.business,
-              floatingLabel: true
-            ),
-            const SizedBox(height: 20),
+                    // Nama Kegiatan
+                    _buildTextField(
+                      controller: _namaController,
+                      label: 'Nama Kegiatan / Kontrak',
+                      icon: Icons.business,
+                      floatingLabel: true,
+                    ),
+                    const SizedBox(height: 22),
 
-            // SPK
-            Text(
-              'Detail Surat Perintah Kerja (SPK)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _noSpkController,
-              label: 'Nomor SPK',
-              icon: Icons.description_outlined,
-              floatingLabel: true,
-            ),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: () => _selectDate(context, _tglMulaiSpkController),
-              child: IgnorePointer(
-                child: _buildTextField(
-                  controller: _tglMulaiSpkController,
-                  label: 'Tanggal Mulai SPK',
-                  icon: Icons.calendar_today,
-                  floatingLabel: true,
+                    // SPK
+                    Text(
+                      'Detail Surat Perintah Kerja (SPK)',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildTextField(
+                      controller: _noSpkController,
+                      label: 'Nomor SPK',
+                      icon: Icons.description_outlined,
+                      floatingLabel: true,
+                    ),
+                    const SizedBox(height: 12),
+                    InkWell(
+                      onTap: () => _selectDate(context, _tglMulaiSpkController),
+                      child: IgnorePointer(
+                        child: _buildTextField(
+                          controller: _tglMulaiSpkController,
+                          label: 'Tanggal Mulai SPK',
+                          icon: Icons.calendar_today,
+                          floatingLabel: true,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-
-            // SPMK
-            Text(
-              'Surat Perintah Mulai Kerja (SPMK)',
-              style: TextStyle(
-                fontSize: 16,
+              const SizedBox(height: 18),
+              SakaSurfaceCard(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // SPMK
+                    Text(
+                      'Surat Perintah Mulai Kerja (SPMK)',
+                      style: TextStyle(
+                        fontSize: 15.5,
                 fontWeight: FontWeight.bold,
                 color: colorScheme.onSurface,
               ),
@@ -465,8 +489,15 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [RupiahInputFormatter(allowDecimals: true)],
             ),
-            const SizedBox(height: 24),
-
+                  ],
+                ),
+              ),
+            const SizedBox(height: 18),
+            SakaSurfaceCard(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
             // Instansi / Dinas Terkait
             Text(
               'Instansi / Dinas Terkait',
@@ -1051,7 +1082,12 @@ class _TambahKontrakScreenState extends State<TambahKontrakScreen> {
               ),
             ),
             const SizedBox(height: 20),
+            ],
+              ),
+            ),
+            const SizedBox(height: 24),
           ],
+        ),
         ),
       );
 

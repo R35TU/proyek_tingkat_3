@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import 'package:tata_saka_app/services/pdf_report_service.dart';
 import 'package:tata_saka_app/core/theme/app_theme.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
 class PdfViewerScreen extends StatelessWidget {
@@ -79,6 +80,15 @@ class PdfViewerScreen extends StatelessWidget {
       pdfPreviewPageDecoration: BoxDecoration(
         color: semantic.documentPaper,
         border: Border.all(color: colorScheme.outline),
+        boxShadow: context.isDarkMode
+            ? const []
+            : [
+                BoxShadow(
+                  color: colorScheme.onSurface.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       actionBarTheme: PdfActionBarTheme(
         backgroundColor: colorScheme.surface,
@@ -86,18 +96,8 @@ class PdfViewerScreen extends StatelessWidget {
         textStyle: TextStyle(color: colorScheme.onSurface),
         elevation: 0,
       ),
-      loadingWidget: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(color: colorScheme.primary),
-            const SizedBox(height: 12),
-            Text(
-              'Menyiapkan Pratinjau Dokumen PDF...',
-              style: TextStyle(fontSize: 13, color: semantic.textSecondary),
-            ),
-          ],
-        ),
+      loadingWidget: const SakaLoadingState(
+        message: 'Menyiapkan Pratinjau Dokumen PDF...',
       ),
       onError: (errContext, error) => Center(
         child: Padding(

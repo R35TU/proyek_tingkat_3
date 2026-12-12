@@ -15,6 +15,7 @@ import 'package:tata_saka_app/utils/execution_period_helper.dart';
 import 'package:tata_saka_app/widgets/lembar_boq_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/lembar_laporan_mingguan_widget.dart';
 import 'package:tata_saka_app/widgets/responsive_layout.dart';
+import 'package:tata_saka_app/widgets/saka_ui_components.dart';
 import 'package:tata_saka_app/widgets/web_action_button.dart';
 import 'package:tata_saka_app/widgets/web_dashboard_layout.dart';
 
@@ -842,7 +843,9 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
       ),
     ];
 
-    final mainBody = CustomScrollView(
+    final mainBody = SakaCenteredContent(
+      maxWidth: 1240,
+      child: CustomScrollView(
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -924,6 +927,7 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
           ),
         ),
       ],
+    ),
     );
 
     if (widget.isEmbedded) {
@@ -972,27 +976,13 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
     final periodStr = period.startFormatted.isNotEmpty
         ? '${period.startFormatted} s/d ${period.endFormatted}'
         : 'Jadwal pelaksanaan belum ditetapkan';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colorScheme.outline),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(18),
+      accentTopColor: colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1169,7 +1159,6 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
   ) {
     final colorScheme = context.colorScheme;
     final semantic = context.semantic;
-    final isDark = context.isDarkMode;
 
     final Color statusBgColor;
     final Color statusTextColor;
@@ -1199,42 +1188,25 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
 
     final isHighlighted = item.status != WeeklyPeriodStatus.upcoming;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: item.status == WeeklyPeriodStatus.onProgress
-              ? semantic.warning.withValues(alpha: 0.55)
-              : colorScheme.outline,
-        ),
-        boxShadow: isDark
-            ? const []
-            : [
-                BoxShadow(
-                  color: colorScheme.onSurface.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            // Dinas hanya boleh melihat: selalu buka pratinjau, bukan form
-            // pengisian laporan mingguan.
-            if (item.hasSavedReport || _isDinasViewer()) {
-              _openDetailModal(item, contract, kegMap, allWeeks);
-            } else {
-              _openFormForWeek(item, contract, kegMap, allWeeks);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
+    return SakaSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      enableHover: true,
+      borderColor: item.status == WeeklyPeriodStatus.onProgress
+          ? semantic.warning.withValues(alpha: 0.55)
+          : null,
+      accentTopColor: item.status == WeeklyPeriodStatus.completed
+          ? semantic.success
+          : (item.status == WeeklyPeriodStatus.onProgress ? semantic.warning : null),
+      onTap: () {
+        // Dinas hanya boleh melihat: selalu buka pratinjau, bukan form
+        // pengisian laporan mingguan.
+        if (item.hasSavedReport || _isDinasViewer()) {
+          _openDetailModal(item, contract, kegMap, allWeeks);
+        } else {
+          _openFormForWeek(item, contract, kegMap, allWeeks);
+        }
+      },
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top Row: Week Badge & Title + Status Chip
@@ -1649,9 +1621,6 @@ class _LaporanMingguanScreenState extends State<LaporanMingguanScreen>
                 ],
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 
